@@ -9955,7 +9955,6 @@
 					<v8:content>Перенести в документ</v8:content>
 				</v8:item>
 			</ToolTip>
-			<Action callType="Before">ПеренестиВДокумент</Action>
 		</Command>
 		<Command name="ДобавитьВКорзинуРасшифровкаОстатков" id="60">
 			<Title>
