@@ -56,9 +56,11 @@ def parse_rel_metadata(rel_path: str) -> tuple[str, str, str]:
     """
     Derive (object_type, object_name, sub_name) from relative path like:
       Documents/ЗаказПокупателя/Forms/ФормаЗаказНаряда/Ext/Form/Module.bsl
-      CommonModules/АС_АгрегаторСервер/Ext/Module.bsl
+      src/CommonModules/АС_АгрегаторСервер/Ext/Module.bsl
     """
     parts = rel_path.replace("\\", "/").split("/")
+    if len(parts) > 1 and parts[0].lower() == "src":
+        parts = parts[1:]
     obj_type = parts[0] if len(parts) > 0 else ""
     obj_name = parts[1] if len(parts) > 1 else ""
     if obj_name.endswith(".xml"):
@@ -588,6 +590,7 @@ class OneCIndex:
         self.conn.create_function("LOWER", 1, lambda s: s.lower() if isinstance(s, str) else s)
         self.conn.execute("PRAGMA journal_mode=WAL;")
         self.conn.execute("PRAGMA synchronous=NORMAL;")
+        self._last_ext_check: float = 0.0
         self._init_schema()
 
     def _init_schema(self) -> None:
@@ -630,6 +633,7 @@ class OneCIndex:
             );
 
             CREATE INDEX IF NOT EXISTS idx_files_scope_ext ON files(scope, ext);
+            CREATE INDEX IF NOT EXISTS idx_files_scope_obj ON files(scope, object_type, object_name);
             CREATE INDEX IF NOT EXISTS idx_symbols_scope_name ON symbols(scope, name_lower);
             CREATE INDEX IF NOT EXISTS idx_symbols_scope_path ON symbols(scope, rel_path);
             CREATE INDEX IF NOT EXISTS idx_symbols_ext_target ON symbols(scope, ext_target);
@@ -751,6 +755,13 @@ class OneCIndex:
             self.conn.executemany("DELETE FROM files WHERE id=?", [(i,) for i in removed_ids])
 
         self.conn.commit()
+        if added + updated + removed_ids.__len__() > 100:
+            try:
+                self.conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+            except sqlite3.Error:
+                pass
+        if scope == "ext":
+            self._last_ext_check = time.monotonic()
         elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
         total_syms = self.conn.execute(
             "SELECT COUNT(*) FROM symbols WHERE scope=?", (scope,)
@@ -766,8 +777,11 @@ class OneCIndex:
             "elapsed_ms": elapsed_ms,
         }
 
-    def ensure_ext_fresh(self) -> None:
-        """Fast incremental refresh of the extension (~15-30ms when unchanged)."""
+    def ensure_ext_fresh(self, ttl_seconds: float = 2.0) -> None:
+        """Fast incremental refresh of the extension (~15-30ms when unchanged), throttled by TTL."""
+        now = time.monotonic()
+        if now - self._last_ext_check < ttl_seconds:
+            return
         self.reindex_scope("ext", bsl_only=False)
 
     def resolve_file(

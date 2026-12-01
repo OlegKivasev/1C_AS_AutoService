@@ -11,6 +11,7 @@ import sys
 import traceback
 from typing import Any
 
+from bsl_checker import check_bsl_file
 from indexer import OneCIndex, summarize_form_xml, summarize_metadata_xml
 
 SERVER_INFO = {
@@ -123,6 +124,18 @@ TOOLS: list[dict[str, Any]] = [
                 "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
                 "bsl_only": {"type": "boolean", "default": False},
             },
+        },
+    },
+    {
+        "name": "check_bsl",
+        "description": "Fast static BSL validator for a module: block/preprocessor/paren balance, duplicate procs, client/server context compatibility, and CommonModule export/arg-count checks.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "file": {"type": "string", "description": "Relative path, partial name (e.g. 'АС_ИмпортЗаказаПоставщику'), or dot ref."},
+                "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
+            },
+            "required": ["file"],
         },
     },
 ]
@@ -249,6 +262,23 @@ def _format_metadata_compact(data: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _format_procedure_plain(data: dict[str, Any]) -> str:
+    if "error" in data:
+        return json.dumps(data, ensure_ascii=False)
+    meta_parts: list[str] = []
+    if data.get("directives"):
+        meta_parts.append(data["directives"])
+    if data.get("ext_annotation"):
+        tgt = f'("{data["ext_target"]}")' if data.get("ext_target") else ""
+        meta_parts.append(f"{data['ext_annotation']}{tgt}")
+    kind = "Func" if data.get("kind") == "Function" else "Proc"
+    exp = " Export" if data.get("is_export") else ""
+    meta_parts.append(f"{kind} {data['name']}{exp}")
+    header1 = f"# {data['rel_path']}:{data['start_line']}-{data['end_line']} ({data['scope']})"
+    header2 = "# " + " ".join(meta_parts)
+    return f"{header1}\n{header2}\n{data['code']}"
+
+
 def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
     if name == "get_project_map":
         return _format_project_map_compact(
@@ -278,11 +308,13 @@ def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
         )
 
     if name == "get_procedure":
-        return idx.get_procedure_code(
-            file_query=args["file"],
-            proc_name=args["name"],
-            scope=args.get("scope", "ext"),
-            context_lines=int(args.get("context_lines", 0)),
+        return _format_procedure_plain(
+            idx.get_procedure_code(
+                file_query=args["file"],
+                proc_name=args["name"],
+                scope=args.get("scope", "ext"),
+                context_lines=int(args.get("context_lines", 0)),
+            )
         )
 
     if name == "search_code":
@@ -326,6 +358,13 @@ def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
         return idx.reindex_scope(
             scope=args.get("scope", "ext"),
             bsl_only=bool(args.get("bsl_only", False)),
+        )
+
+    if name == "check_bsl":
+        return check_bsl_file(
+            idx=idx,
+            file_query=args["file"],
+            scope=args.get("scope", "ext"),
         )
 
     raise ValueError(f"Unknown tool: {name}")
