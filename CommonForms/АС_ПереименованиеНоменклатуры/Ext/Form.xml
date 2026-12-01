@@ -63,6 +63,20 @@
 				<Event name="AutoComplete">БрендАвтоПодбор</Event>
 			</Events>
 		</InputField>
+		<InputField name="Категория" id="16">
+			<DataPath>Категория</DataPath>
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Категория</v8:content>
+				</v8:item>
+			</Title>
+			<TitleLocation>Left</TitleLocation>
+			<HorizontalStretch>true</HorizontalStretch>
+			<ClearButton>true</ClearButton>
+			<ContextMenu name="КатегорияКонтекстноеМеню" id="17"/>
+			<ExtendedTooltip name="КатегорияПодсказка" id="18"/>
+		</InputField>
 		<UsualGroup name="Действия" id="4">
 			<HorizontalStretch>true</HorizontalStretch>
 			<Group>Horizontal</Group>
@@ -153,6 +167,22 @@
 			<Type>
 				<v8:Type>cfg:CatalogRef.АС_БрендыТоваров</v8:Type>
 			</Type>
+		</Attribute>
+		<Attribute name="Категория" id="18">
+			<Type>
+				<v8:Type>cfg:CatalogRef.КатегорииНоменклатуры</v8:Type>
+			</Type>
+		</Attribute>
+		<Attribute name="МассовоеИзменение" id="19">
+			<Type>
+				<v8:Type>xs:boolean</v8:Type>
+			</Type>
+		</Attribute>
+		<Attribute name="Товары" id="20">
+			<Type>
+				<v8:Type>v8:ValueListType</v8:Type>
+			</Type>
+			<Settings xsi:type="v8:TypeDescription"/>
 		</Attribute>
 	</Attributes>
 	<Commands>
