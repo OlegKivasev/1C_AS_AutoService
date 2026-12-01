@@ -67,7 +67,7 @@
 				<xr:Item xsi:type="xr:MDObjectRef">Role.АС_ОсновнаяРоль</xr:Item>
 			</DefaultRoles>
 			<Vendor/>
-			<Version>1.26.0</Version>
+			<Version>1.27.0</Version>
 			<Caption/>
 			<ShortCaption/>
 			<DefaultLanguage>Language.Русский</DefaultLanguage>
@@ -259,6 +259,7 @@
 			<CommonModule>АС_УсловияВозвратаПоставщикамСервер</CommonModule>
 			<CommonModule>АС_КонтактыКонтрагентовСервер</CommonModule>
 			<CommonModule>АС_ОграниченияДокументовСервер</CommonModule>
+			<CommonModule>АС_СписаниеЗапасовСервер</CommonModule>
 			<CommonModule>ОбщегоНазначенияРМККлиент</CommonModule>
 			<CommonModule>ОбщегоНазначенияРМКУНФ</CommonModule>
 			<CommonModule>ПодключаемыеКомандыПереопределяемый</CommonModule>
@@ -304,6 +305,7 @@
 			<CommonForm>АС_НастройкиАгрегатора</CommonForm>
 			<CommonForm>АС_ОтладкаАгрегатора</CommonForm>
 			<CommonForm>АС_ИмпортЗаказаПоставщику</CommonForm>
+			<CommonForm>АС_ПодтверждениеСписанияЗаказанныхТоваров</CommonForm>
 			<Catalog>АС_Автомобили</Catalog>
 			<Catalog>АС_БрендыТоваров</Catalog>
 			<Catalog>АС_ГруппыСинонимовПоиска</Catalog>
