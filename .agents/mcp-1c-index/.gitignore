@@ -1,0 +1,5 @@
+index.db
+index.db-shm
+index.db-wal
+__pycache__/
+*.pyc
