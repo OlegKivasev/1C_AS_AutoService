@@ -21,11 +21,12 @@ SERVER_INFO = {
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "get_project_map",
-        "description": "Compact overview of all metadata objects, BSL line counts, and XML files in the 1C extension ('ext') or base config ('base').",
+        "description": "Compact overview of metadata objects and BSL line counts in 'ext' or 'base'. Omits CommonPictures/StyleItems names by default.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
+                "include_assets": {"type": "boolean", "description": "Include full lists of CommonPictures and StyleItems.", "default": False},
             },
         },
     },
@@ -115,7 +116,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "reindex_1c",
-        "description": "Incrementally rebuild the SQLite index for 'ext' (fast, <1s) or 'base' (read-only base config BSL index).",
+        "description": "Manually rebuild SQLite index. Note: 'ext' auto-refreshes incrementally on every query; use this mainly for 'base'.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -133,9 +134,15 @@ def _format_result(data: Any) -> str:
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
-def _format_project_map_compact(data: dict[str, Any]) -> str:
+ASSET_TYPES = {"CommonPictures", "StyleItems"}
+
+
+def _format_project_map_compact(data: dict[str, Any], include_assets: bool = False) -> str:
     lines = [f"# Project Map ({data['scope']}) | symbols: {data['total_symbols']}"]
     for obj_type, items in data.get("objects_by_type", {}).items():
+        if not include_assets and obj_type in ASSET_TYPES:
+            lines.append(f"{obj_type} ({len(items)}): <omitted, pass include_assets=true>")
+            continue
         parts: list[str] = []
         for it in items:
             if it["bsl_lines"]:
@@ -143,6 +150,53 @@ def _format_project_map_compact(data: dict[str, Any]) -> str:
             else:
                 parts.append(it["name"])
         lines.append(f"{obj_type} ({len(items)}): " + ", ".join(parts))
+    return "\n".join(lines)
+
+
+def _format_proc_sig(p: dict[str, Any]) -> str:
+    parts: list[str] = []
+    if p.get("directives"):
+        parts.append(p["directives"])
+    if p.get("ext_annotation"):
+        tgt = f'("{p["ext_target"]}")' if p.get("ext_target") else ""
+        parts.append(f"{p['ext_annotation']}{tgt}")
+    if p.get("is_async"):
+        parts.append("Async")
+    kind = "Func" if p.get("kind") == "Function" else "Proc"
+    exp = " Export" if p.get("is_export") else ""
+    parts.append(f"{kind} {p['name']}({p.get('params', '')}){exp}")
+    if p.get("region"):
+        parts.append(f"[{p['region']}]")
+    return " ".join(parts)
+
+
+def _format_find_symbols_compact(hits: list[dict[str, Any]], query: str, scope: str) -> str:
+    lines = [f"# find_symbols ({scope}) query={query!r} | {len(hits)} hits"]
+    for h in hits:
+        lines.append(f"[{h['scope']}] {h['rel_path']}:{h['start_line']}-{h['end_line']} {_format_proc_sig(h)}")
+    return "\n".join(lines)
+
+
+def _format_list_procedures_compact(data: dict[str, Any]) -> str:
+    if "error" in data:
+        return json.dumps(data, ensure_ascii=False)
+    lines = [f"# {data['rel_path']} ({data['scope']}, {data['size_kb']} KB) | {data['count']} procedures"]
+    for p in data.get("procedures", []):
+        lines.append(f"L{p['start_line']}-{p['end_line']} {_format_proc_sig(p)}")
+    return "\n".join(lines)
+
+
+def _format_search_code_compact(data: dict[str, Any]) -> str:
+    if "error" in data:
+        return json.dumps(data, ensure_ascii=False)
+    hits = data.get("hits", [])
+    trunc = " (truncated)" if data.get("truncated") else ""
+    lines = [
+        f"# search_code ({data['scope']}) pattern={data['pattern']!r} | scanned={data['files_scanned']} hits={len(hits)}{trunc}"
+    ]
+    for h in hits:
+        proc = f" [{h['procedure']}]" if h.get("procedure") else ""
+        lines.append(f"{h['rel_path']}:{h['line']}{proc} {h['snippet']}")
     return "\n".join(lines)
 
 
@@ -197,22 +251,30 @@ def _format_metadata_compact(data: dict[str, Any]) -> str:
 
 def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
     if name == "get_project_map":
-        return _format_project_map_compact(idx.get_project_map(scope=args.get("scope", "ext")))
+        return _format_project_map_compact(
+            idx.get_project_map(scope=args.get("scope", "ext")),
+            include_assets=bool(args.get("include_assets", False)),
+        )
 
     if name == "find_symbols":
-        return idx.find_symbols(
-            query=args.get("query", ""),
-            scope=args.get("scope", "ext"),
+        q = args.get("query", "")
+        sc = args.get("scope", "ext")
+        hits = idx.find_symbols(
+            query=q,
+            scope=sc,
             file_filter=args.get("file_filter", ""),
             export_only=bool(args.get("export_only", False)),
             limit=int(args.get("limit", 30)),
         )
+        return _format_find_symbols_compact(hits, q, sc)
 
     if name == "list_procedures":
-        return idx.list_module_procedures(
-            file_query=args["file"],
-            scope=args.get("scope", "ext"),
-            filter_text=args.get("filter_text", ""),
+        return _format_list_procedures_compact(
+            idx.list_module_procedures(
+                file_query=args["file"],
+                scope=args.get("scope", "ext"),
+                filter_text=args.get("filter_text", ""),
+            )
         )
 
     if name == "get_procedure":
@@ -224,12 +286,14 @@ def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
         )
 
     if name == "search_code":
-        return idx.search_code(
-            pattern=args["pattern"],
-            scope=args.get("scope", "ext"),
-            file_filter=args.get("file_filter", ""),
-            is_regex=bool(args.get("is_regex", False)),
-            limit=int(args.get("limit", 40)),
+        return _format_search_code_compact(
+            idx.search_code(
+                pattern=args["pattern"],
+                scope=args.get("scope", "ext"),
+                file_filter=args.get("file_filter", ""),
+                is_regex=bool(args.get("is_regex", False)),
+                limit=int(args.get("limit", 40)),
+            )
         )
 
     if name == "get_form_summary":

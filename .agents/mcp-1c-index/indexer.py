@@ -14,8 +14,9 @@ from pathlib import Path
 from typing import Any
 
 # Default workspace roots (auto-detected relative to <Расширение>/.agents/mcp-1c-index/indexer.py)
-_AUTO_EXT_ROOT = Path(__file__).resolve().parents[2]
-_AUTO_BASE_ROOT = _AUTO_EXT_ROOT.parent / "Конфигурация (база)"
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_AUTO_EXT_ROOT = _REPO_ROOT / "src" if (_REPO_ROOT / "src" / "Configuration.xml").exists() else _REPO_ROOT
+_AUTO_BASE_ROOT = _REPO_ROOT.parent / "Конфигурация (база)"
 DEFAULT_EXT_ROOT = Path(os.environ.get("MCP_1C_EXT_ROOT", str(_AUTO_EXT_ROOT)))
 DEFAULT_BASE_ROOT = Path(os.environ.get("MCP_1C_BASE_ROOT", str(_AUTO_BASE_ROOT)))
 DEFAULT_DB_PATH = Path(os.environ.get("MCP_1C_DB_PATH", str(Path(__file__).with_name("index.db"))))
@@ -330,6 +331,8 @@ def summarize_form_xml(
             continue
         if tag == "Events":
             for ev in child:
+                if _local_tag(ev.tag) != "Event":
+                    continue
                 rec = {
                     "event": ev.attrib.get("name", ""),
                     "handler": (ev.text or "").strip(),
@@ -341,6 +344,8 @@ def summarize_form_xml(
                     form_events.append(rec)
         elif tag == "Commands":
             for cmd in child:
+                if _local_tag(cmd.tag) != "Command":
+                    continue
                 cname = cmd.attrib.get("name", "")
                 action = ""
                 shortcut = ""
@@ -362,6 +367,8 @@ def summarize_form_xml(
                     commands.append(rec)
         elif tag == "Attributes":
             for attr in child:
+                if _local_tag(attr.tag) != "Attribute":
+                    continue
                 aname = attr.attrib.get("name", "")
                 atype = ""
                 is_main = False
