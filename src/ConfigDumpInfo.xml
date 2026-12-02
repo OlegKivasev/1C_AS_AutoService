@@ -224,7 +224,7 @@
 		<Metadata name="CommonForm.НастройкиРабочегоМестаКассира" id="b7e3947d-8d73-4e17-ae98-3a3ddfba4c18" configVersion="201f86074625af7c93fc736a0b5e44579cc34903"/>
 		<Metadata name="CommonForm.НастройкиРабочегоМестаКассира.Form" id="b7e3947d-8d73-4e17-ae98-3a3ddfba4c18.0" configVersion="b62515c153ed8408dd0f517464a92e6c5fedcb9c"/>
 		<Metadata name="CommonModule.АС_АгрегаторСервер" id="1ecdcc6e-d4fe-5a39-8774-4642fa30e9a5" configVersion="a5ba68824febd6f1246918048e3680cf708cba7f"/>
-        <Metadata name="CommonModule.АС_АгрегаторСервер.Module" id="1ecdcc6e-d4fe-5a39-8774-4642fa30e9a5.0" configVersion="09ffd8c9179e9c4ea6ac867a7919d135cf865331"/>
+        <Metadata name="CommonModule.АС_АгрегаторСервер.Module" id="1ecdcc6e-d4fe-5a39-8774-4642fa30e9a5.0" configVersion="10f27baccbfe1659620035a0aae2898bcbdd5688"/>
 		<Metadata name="CommonModule.АС_БезопасноеОбновлениеКлиент" id="45b6b664-698f-4072-9402-6d4a789ce56a" configVersion="1a9c46f565ca48dacf4034a5248ef77ccd4084a2"/>
 		<Metadata name="CommonModule.АС_БезопасноеОбновлениеКлиент.Module" id="45b6b664-698f-4072-9402-6d4a789ce56a.0" configVersion="dc104c082561bf02a9277dd72e30ecdb97c6af34"/>
 		<Metadata name="CommonModule.АС_ГотовностьТоваровАгрегатора" id="0a5c9ac1-1ce6-5961-b332-5fe687722322" configVersion="4e60092dbdfbf462c50b58815985c8c888b1236c"/>
@@ -994,8 +994,7 @@
 		<Metadata name="InformationRegister.АС_ОграниченияПокупателей" id="363d0bf6-ebef-44c9-a3d5-412d424da0c0" configVersion="5ff722079916541a2f767718d3b7686b0d7ca928">
 			<Metadata name="InformationRegister.АС_ОграниченияПокупателей.Dimension.Контрагент" id="63dba93e-0478-4ee4-9336-0c1980ac3e68"/>
 		</Metadata>
-		<Metadata name="InformationRegister.АС_ОчередьРемонтовАгрегатора" id="c4087198-cb02-56eb-a867-c2356a2bb94f" configVersion="45a6698ca51e04f86d992362600fe7d94a206484">
-			<Metadata name="InformationRegister.АС_ОчередьРемонтовАгрегатора.Dimension.ТестоваяПлатформа" id="076a18f2-57e4-5702-b82a-b425059eae01"/>
+		<Metadata name="InformationRegister.АС_ОчередьРемонтовАгрегатора" id="c4087198-cb02-56eb-a867-c2356a2bb94f" configVersion="8f63d3b361559ff7a66aface0fb4384f323569c8">
 			<Metadata name="InformationRegister.АС_ОчередьРемонтовАгрегатора.Resource.Версия" id="b4ec68bf-1acd-529c-ac67-c4b35b3666a9"/>
 			<Metadata name="InformationRegister.АС_ОчередьРемонтовАгрегатора.Dimension.Документ" id="c24beeaf-a697-5ec8-bdf7-2380e98884c6"/>
 			<Metadata name="InformationRegister.АС_ОчередьРемонтовАгрегатора.Resource.Ошибка" id="dbe99f9b-344e-5170-b78a-00843a4957ad"/>
@@ -1003,9 +1002,8 @@
 			<Metadata name="InformationRegister.АС_ОчередьРемонтовАгрегатора.Resource.ЗанятоДо" id="ee0b3a1f-a76f-593c-8b69-7b9cfb8da90b"/>
 			<Metadata name="InformationRegister.АС_ОчередьРемонтовАгрегатора.Resource.ДатаИзменения" id="f079fa7a-2ae6-5691-95b2-48b893255dba"/>
 		</Metadata>
-		<Metadata name="InformationRegister.АС_ПервичнаяВыгрузкаАгрегатора" id="0815e6c1-35a6-5a26-aff7-6ed3735906ef" configVersion="d83f378bce4bc29d1a4969cbab986c3626d176a7">
+		<Metadata name="InformationRegister.АС_ПервичнаяВыгрузкаАгрегатора" id="0815e6c1-35a6-5a26-aff7-6ed3735906ef" configVersion="285f1d88a168e006f7b61852fe94255070b3a254">
 			<Metadata name="InformationRegister.АС_ПервичнаяВыгрузкаАгрегатора.Resource.ДатаПодтверждения" id="11c9888f-5c1d-51c5-9c05-920f858f2938"/>
-			<Metadata name="InformationRegister.АС_ПервичнаяВыгрузкаАгрегатора.Dimension.ТестоваяПлатформа" id="55205f45-f40e-5588-9381-50d5f70ef517"/>
 			<Metadata name="InformationRegister.АС_ПервичнаяВыгрузкаАгрегатора.Resource.ИдентификаторВыгрузки" id="a1c25d7b-222f-5540-9aef-3edc5d45cbbe"/>
 			<Metadata name="InformationRegister.АС_ПервичнаяВыгрузкаАгрегатора.Dimension.Документ" id="f402d9d4-1b4e-50f2-98ad-5c6bfe64967c"/>
 		</Metadata>
@@ -1015,9 +1013,8 @@
 			<Metadata name="InformationRegister.АС_ПереносыВыручкиРМК.Resource.ИдентификаторПоступленияВКассу" id="b96f9ebb-d027-4e60-8886-7e7b34526e74"/>
 			<Metadata name="InformationRegister.АС_ПереносыВыручкиРМК.Dimension.КлючЧека" id="fd0f888b-1fdb-4e48-8df4-788f3f3698fe"/>
 		</Metadata>
-		<Metadata name="InformationRegister.АС_СверкаКарточекАгрегатора" id="cefcf538-4c0b-54f5-a954-3a1c65d313ac" configVersion="eae75b365b7d349eee63ba85ed47194d244b082e">
+		<Metadata name="InformationRegister.АС_СверкаКарточекАгрегатора" id="cefcf538-4c0b-54f5-a954-3a1c65d313ac" configVersion="83d75d9d5f8ee8ea6328147fc75c53224259614e">
 			<Metadata name="InformationRegister.АС_СверкаКарточекАгрегатора.Resource.ОтпечатокПодтверждения" id="37c4a3ef-1d93-59d3-a834-650afa279ce1"/>
-			<Metadata name="InformationRegister.АС_СверкаКарточекАгрегатора.Dimension.ТестоваяПлатформа" id="79a9db5c-19d4-549c-9e8c-248bf9faee79"/>
 			<Metadata name="InformationRegister.АС_СверкаКарточекАгрегатора.Dimension.Документ" id="858c4efe-8df7-5a2c-a5c6-f6ca9e3105d6"/>
 			<Metadata name="InformationRegister.АС_СверкаКарточекАгрегатора.Resource.ДатаПроверки" id="c38c2774-2e1b-5dc9-91b3-427c050853b1"/>
 		</Metadata>
