@@ -442,8 +442,9 @@ def summarize_metadata_xml(path: Path, filter_text: str = "") -> dict[str, Any]:
     templates: list[str] = []
     enum_values: list[str] = []
 
-    def parse_field(el: ET.Element) -> dict[str, str]:
-        rec: dict[str, str] = {}
+    def parse_field(el: ET.Element) -> dict[str, Any]:
+        rec: dict[str, Any] = {}
+        flags: list[str] = []
         for ch in el:
             if _local_tag(ch.tag) == "Properties":
                 for p in ch:
@@ -460,6 +461,20 @@ def summarize_metadata_xml(path: Path, filter_text: str = "") -> dict[str, Any]:
                             rec["type"] = t
                     elif pt == "ObjectBelonging" and p.text:
                         rec["belonging"] = p.text.strip()
+                    elif pt == "Indexing" and p.text:
+                        val = p.text.strip()
+                        if val == "Index":
+                            flags.append("Index")
+                        elif val == "IndexWithAdditionalOrder":
+                            flags.append("Index+AddOrder")
+                        elif val and val != "DontIndex":
+                            flags.append(val)
+                    elif pt == "Master" and p.text and p.text.strip().lower() == "true":
+                        flags.append("Master")
+                    elif pt == "MainFilter" and p.text and p.text.strip().lower() == "true":
+                        flags.append("MainFilter")
+        if flags:
+            rec["flags"] = flags
         return rec
 
     for ch in obj_elem:

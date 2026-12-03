@@ -226,15 +226,16 @@ def _format_metadata_compact(data: dict[str, Any]) -> str:
     if data.get("extended_properties"):
         lines.append("extended: " + ", ".join(data["extended_properties"]))
 
-    def _fmt_fields(title: str, fields: list[dict[str, str]], cap: int = 60) -> None:
+    def _fmt_fields(title: str, fields: list[dict[str, Any]], cap: int = 60) -> None:
         if not fields:
             return
         lines.append(f"## {title} ({len(fields)}):")
         for f in fields[:cap]:
             t = f" [{f['type']}]" if f.get("type") else ""
+            fl = "".join(f" [{flag}]" for flag in f.get("flags", []))
             syn = f' "{f["synonym"]}"' if f.get("synonym") and f["synonym"] != f.get("name") else ""
             bel = f" ({f['belonging']})" if f.get("belonging") else ""
-            lines.append(f"- {f.get('name', '')}{t}{syn}{bel}")
+            lines.append(f"- {f.get('name', '')}{t}{fl}{syn}{bel}")
         if len(fields) > cap:
             lines.append(f"... +{len(fields) - cap} more (use filter_text to narrow)")
 
@@ -247,10 +248,11 @@ def _format_metadata_compact(data: dict[str, Any]) -> str:
         lines.append(f"## TabularSections ({len(tsecs)}):")
         for ts in tsecs:
             attrs = ts.get("attributes", [])
-            attr_names = [
-                f"{a.get('name', '')}[{a.get('type', '')}]" if a.get("type") else a.get("name", "")
-                for a in attrs[:40]
-            ]
+            attr_names: list[str] = []
+            for a in attrs[:40]:
+                base_a = f"{a.get('name', '')}[{a.get('type', '')}]" if a.get("type") else a.get("name", "")
+                fl_a = "".join(f"[{flag}]" for flag in a.get("flags", []))
+                attr_names.append(f"{base_a}{fl_a}")
             suffix = f" (+{len(attrs) - 40} more)" if len(attrs) > 40 else ""
             lines.append(f"- {ts.get('name', '')} ({len(attrs)}): " + ", ".join(attr_names) + suffix)
 
