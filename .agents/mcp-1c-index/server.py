@@ -5,9 +5,12 @@ extensions and configurations. Designed to minimize token usage and response lat
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import io
 import json
+import signal
 import sys
+import threading
 import traceback
 from typing import Any
 
@@ -16,7 +19,7 @@ from indexer import OneCIndex, summarize_form_xml, summarize_metadata_xml
 
 SERVER_INFO = {
     "name": "mcp-1c-index",
-    "version": "1.0.0",
+    "version": "1.1.0",
 }
 
 TOOLS: list[dict[str, Any]] = [
@@ -75,13 +78,13 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "search_code",
-        "description": "Search BSL code and return matching lines annotated with their enclosing procedure name.",
+        "description": "Search BSL code and return matching lines annotated with their enclosing procedure name. Uses SQLite FTS5 trigram index when built; for scope='base' without FTS5 (or patterns without >=3-char literals), pass file_filter to avoid slow full scans.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "pattern": {"type": "string", "description": "Text or regex pattern to search for."},
                 "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
-                "file_filter": {"type": "string", "default": ""},
+                "file_filter": {"type": "string", "description": "Optional path substring (e.g. 'Documents/ЗаказПокупателя' or 'CommonModules/'). Required for scope='base' when FTS5 cannot be used.", "default": ""},
                 "is_regex": {"type": "boolean", "default": False},
                 "limit": {"type": "integer", "default": 40},
             },
@@ -117,12 +120,13 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "reindex_1c",
-        "description": "Manually rebuild SQLite index. Note: 'ext' auto-refreshes incrementally on every query; use this mainly for 'base'.",
+        "description": "Manually rebuild SQLite index (and optional FTS5 full-text index). Note: 'ext' auto-refreshes incrementally on every query; use this mainly for 'base'.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
                 "bsl_only": {"type": "boolean", "default": False},
+                "with_fts": {"type": "boolean", "description": "Build/update SQLite FTS5 trigram full-text index for fast search_code (default: true).", "default": True},
             },
         },
     },
@@ -204,8 +208,9 @@ def _format_search_code_compact(data: dict[str, Any]) -> str:
         return json.dumps(data, ensure_ascii=False)
     hits = data.get("hits", [])
     trunc = " (truncated)" if data.get("truncated") else ""
+    mode = f" [{data['search_mode']}]" if data.get("search_mode") else ""
     lines = [
-        f"# search_code ({data['scope']}) pattern={data['pattern']!r} | scanned={data['files_scanned']} hits={len(hits)}{trunc}"
+        f"# search_code ({data['scope']}) pattern={data['pattern']!r} | scanned={data['files_scanned']}{mode} hits={len(hits)}{trunc}"
     ]
     for h in hits:
         proc = f" [{h['procedure']}]" if h.get("procedure") else ""
@@ -360,6 +365,7 @@ def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
         return idx.reindex_scope(
             scope=args.get("scope", "ext"),
             bsl_only=bool(args.get("bsl_only", False)),
+            with_fts=bool(args.get("with_fts", True)),
         )
 
     if name == "check_bsl":
@@ -372,112 +378,165 @@ def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
     raise ValueError(f"Unknown tool: {name}")
 
 
-def send_json(out: io.TextIOWrapper, payload: dict[str, Any]) -> None:
-    out.write(json.dumps(payload, ensure_ascii=False) + "\n")
-    out.flush()
+def send_json(out: io.TextIOWrapper, payload: dict[str, Any], lock: threading.Lock | None = None) -> bool:
+    line = json.dumps(payload, ensure_ascii=False) + "\n"
+    try:
+        if lock is not None:
+            with lock:
+                out.write(line)
+                out.flush()
+        else:
+            out.write(line)
+            out.flush()
+        return True
+    except (BrokenPipeError, OSError):
+        return False
+
+
+def _is_heavy_base_call(tool_name: str, tool_args: dict[str, Any]) -> bool:
+    """Route heavy 'base' operations to a dedicated pool so 'ext' calls are never queued behind them."""
+    scope = str(tool_args.get("scope", "ext")).lower()
+    return scope == "base" and tool_name in ("search_code", "reindex_1c")
 
 
 def main() -> None:
     # Ensure strict UTF-8 stdio on Windows
     stdin = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8", errors="replace")
     stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", newline="\n")
+    stdout_lock = threading.Lock()
 
     idx = OneCIndex()
 
-    for raw_line in stdin:
-        line = raw_line.strip()
-        if not line:
-            continue
+    def _on_signal(_signum: int, _frame: Any) -> None:
+        idx.request_shutdown()
 
+    for sig_name in ("SIGINT", "SIGTERM"):
+        sig = getattr(signal, sig_name, None)
+        if sig is not None:
+            try:
+                signal.signal(sig, _on_signal)
+            except (ValueError, OSError):
+                pass
+
+    fast_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="mcp-fast")
+    base_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="mcp-base")
+
+    def _run_tool_call(msg_id: Any, tool_name: str, tool_args: dict[str, Any]) -> None:
         try:
-            msg = json.loads(line)
-        except json.JSONDecodeError as exc:
-            send_json(
+            data = handle_tool_call(idx, tool_name, tool_args)
+            text = (
+                data["code"]
+                if isinstance(data, dict) and "code" in data and len(data) == 1
+                else _format_result(data)
+            )
+            is_err = isinstance(data, dict) and "error" in data and len(data) <= 2
+            ok = send_json(
                 stdout,
                 {
                     "jsonrpc": "2.0",
-                    "id": None,
-                    "error": {"code": -32700, "message": f"Parse error: {exc}"},
+                    "id": msg_id,
+                    "result": {
+                        "content": [{"type": "text", "text": text}],
+                        "isError": is_err,
+                    },
                 },
+                stdout_lock,
             )
-            continue
+            if not ok:
+                idx.request_shutdown()
+        except Exception as exc:
+            sys.stderr.write(traceback.format_exc() + "\n")
+            ok = send_json(
+                stdout,
+                {
+                    "jsonrpc": "2.0",
+                    "id": msg_id,
+                    "result": {
+                        "content": [{"type": "text", "text": f"Tool error: {exc}"}],
+                        "isError": True,
+                    },
+                },
+                stdout_lock,
+            )
+            if not ok:
+                idx.request_shutdown()
 
-        msg_id = msg.get("id")
-        method = msg.get("method", "")
-        params = msg.get("params") or {}
+    try:
+        for raw_line in stdin:
+            line = raw_line.strip()
+            if not line:
+                continue
 
-        # Notifications have no 'id' and must not receive a response
-        if msg_id is None:
-            continue
+            try:
+                msg = json.loads(line)
+            except json.JSONDecodeError as exc:
+                send_json(
+                    stdout,
+                    {
+                        "jsonrpc": "2.0",
+                        "id": None,
+                        "error": {"code": -32700, "message": f"Parse error: {exc}"},
+                    },
+                    stdout_lock,
+                )
+                continue
 
-        try:
-            if method == "initialize":
-                client_proto = params.get("protocolVersion", "2024-11-05")
-                result = {
-                    "protocolVersion": client_proto,
-                    "capabilities": {"tools": {}},
-                    "serverInfo": SERVER_INFO,
-                }
-                send_json(stdout, {"jsonrpc": "2.0", "id": msg_id, "result": result})
+            msg_id = msg.get("id")
+            method = msg.get("method", "")
+            params = msg.get("params") or {}
 
-            elif method == "ping":
-                send_json(stdout, {"jsonrpc": "2.0", "id": msg_id, "result": {}})
+            # Notifications have no 'id' and must not receive a response
+            if msg_id is None:
+                continue
 
-            elif method == "tools/list":
-                send_json(stdout, {"jsonrpc": "2.0", "id": msg_id, "result": {"tools": TOOLS}})
+            try:
+                if method == "initialize":
+                    client_proto = params.get("protocolVersion", "2024-11-05")
+                    result = {
+                        "protocolVersion": client_proto,
+                        "capabilities": {"tools": {}},
+                        "serverInfo": SERVER_INFO,
+                    }
+                    send_json(stdout, {"jsonrpc": "2.0", "id": msg_id, "result": result}, stdout_lock)
 
-            elif method == "tools/call":
-                tool_name = params.get("name", "")
-                tool_args = params.get("arguments") or {}
-                try:
-                    data = handle_tool_call(idx, tool_name, tool_args)
-                    text = data["code"] if isinstance(data, dict) and "code" in data and len(data) == 1 else _format_result(data)
-                    is_err = isinstance(data, dict) and "error" in data and len(data) <= 2
+                elif method == "ping":
+                    send_json(stdout, {"jsonrpc": "2.0", "id": msg_id, "result": {}}, stdout_lock)
+
+                elif method == "tools/list":
+                    send_json(stdout, {"jsonrpc": "2.0", "id": msg_id, "result": {"tools": TOOLS}}, stdout_lock)
+
+                elif method == "tools/call":
+                    tool_name = params.get("name", "")
+                    tool_args = params.get("arguments") or {}
+                    pool = base_pool if _is_heavy_base_call(tool_name, tool_args) else fast_pool
+                    pool.submit(_run_tool_call, msg_id, tool_name, tool_args)
+
+                else:
                     send_json(
                         stdout,
                         {
                             "jsonrpc": "2.0",
                             "id": msg_id,
-                            "result": {
-                                "content": [{"type": "text", "text": text}],
-                                "isError": is_err,
-                            },
+                            "error": {"code": -32601, "message": f"Method not found: {method}"},
                         },
-                    )
-                except Exception as exc:
-                    sys.stderr.write(traceback.format_exc() + "\n")
-                    send_json(
-                        stdout,
-                        {
-                            "jsonrpc": "2.0",
-                            "id": msg_id,
-                            "result": {
-                                "content": [{"type": "text", "text": f"Tool error: {exc}"}],
-                                "isError": True,
-                            },
-                        },
+                        stdout_lock,
                     )
 
-            else:
+            except Exception as exc:
+                sys.stderr.write(traceback.format_exc() + "\n")
                 send_json(
                     stdout,
                     {
                         "jsonrpc": "2.0",
                         "id": msg_id,
-                        "error": {"code": -32601, "message": f"Method not found: {method}"},
+                        "error": {"code": -32603, "message": f"Internal error: {exc}"},
                     },
+                    stdout_lock,
                 )
-
-        except Exception as exc:
-            sys.stderr.write(traceback.format_exc() + "\n")
-            send_json(
-                stdout,
-                {
-                    "jsonrpc": "2.0",
-                    "id": msg_id,
-                    "error": {"code": -32603, "message": f"Internal error: {exc}"},
-                },
-            )
+    finally:
+        fast_pool.shutdown(wait=True)
+        base_pool.shutdown(wait=True)
+        idx.close()
 
 
 if __name__ == "__main__":

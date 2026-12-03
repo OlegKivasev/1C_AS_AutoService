@@ -8,6 +8,8 @@ from __future__ import annotations
 import os
 import re
 import sqlite3
+import sys
+import threading
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -586,8 +588,252 @@ def summarize_metadata_xml(path: Path, filter_text: str = "") -> dict[str, Any]:
     return out
 
 
+MAX_UNINDEXED_BASE_SCAN = 1000
+REINDEX_BATCH_FILES = 200
+REINDEX_BATCH_BYTES = 12 * 1024 * 1024  # 12 MB text per commit batch
+
+_REGEX_QUANTIFIER_RE = re.compile(r"\{(\d*)(?:,(\d*))?\}")
+_REGEX_SPECIAL_ESCAPES = frozenset("dDsSwWbBAZ0123456789xuUNpPgktnrfva")
+
+
+def _split_regex_top_level_or(pattern: str) -> list[str]:
+    """Split a regex pattern on top-level '|' outside (...) groups and [...] classes."""
+    branches: list[str] = []
+    buf: list[str] = []
+    depth = 0
+    in_class = False
+    i = 0
+    n = len(pattern)
+    while i < n:
+        ch = pattern[i]
+        if ch == "\\" and i + 1 < n:
+            buf.append(ch)
+            buf.append(pattern[i + 1])
+            i += 2
+            continue
+        if in_class:
+            buf.append(ch)
+            if ch == "]":
+                in_class = False
+            i += 1
+            continue
+        if ch == "[":
+            in_class = True
+            buf.append(ch)
+            if i + 1 < n and pattern[i + 1] == "^":
+                buf.append("^")
+                i += 1
+            if i + 1 < n and pattern[i + 1] == "]":
+                buf.append("]")
+                i += 1
+            i += 1
+            continue
+        if ch == "(":
+            depth += 1
+            buf.append(ch)
+            i += 1
+            continue
+        if ch == ")":
+            depth = max(0, depth - 1)
+            buf.append(ch)
+            i += 1
+            continue
+        if ch == "|" and depth == 0:
+            branches.append("".join(buf))
+            buf = []
+            i += 1
+            continue
+        buf.append(ch)
+        i += 1
+    branches.append("".join(buf))
+    return branches
+
+
+def _extract_branch_mandatory_literals(branch: str) -> list[str]:
+    """
+    Conservatively extract literal substrings (len >= 3) guaranteed to appear in every
+    string matched by a single regex branch (no top-level '|').
+    Never returns a literal that might be optional (zero false negatives).
+    """
+    literals: list[str] = []
+    cur: list[str] = []
+    last_was_literal = False
+    i = 0
+    n = len(branch)
+
+    def flush() -> None:
+        nonlocal last_was_literal
+        if len(cur) >= 3:
+            literals.append("".join(cur))
+        cur.clear()
+        last_was_literal = False
+
+    while i < n:
+        ch = branch[i]
+
+        if ch == "\\":
+            if i + 1 >= n:
+                flush()
+                break
+            nxt = branch[i + 1]
+            if nxt in _REGEX_SPECIAL_ESCAPES:
+                flush()
+            else:
+                cur.append(nxt)
+                last_was_literal = True
+            i += 2
+            continue
+
+        if ch == "[":
+            flush()
+            i += 1
+            if i < n and branch[i] == "^":
+                i += 1
+            if i < n and branch[i] == "]":
+                i += 1
+            while i < n:
+                if branch[i] == "\\" and i + 1 < n:
+                    i += 2
+                    continue
+                if branch[i] == "]":
+                    i += 1
+                    break
+                i += 1
+            continue
+
+        if ch == "(":
+            flush()
+            depth = 1
+            i += 1
+            in_cls = False
+            while i < n and depth > 0:
+                c2 = branch[i]
+                if c2 == "\\" and i + 1 < n:
+                    i += 2
+                    continue
+                if in_cls:
+                    if c2 == "]":
+                        in_cls = False
+                    i += 1
+                    continue
+                if c2 == "[":
+                    in_cls = True
+                    i += 1
+                    if i < n and branch[i] == "^":
+                        i += 1
+                    if i < n and branch[i] == "]":
+                        i += 1
+                    continue
+                if c2 == "(":
+                    depth += 1
+                elif c2 == ")":
+                    depth -= 1
+                i += 1
+            continue
+
+        if ch in ".^$)|":
+            flush()
+            i += 1
+            continue
+
+        if ch in "*?":
+            if last_was_literal and cur:
+                cur.pop()
+            flush()
+            i += 1
+            if i < n and branch[i] in "?+":
+                i += 1
+            continue
+
+        if ch == "+":
+            # Preceding literal occurs at least once, so keep it at the end of cur and flush
+            flush()
+            i += 1
+            if i < n and branch[i] in "?+":
+                i += 1
+            continue
+
+        if ch == "{":
+            qm = _REGEX_QUANTIFIER_RE.match(branch, i)
+            if qm:
+                min_rep = int(qm.group(1)) if qm.group(1) else 0
+                if min_rep == 0 and last_was_literal and cur:
+                    cur.pop()
+                flush()
+                i = qm.end()
+                if i < n and branch[i] in "?+":
+                    i += 1
+                continue
+            # Literal '{'
+            cur.append(ch)
+            last_was_literal = True
+            i += 1
+            continue
+
+        cur.append(ch)
+        last_was_literal = True
+        i += 1
+
+    flush()
+    return literals
+
+
+def _build_trigram_clause(literals: list[str], max_trigrams: int = 24) -> str | None:
+    """Build an FTS5 trigram AND-query from mandatory literal substrings (detail=none compatible)."""
+    tris: list[str] = []
+    seen: set[str] = set()
+    for lit in literals:
+        if len(lit) < 3:
+            continue
+        for i in range(len(lit) - 2):
+            tri = lit[i : i + 3]
+            if "\x00" in tri:
+                continue
+            key = tri.lower()
+            if key not in seen:
+                seen.add(key)
+                tris.append(tri)
+    if not tris:
+        return None
+    if len(tris) > max_trigrams:
+        step = (len(tris) - 1) / float(max_trigrams - 1)
+        tris = [tris[round(i * step)] for i in range(max_trigrams)]
+    return " AND ".join('"' + t.replace('"', '""') + '"' for t in tris)
+
+
+def build_fts_match_query(pattern: str, is_regex: bool = False) -> str | None:
+    """
+    Build a safe FTS5 trigram MATCH query for candidate file pre-filtering,
+    or return None if the pattern cannot safely use FTS5.
+    """
+    if not pattern:
+        return None
+    if not is_regex:
+        if len(pattern) < 3:
+            return None
+        return _build_trigram_clause([pattern])
+
+    # Verbose regexes (?x) ignore whitespace/comments, so skip FTS literal extraction
+    if re.search(r"\(\?[a-zA-Z-]*x", pattern):
+        return None
+
+    branches = _split_regex_top_level_or(pattern)
+    if not branches or len(branches) > 16:
+        return None
+    clauses: list[str] = []
+    for br in branches:
+        lits = _extract_branch_mandatory_literals(br)
+        clause = _build_trigram_clause(lits, max_trigrams=16 if len(branches) > 1 else 24)
+        if clause is None:
+            return None
+        clauses.append(clause)
+    if len(clauses) == 1:
+        return clauses[0]
+    return " OR ".join(f"({c})" for c in clauses)
+
+
 class OneCIndex:
-    """SQLite-backed incremental index for 1C Extension & Base Configuration."""
+    """Thread-safe SQLite-backed incremental index (with optional FTS5) for 1C Extension & Base Configuration."""
 
     def __init__(
         self,
@@ -599,62 +845,125 @@ class OneCIndex:
         self.base_root = Path(base_root)
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
-        self.conn.row_factory = sqlite3.Row
-        # Override SQLite ASCII-only LOWER() with full Unicode (Cyrillic) lower()
-        self.conn.create_function("LOWER", 1, lambda s: s.lower() if isinstance(s, str) else s)
-        self.conn.execute("PRAGMA journal_mode=WAL;")
-        self.conn.execute("PRAGMA synchronous=NORMAL;")
+        self._local = threading.local()
+        self._conns_lock = threading.Lock()
+        self._conns: list[sqlite3.Connection] = []
+        self._write_lock = threading.Lock()
+        self._ext_refresh_lock = threading.Lock()
+        self._shutdown_event = threading.Event()
+        self._fts_available = False
         self._last_ext_check: float = 0.0
         self._init_schema()
 
+    def _get_conn(self) -> sqlite3.Connection:
+        conn: sqlite3.Connection | None = getattr(self._local, "conn", None)
+        if conn is None:
+            conn = sqlite3.connect(str(self.db_path), timeout=30.0, check_same_thread=False)
+            conn.row_factory = sqlite3.Row
+            # Override SQLite ASCII-only LOWER() with full Unicode (Cyrillic) lower()
+            conn.create_function("LOWER", 1, lambda s: s.lower() if isinstance(s, str) else s)
+            conn.execute("PRAGMA busy_timeout=30000;")
+            conn.execute("PRAGMA synchronous=NORMAL;")
+            conn.execute("PRAGMA temp_store=MEMORY;")
+            conn.execute("PRAGMA cache_size=-32000;")
+            self._local.conn = conn
+            with self._conns_lock:
+                self._conns.append(conn)
+        return conn
+
+    @property
+    def conn(self) -> sqlite3.Connection:
+        """Per-thread SQLite connection for safe concurrent reads across worker threads."""
+        return self._get_conn()
+
+    def request_shutdown(self) -> None:
+        """Signal long-running loops (reindex/search) to abort promptly."""
+        self._shutdown_event.set()
+
+    def close(self) -> None:
+        """Close all thread-local SQLite connections."""
+        self._shutdown_event.set()
+        with self._conns_lock:
+            conns = list(self._conns)
+            self._conns.clear()
+        for c in conns:
+            try:
+                c.close()
+            except sqlite3.Error:
+                pass
+
     def _init_schema(self) -> None:
-        self.conn.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS files (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                scope TEXT NOT NULL,
-                rel_path TEXT NOT NULL,
-                ext TEXT NOT NULL,
-                mtime REAL NOT NULL,
-                size INTEGER NOT NULL,
-                line_count INTEGER NOT NULL DEFAULT 0,
-                object_type TEXT NOT NULL DEFAULT '',
-                object_name TEXT NOT NULL DEFAULT '',
-                sub_name TEXT NOT NULL DEFAULT '',
-                UNIQUE(scope, rel_path)
-            );
+        with self._write_lock:
+            conn = self._get_conn()
+            conn.execute("PRAGMA journal_mode=WAL;")
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS files (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    scope TEXT NOT NULL,
+                    rel_path TEXT NOT NULL,
+                    ext TEXT NOT NULL,
+                    mtime REAL NOT NULL,
+                    size INTEGER NOT NULL,
+                    line_count INTEGER NOT NULL DEFAULT 0,
+                    object_type TEXT NOT NULL DEFAULT '',
+                    object_name TEXT NOT NULL DEFAULT '',
+                    sub_name TEXT NOT NULL DEFAULT '',
+                    fts_indexed INTEGER NOT NULL DEFAULT 0,
+                    UNIQUE(scope, rel_path)
+                );
 
-            CREATE TABLE IF NOT EXISTS symbols (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                file_id INTEGER NOT NULL,
-                scope TEXT NOT NULL,
-                rel_path TEXT NOT NULL,
-                object_ref TEXT NOT NULL,
-                name TEXT NOT NULL,
-                name_lower TEXT NOT NULL,
-                kind TEXT NOT NULL,
-                is_export INTEGER NOT NULL,
-                is_async INTEGER NOT NULL,
-                params TEXT NOT NULL,
-                directives TEXT NOT NULL,
-                ext_annotation TEXT NOT NULL,
-                ext_target TEXT NOT NULL,
-                region TEXT NOT NULL,
-                start_line INTEGER NOT NULL,
-                header_line INTEGER NOT NULL,
-                end_line INTEGER NOT NULL,
-                FOREIGN KEY(file_id) REFERENCES files(id) ON DELETE CASCADE
-            );
+                CREATE TABLE IF NOT EXISTS symbols (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    file_id INTEGER NOT NULL,
+                    scope TEXT NOT NULL,
+                    rel_path TEXT NOT NULL,
+                    object_ref TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    name_lower TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    is_export INTEGER NOT NULL,
+                    is_async INTEGER NOT NULL,
+                    params TEXT NOT NULL,
+                    directives TEXT NOT NULL,
+                    ext_annotation TEXT NOT NULL,
+                    ext_target TEXT NOT NULL,
+                    region TEXT NOT NULL,
+                    start_line INTEGER NOT NULL,
+                    header_line INTEGER NOT NULL,
+                    end_line INTEGER NOT NULL,
+                    FOREIGN KEY(file_id) REFERENCES files(id) ON DELETE CASCADE
+                );
 
-            CREATE INDEX IF NOT EXISTS idx_files_scope_ext ON files(scope, ext);
-            CREATE INDEX IF NOT EXISTS idx_files_scope_obj ON files(scope, object_type, object_name);
-            CREATE INDEX IF NOT EXISTS idx_symbols_scope_name ON symbols(scope, name_lower);
-            CREATE INDEX IF NOT EXISTS idx_symbols_scope_path ON symbols(scope, rel_path);
-            CREATE INDEX IF NOT EXISTS idx_symbols_ext_target ON symbols(scope, ext_target);
-            """
-        )
-        self.conn.commit()
+                CREATE INDEX IF NOT EXISTS idx_files_scope_ext ON files(scope, ext);
+                CREATE INDEX IF NOT EXISTS idx_files_scope_obj ON files(scope, object_type, object_name);
+                CREATE INDEX IF NOT EXISTS idx_symbols_scope_name ON symbols(scope, name_lower);
+                CREATE INDEX IF NOT EXISTS idx_symbols_scope_path ON symbols(scope, rel_path);
+                CREATE INDEX IF NOT EXISTS idx_symbols_ext_target ON symbols(scope, ext_target);
+                CREATE INDEX IF NOT EXISTS idx_symbols_file_start ON symbols(file_id, start_line, end_line, name);
+                """
+            )
+            cols = {row["name"] for row in conn.execute("PRAGMA table_info(files)").fetchall()}
+            if "fts_indexed" not in cols:
+                conn.execute("ALTER TABLE files ADD COLUMN fts_indexed INTEGER NOT NULL DEFAULT 0")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_files_scope_ext_fts ON files(scope, ext, fts_indexed);")
+            try:
+                conn.execute(
+                    """
+                    CREATE VIRTUAL TABLE IF NOT EXISTS files_fts USING fts5(
+                        content,
+                        tokenize='trigram',
+                        content='',
+                        contentless_delete=1,
+                        detail=none
+                    )
+                    """
+                )
+                self._fts_available = True
+            except sqlite3.Error as exc:
+                self._fts_available = False
+                sys.stderr.write(f"[mcp-1c-index] FTS5 trigram unavailable, falling back to scan: {exc}\n")
+            conn.commit()
 
     def root_for_scope(self, scope: str) -> Path:
         if scope == "ext":
@@ -663,29 +972,152 @@ class OneCIndex:
             return self.base_root
         raise ValueError(f"Unknown scope: {scope!r}. Expected 'ext' or 'base'.")
 
-    def reindex_scope(self, scope: str = "ext", bsl_only: bool = False) -> dict[str, Any]:
-        """Incrementally index files for a scope ('ext' or 'base')."""
+    def reindex_scope(
+        self,
+        scope: str = "ext",
+        bsl_only: bool = False,
+        with_fts: bool = True,
+    ) -> dict[str, Any]:
+        """
+        Incrementally index files for a scope ('ext' or 'base').
+        Reads & parses files outside the write lock and commits in batches so
+        concurrent 'ext' queries are never blocked during 'base' indexing.
+        """
         root = self.root_for_scope(scope)
         if not root.exists():
             return {"scope": scope, "error": f"Root not found: {root}"}
 
         t0 = time.perf_counter()
-        existing: dict[str, tuple[int, float, int]] = {}
-        for row in self.conn.execute(
-            "SELECT id, rel_path, mtime, size FROM files WHERE scope = ?", (scope,)
+        use_fts = bool(with_fts and self._fts_available)
+        conn = self._get_conn()
+
+        # Read snapshot without holding _write_lock (SQLite WAL allows concurrent reads)
+        existing: dict[str, tuple[int, float, int, int, str]] = {}
+        for row in conn.execute(
+            "SELECT id, rel_path, mtime, size, fts_indexed, ext FROM files WHERE scope = ?", (scope,)
         ):
-            existing[row["rel_path"]] = (row["id"], row["mtime"], row["size"])
+            existing[row["rel_path"]] = (
+                row["id"],
+                row["mtime"],
+                row["size"],
+                row["fts_indexed"],
+                row["ext"],
+            )
 
         seen_paths: set[str] = set()
         added = 0
         updated = 0
         unchanged = 0
+        fts_indexed_now = 0
         symbols_count = 0
 
+        # Pending batch tuples: (kind, payload)
+        #   ("fts_backfill", file_id, text)
+        #   ("upsert", prev_id_or_None, prev_fts, rel, ext, mtime, size, line_count, obj_type, obj_name, sub_name, syms, text_or_None)
+        batch: list[tuple[Any, ...]] = []
+        batch_bytes = 0
+
+        def flush_batch() -> None:
+            nonlocal batch_bytes, added, updated, fts_indexed_now, symbols_count
+            if not batch:
+                return
+            with self._write_lock:
+                c = self._get_conn()
+                for item in batch:
+                    kind = item[0]
+                    if kind == "fts_backfill":
+                        _, file_id, text = item
+                        c.execute("INSERT INTO files_fts(rowid, content) VALUES (?, ?)", (file_id, text))
+                        c.execute("UPDATE files SET fts_indexed=1 WHERE id=?", (file_id,))
+                        fts_indexed_now += 1
+                    else:
+                        (
+                            _,
+                            prev_id,
+                            prev_fts,
+                            rel,
+                            ext,
+                            mtime,
+                            size,
+                            line_count,
+                            obj_type,
+                            obj_name,
+                            sub_name,
+                            syms,
+                            text,
+                        ) = item
+                        want_fts = 1 if (use_fts and ext == ".bsl" and text is not None) else 0
+                        if prev_id is not None:
+                            file_id = prev_id
+                            c.execute(
+                                """UPDATE files
+                                   SET mtime=?, size=?, line_count=?, object_type=?, object_name=?, sub_name=?, fts_indexed=?
+                                   WHERE id=?""",
+                                (mtime, size, line_count, obj_type, obj_name, sub_name, want_fts, file_id),
+                            )
+                            c.execute("DELETE FROM symbols WHERE file_id=?", (file_id,))
+                            if self._fts_available and prev_fts:
+                                c.execute("DELETE FROM files_fts WHERE rowid=?", (file_id,))
+                            updated += 1
+                        else:
+                            cur = c.execute(
+                                """INSERT INTO files(
+                                       scope, rel_path, ext, mtime, size, line_count,
+                                       object_type, object_name, sub_name, fts_indexed
+                                   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                                (scope, rel, ext, mtime, size, line_count, obj_type, obj_name, sub_name, want_fts),
+                            )
+                            file_id = cur.lastrowid
+                            added += 1
+
+                        if want_fts and text is not None:
+                            c.execute("INSERT INTO files_fts(rowid, content) VALUES (?, ?)", (file_id, text))
+                            fts_indexed_now += 1
+
+                        if syms:
+                            obj_ref = make_object_ref(obj_type, obj_name, sub_name)
+                            c.executemany(
+                                """INSERT INTO symbols(
+                                       file_id, scope, rel_path, object_ref, name, name_lower,
+                                       kind, is_export, is_async, params, directives,
+                                       ext_annotation, ext_target, region, start_line, header_line, end_line
+                                   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                                [
+                                    (
+                                        file_id,
+                                        scope,
+                                        rel,
+                                        obj_ref,
+                                        s["name"],
+                                        s["name"].lower(),
+                                        s["kind"],
+                                        s["is_export"],
+                                        s["is_async"],
+                                        s["params"],
+                                        s["directives"],
+                                        s["ext_annotation"],
+                                        s["ext_target"],
+                                        s["region"],
+                                        s["start_line"],
+                                        s["header_line"],
+                                        s["end_line"],
+                                    )
+                                    for s in syms
+                                ],
+                            )
+                            symbols_count += len(syms)
+                c.commit()
+            batch.clear()
+            batch_bytes = 0
+
         for dirpath, dirnames, filenames in os.walk(root):
+            if self._shutdown_event.is_set():
+                break
             # Skip hidden/vcs dirs
             dirnames[:] = [d for d in dirnames if not d.startswith(".")]
             for fname in filenames:
+                if self._shutdown_event.is_set():
+                    break
                 ext = os.path.splitext(fname)[1].lower()
                 if bsl_only and ext != ".bsl":
                     continue
@@ -695,100 +1127,107 @@ class OneCIndex:
                 rel = full.relative_to(root).as_posix()
                 seen_paths.add(rel)
 
-                st = full.stat()
+                try:
+                    st = full.stat()
+                except OSError:
+                    continue
                 mtime = st.st_mtime
                 size = st.st_size
 
                 prev = existing.get(rel)
                 if prev is not None and abs(prev[1] - mtime) < 1e-6 and prev[2] == size:
+                    # File unchanged; check if FTS backfill is needed for this .bsl file
+                    if use_fts and ext == ".bsl" and not prev[3]:
+                        text = read_text_smart(full)
+                        batch.append(("fts_backfill", prev[0], text))
+                        batch_bytes += len(text)
+                        if len(batch) >= REINDEX_BATCH_FILES or batch_bytes >= REINDEX_BATCH_BYTES:
+                            flush_batch()
                     unchanged += 1
                     continue
 
                 obj_type, obj_name, sub_name = parse_rel_metadata(rel)
                 line_count = 0
                 syms: list[dict[str, Any]] = []
+                text_val: str | None = None
                 if ext == ".bsl":
-                    text = read_text_smart(full)
-                    line_count = text.count("\n") + (1 if text else 0)
-                    syms = parse_bsl_symbols(text)
+                    text_val = read_text_smart(full)
+                    line_count = text_val.count("\n") + (1 if text_val else 0)
+                    syms = parse_bsl_symbols(text_val)
+                    batch_bytes += len(text_val)
 
-                if prev is not None:
-                    file_id = prev[0]
-                    self.conn.execute(
-                        """UPDATE files SET mtime=?, size=?, line_count=?, object_type=?, object_name=?, sub_name=?
-                           WHERE id=?""",
-                        (mtime, size, line_count, obj_type, obj_name, sub_name, file_id),
+                batch.append(
+                    (
+                        "upsert",
+                        prev[0] if prev is not None else None,
+                        prev[3] if prev is not None else 0,
+                        rel,
+                        ext,
+                        mtime,
+                        size,
+                        line_count,
+                        obj_type,
+                        obj_name,
+                        sub_name,
+                        syms,
+                        text_val if use_fts else None,
                     )
-                    self.conn.execute("DELETE FROM symbols WHERE file_id=?", (file_id,))
-                    updated += 1
-                else:
-                    cur = self.conn.execute(
-                        """INSERT INTO files(scope, rel_path, ext, mtime, size, line_count, object_type, object_name, sub_name)
-                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                        (scope, rel, ext, mtime, size, line_count, obj_type, obj_name, sub_name),
-                    )
-                    file_id = cur.lastrowid
-                    added += 1
+                )
+                if len(batch) >= REINDEX_BATCH_FILES or batch_bytes >= REINDEX_BATCH_BYTES:
+                    flush_batch()
 
-                if syms:
-                    obj_ref = make_object_ref(obj_type, obj_name, sub_name)
-                    self.conn.executemany(
-                        """INSERT INTO symbols(
-                               file_id, scope, rel_path, object_ref, name, name_lower,
-                               kind, is_export, is_async, params, directives,
-                               ext_annotation, ext_target, region, start_line, header_line, end_line
-                           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                        [
-                            (
-                                file_id,
-                                scope,
-                                rel,
-                                obj_ref,
-                                s["name"],
-                                s["name"].lower(),
-                                s["kind"],
-                                s["is_export"],
-                                s["is_async"],
-                                s["params"],
-                                s["directives"],
-                                s["ext_annotation"],
-                                s["ext_target"],
-                                s["region"],
-                                s["start_line"],
-                                s["header_line"],
-                                s["end_line"],
-                            )
-                            for s in syms
-                        ],
-                    )
-                    symbols_count += len(syms)
+        flush_batch()
 
-        # Delete removed files
-        removed_ids = [v[0] for k, v in existing.items() if k not in seen_paths]
-        if removed_ids:
-            self.conn.executemany("DELETE FROM symbols WHERE file_id=?", [(i,) for i in removed_ids])
-            self.conn.executemany("DELETE FROM files WHERE id=?", [(i,) for i in removed_ids])
+        # Delete removed files only if we completed the full walk (not aborted)
+        removed_rows: list[tuple[int, int]] = []
+        if not self._shutdown_event.is_set():
+            removed_rows = [
+                (v[0], v[3])
+                for k, v in existing.items()
+                if k not in seen_paths and (not bsl_only or v[4] == ".bsl")
+            ]
+            if removed_rows:
+                with self._write_lock:
+                    c = self._get_conn()
+                    if self._fts_available:
+                        fts_del = [(fid,) for fid, fts_flag in removed_rows if fts_flag]
+                        if fts_del:
+                            c.executemany("DELETE FROM files_fts WHERE rowid=?", fts_del)
+                    id_list = [(fid,) for fid, _ in removed_rows]
+                    c.executemany("DELETE FROM symbols WHERE file_id=?", id_list)
+                    c.executemany("DELETE FROM files WHERE id=?", id_list)
+                    c.commit()
 
-        self.conn.commit()
-        if added + updated + removed_ids.__len__() > 100:
-            try:
-                self.conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
-            except sqlite3.Error:
-                pass
+        if added + updated + fts_indexed_now + len(removed_rows) > 100:
+            with self._write_lock:
+                try:
+                    self._get_conn().execute("PRAGMA wal_checkpoint(PASSIVE);")
+                except sqlite3.Error:
+                    pass
+
         if scope == "ext":
             self._last_ext_check = time.monotonic()
+
         elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
-        total_syms = self.conn.execute(
+        total_syms = conn.execute(
             "SELECT COUNT(*) FROM symbols WHERE scope=?", (scope,)
+        ).fetchone()[0]
+        unindexed_fts = conn.execute(
+            "SELECT COUNT(*) FROM files WHERE scope=? AND ext='.bsl' AND fts_indexed=0", (scope,)
+        ).fetchone()[0]
+        total_bsl = conn.execute(
+            "SELECT COUNT(*) FROM files WHERE scope=? AND ext='.bsl'", (scope,)
         ).fetchone()[0]
         return {
             "scope": scope,
             "added": added,
             "updated": updated,
             "unchanged": unchanged,
-            "removed": len(removed_ids),
+            "removed": len(removed_rows),
             "symbols_indexed_now": symbols_count,
             "total_symbols": total_syms,
+            "fts_indexed_now": fts_indexed_now,
+            "fts_ready": bool(self._fts_available and total_bsl > 0 and unindexed_fts == 0),
             "elapsed_ms": elapsed_ms,
         }
 
@@ -797,7 +1236,11 @@ class OneCIndex:
         now = time.monotonic()
         if now - self._last_ext_check < ttl_seconds:
             return
-        self.reindex_scope("ext", bsl_only=False)
+        with self._ext_refresh_lock:
+            now = time.monotonic()
+            if now - self._last_ext_check < ttl_seconds:
+                return
+            self.reindex_scope("ext", bsl_only=False, with_fts=True)
 
     def resolve_file(
         self,
@@ -1062,46 +1505,134 @@ class OneCIndex:
         is_regex: bool = False,
         limit: int = 40,
     ) -> dict[str, Any]:
-        """Search BSL code and attribute each hit to its enclosing procedure name."""
+        """
+        Search BSL code and attribute each hit to its enclosing procedure name.
+        Uses SQLite FTS5 trigram pre-filtering when available, and guards against
+        unbounded full-disk scans of 'base' when FTS5 cannot be used.
+        """
         if scope == "ext":
             self.ensure_ext_fresh()
         root = self.root_for_scope(scope)
-        flags = re.IGNORECASE
-        rx = re.compile(pattern if is_regex else re.escape(pattern), flags)
+        limit = max(1, int(limit))
 
-        sql = "SELECT id, rel_path FROM files WHERE scope=? AND ext='.bsl'"
-        params: list[Any] = [scope]
-        if file_filter.strip():
-            sql += " AND LOWER(rel_path) LIKE ?"
-            params.append(f"%{file_filter.strip().lower()}%")
-        sql += " ORDER BY rel_path"
+        try:
+            rx = re.compile(pattern if is_regex else re.escape(pattern), re.IGNORECASE)
+        except re.error as exc:
+            return {"error": f"Invalid regex pattern {pattern!r}: {exc}"}
 
-        file_rows = self.conn.execute(sql, params).fetchall()
-        if not file_rows and scope == "base":
-            return {
-                "error": "Base configuration is not indexed yet. Call reindex_1c(scope='base') first, or search in scope='ext'."
-            }
+        conn = self._get_conn()
+        flt = file_filter.strip()
+        flt_like = f"%{flt.lower()}%" if flt else ""
 
+        if scope == "base":
+            total_base_bsl = conn.execute(
+                "SELECT COUNT(*) FROM files WHERE scope='base' AND ext='.bsl'"
+            ).fetchone()[0]
+            if total_base_bsl == 0:
+                return {
+                    "error": "Base configuration is not indexed yet. Call reindex_1c(scope='base') first, or search in scope='ext'."
+                }
+
+        # Determine whether FTS5 can safely pre-filter candidate files
+        fts_query = build_fts_match_query(pattern, is_regex=is_regex) if self._fts_available else None
+        unindexed_sql = "SELECT COUNT(*) FROM files WHERE scope=? AND ext='.bsl' AND fts_indexed=0"
+        unindexed_params: list[Any] = [scope]
+        if flt_like:
+            unindexed_sql += " AND LOWER(rel_path) LIKE ?"
+            unindexed_params.append(flt_like)
+        unindexed_count = conn.execute(unindexed_sql, unindexed_params).fetchone()[0]
+
+        file_rows: list[sqlite3.Row] | None = None
+        used_fts = False
+
+        if fts_query is not None and unindexed_count == 0:
+            fts_sql = """
+                SELECT f.id, f.rel_path
+                FROM files_fts
+                JOIN files f ON f.id = files_fts.rowid
+                WHERE files_fts MATCH ?
+                  AND f.scope = ?
+                  AND f.ext = '.bsl'
+            """
+            fts_params: list[Any] = [fts_query, scope]
+            if flt_like:
+                fts_sql += " AND LOWER(f.rel_path) LIKE ?"
+                fts_params.append(flt_like)
+            fts_sql += " ORDER BY f.rel_path"
+            try:
+                file_rows = conn.execute(fts_sql, fts_params).fetchall()
+                used_fts = True
+            except sqlite3.OperationalError:
+                file_rows = None
+                used_fts = False
+
+        if file_rows is None:
+            sql = "SELECT id, rel_path FROM files WHERE scope=? AND ext='.bsl'"
+            params: list[Any] = [scope]
+            if flt_like:
+                sql += " AND LOWER(rel_path) LIKE ?"
+                params.append(flt_like)
+            sql += " ORDER BY rel_path"
+            file_rows = conn.execute(sql, params).fetchall()
+
+            # Guard against slow full-disk scans on 'base' when FTS5 wasn't used
+            if scope == "base":
+                if not flt:
+                    if unindexed_count > 0:
+                        return {
+                            "error": (
+                                f"Base FTS5 full-text index is not built yet ({unindexed_count} unindexed BSL files). "
+                                "Call reindex_1c(scope='base', with_fts=true) to enable fast full-text search across 'base', "
+                                "or pass a non-empty file_filter (e.g. 'Documents/ЗаказПокупателя' or 'CommonModules/ИмяМодуля')."
+                            )
+                        }
+                    return {
+                        "error": (
+                            f"Pattern {pattern!r} cannot use the FTS5 index (requires a literal substring of at least 3 chars). "
+                            f"Pass file_filter (e.g. 'Documents/ЗаказПокупателя') to narrow scope='base' instead of scanning {len(file_rows)} files."
+                        )
+                    }
+                if len(file_rows) > MAX_UNINDEXED_BASE_SCAN:
+                    reason = (
+                        f"FTS5 index is not built ({unindexed_count} unindexed files)"
+                        if unindexed_count > 0
+                        else "pattern cannot use FTS5 (requires >=3-char literal substring)"
+                    )
+                    return {
+                        "error": (
+                            f"file_filter={file_filter!r} matches {len(file_rows)} base BSL files and {reason} "
+                            f"(non-FTS base scan limit is {MAX_UNINDEXED_BASE_SCAN}). "
+                            "Narrow file_filter or call reindex_1c(scope='base', with_fts=true)."
+                        )
+                    }
+
+        pat_lower = "" if is_regex else pattern.lower()
         hits: list[dict[str, Any]] = []
         files_scanned = 0
         for frow in file_rows:
+            if self._shutdown_event.is_set():
+                break
             rel = frow["rel_path"]
             full = root / rel
             if not full.is_file():
                 continue
             files_scanned += 1
             text = read_text_smart(full)
-            if not rx.search(text):
+            if not is_regex:
+                if pat_lower not in text.lower():
+                    continue
+            elif not rx.search(text):
                 continue
 
             # Load procedure ranges for this file to annotate enclosing procedure
-            procs = self.conn.execute(
+            procs = conn.execute(
                 "SELECT name, start_line, end_line FROM symbols WHERE file_id=? ORDER BY start_line",
                 (frow["id"],),
             ).fetchall()
 
             for lineno, line in enumerate(text.splitlines(), start=1):
-                if rx.search(line):
+                matched = (pat_lower in line.lower()) if not is_regex else bool(rx.search(line))
+                if matched:
                     enclosing = ""
                     for p in procs:
                         if p["start_line"] <= lineno <= p["end_line"]:
@@ -1119,6 +1650,7 @@ class OneCIndex:
                         return {
                             "scope": scope,
                             "pattern": pattern,
+                            "search_mode": "fts5" if used_fts else "scan",
                             "files_scanned": files_scanned,
                             "truncated": True,
                             "hits": hits,
@@ -1127,6 +1659,7 @@ class OneCIndex:
         return {
             "scope": scope,
             "pattern": pattern,
+            "search_mode": "fts5" if used_fts else "scan",
             "files_scanned": files_scanned,
             "truncated": False,
             "hits": hits,
@@ -1171,16 +1704,21 @@ class OneCIndex:
 
 if __name__ == "__main__":
     import json
-    import sys
 
     idx = OneCIndex()
     cmd = sys.argv[1] if len(sys.argv) > 1 else "reindex"
     if cmd == "reindex":
         sc = sys.argv[2] if len(sys.argv) > 2 else "ext"
         bsl_only = "--bsl-only" in sys.argv
-        print(json.dumps(idx.reindex_scope(sc, bsl_only=bsl_only), ensure_ascii=False, indent=2))
+        with_fts = "--no-fts" not in sys.argv
+        print(json.dumps(idx.reindex_scope(sc, bsl_only=bsl_only, with_fts=with_fts), ensure_ascii=False, indent=2))
     elif cmd == "map":
         print(json.dumps(idx.get_project_map("ext"), ensure_ascii=False, indent=2))
     elif cmd == "find":
         q = sys.argv[2] if len(sys.argv) > 2 else ""
         print(json.dumps(idx.find_symbols(q, "ext"), ensure_ascii=False, indent=2))
+    elif cmd == "search":
+        q = sys.argv[2] if len(sys.argv) > 2 else ""
+        sc = sys.argv[3] if len(sys.argv) > 3 else "ext"
+        flt = sys.argv[4] if len(sys.argv) > 4 else ""
+        print(json.dumps(idx.search_code(q, scope=sc, file_filter=flt), ensure_ascii=False, indent=2))
