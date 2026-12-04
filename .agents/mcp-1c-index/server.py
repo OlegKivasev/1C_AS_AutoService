@@ -14,8 +14,12 @@ import threading
 import traceback
 from typing import Any
 
+from pathlib import Path
 from bsl_checker import check_bsl_file
 from indexer import OneCIndex, summarize_form_xml, summarize_metadata_xml
+from platform_api import PlatformApiIndex
+
+_PLATFORM_API = PlatformApiIndex(Path(__file__).parent / "platform_api.db")
 
 SERVER_INFO = {
     "name": "mcp-1c-index",
@@ -132,7 +136,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "check_bsl",
-        "description": "Fast static BSL validator for a module: block/preprocessor/paren balance, duplicate procs, client/server context compatibility, and CommonModule export/arg-count checks.",
+        "description": "Fast static BSL validator for a module: block/preprocessor/paren balance, duplicate procs, client/server context compatibility, CommonModule export/arg-count checks, and 1C platform API validation (form element properties & system enums).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -140,6 +144,18 @@ TOOLS: list[dict[str, Any]] = [
                 "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
             },
             "required": ["file"],
+        },
+    },
+    {
+        "name": "get_platform_type",
+        "description": "Lookup 1C:Enterprise platform type, form control extension, or system enum in the indexed Syntax Assistant (properties, methods, enum values).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Type or enum name (Russian or English, exact or partial, e.g. 'ГруппаФормы', 'КнопкаФормы', 'РасширениеПоляФормыДляПоляФлажка', 'ГруппыИЭлементы')."},
+                "filter_member": {"type": "string", "description": "Optional substring filter for property/method/value names.", "default": ""},
+            },
+            "required": ["name"],
         },
     },
 ]
@@ -373,6 +389,12 @@ def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
             idx=idx,
             file_query=args["file"],
             scope=args.get("scope", "ext"),
+        )
+
+    if name == "get_platform_type":
+        return _PLATFORM_API.lookup(
+            query=args["name"],
+            filter_member=args.get("filter_member", ""),
         )
 
     raise ValueError(f"Unknown tool: {name}")

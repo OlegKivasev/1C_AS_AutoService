@@ -16,6 +16,45 @@ from pathlib import Path
 from typing import Any
 
 from indexer import OneCIndex, parse_bsl_symbols, read_text_smart
+from platform_api import (
+    FORM_DECORATION_KIND_EXT,
+    FORM_FIELD_KIND_EXT,
+    FORM_GROUP_KIND_EXT,
+    PlatformApiIndex,
+)
+
+_PLATFORM_API: PlatformApiIndex | None = None
+
+
+def _get_platform_api() -> PlatformApiIndex:
+    global _PLATFORM_API
+    if _PLATFORM_API is None:
+        _PLATFORM_API = PlatformApiIndex(Path(__file__).parent / "platform_api.db")
+    return _PLATFORM_API
+
+
+RE_FORM_ELEM_ADD = re.compile(
+    r"(?:^|[;\n])\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=\s*"
+    r"(?:Элементы\.(?:Добавить|Вставить)\s*\([^;]*?Тип\s*\(\s*\"([^\"]+)\"\s*\)"
+    r"|Команды\.Добавить\s*\()",
+    re.IGNORECASE,
+)
+RE_FORM_ELEM_KIND = re.compile(
+    r"(?:^|[;\n])\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\.(?:Вид|Type)\s*=\s*"
+    r"(?:ВидПоляФормы|FormFieldType|ВидГруппыФормы|FormGroupType|ВидДекорацииФормы|FormDecorationType)"
+    r"\.([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)",
+    re.IGNORECASE,
+)
+RE_PROP_ASSIGN = re.compile(
+    r"(?:^|[;\n])\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\.([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=",
+)
+RE_RHS_ENUM = re.compile(
+    r"=\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\.([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)(?!\s*\()",
+)
+RE_ENUM_LIKE_PREFIX = re.compile(
+    r"^(?:Вид|Выбор|Отображение|Положение|Группировка|Режим|КодВозврата|ГруппыИЭлементы|Использование|ДопустимыйЗнак|Способ|Направление|ТипКнопки)",
+    re.IGNORECASE,
+)
 
 # Keywords that are NOT function calls even when followed by '('
 BSL_CONTROL_WORDS = {
@@ -467,6 +506,87 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
                 errors.append(
                     f"ERROR L{lineno} [{caller_name}]: '{target['name']}' called with {argc} args, expected {mn}..{mx}"
                 )
+
+        # 3) Platform API validation (form element properties & system enums)
+        papi = _get_platform_api()
+        if papi.available:
+            raw_body_text = "\n".join(raw_lines[start_idx:end_idx])
+            var_types: dict[str, str] = {}
+            var_kinds: dict[str, list[str]] = {}
+
+            for m in RE_FORM_ELEM_ADD.finditer(raw_body_text):
+                vname = m.group(1).lower()
+                tname = m.group(2)
+                if tname:
+                    var_types[vname] = tname
+                else:
+                    var_types[vname] = "КомандаФормы"
+
+            for m in RE_FORM_ELEM_KIND.finditer(body_text):
+                vname = m.group(1).lower()
+                kind_val = m.group(2).lower()
+                vtype = var_types.get(vname, "").lower()
+                if vtype in ("полеформы", "formfield") and kind_val in FORM_FIELD_KIND_EXT:
+                    var_kinds[vname] = FORM_FIELD_KIND_EXT[kind_val]
+                elif vtype in ("группаформы", "formgroup") and kind_val in FORM_GROUP_KIND_EXT:
+                    var_kinds[vname] = FORM_GROUP_KIND_EXT[kind_val]
+                elif vtype in ("декорацияформы", "formdecoration") and kind_val in FORM_DECORATION_KIND_EXT:
+                    var_kinds[vname] = FORM_DECORATION_KIND_EXT[kind_val]
+
+            for m in RE_PROP_ASSIGN.finditer(body_text):
+                vname = m.group(1).lower()
+                prop = m.group(2)
+                if vname not in var_types:
+                    continue
+                base_type = var_types[vname]
+                exts = var_kinds.get(vname, [])
+                # If kind wasn't explicitly set for a form group/field/decoration, allow base + all extensions
+                if not exts and base_type.lower() in ("группаформы", "formgroup"):
+                    exts = ["РасширениеГруппыФормыДляОбычнойГруппы", "РасширениеГруппыФормыДляСтраниц", "РасширениеГруппыФормыДляСтраницы", "РасширениеГруппыФормыДляКоманднойПанели", "РасширениеГруппыФормыДляПодменю", "РасширениеГруппыФормыДляГруппыКнопок", "РасширениеГруппыФормыДляГруппыКолонок"]
+                elif not exts and base_type.lower() in ("полеформы", "formfield"):
+                    exts = ["РасширениеПоляФормыДляПоляВвода", "РасширениеПоляФормыДляПоляФлажка", "РасширениеПоляФормыДляПоляНадписи"]
+                elif not exts and base_type.lower() in ("декорацияформы", "formdecoration"):
+                    exts = ["РасширениеДекорацииФормыДляНадписи", "РасширениеДекорацииФормыДляКартинки"]
+                members = papi.get_type_members(base_type, exts)
+                if members["property"] and prop.lower() not in members["property"]:
+                    lineno = offset_to_line(m.start())
+                    ext_info = f" ({', '.join(exts)})" if exts and len(exts) == 1 else ""
+                    errors.append(
+                        f"ERROR L{lineno} [{caller_name}]: '{m.group(1)}.{prop}' — property '{prop}' does not exist on {base_type}{ext_info}"
+                    )
+
+            # Check system enums on RHS (EnumName.ValueName)
+            known_enums = papi.enum_names()
+            local_assigned = {
+                m_a.group(1).lower()
+                for m_a in re.finditer(r"(?:^|[;\n])\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=", body_text)
+            }
+            param_names = {
+                p.strip().split("=")[0].strip().split()[-1].lower()
+                for p in (s["params"] or "").split(",")
+                if p.strip()
+            }
+            for m in RE_RHS_ENUM.finditer(body_text):
+                enum_name = m.group(1)
+                val_name = m.group(2)
+                enum_lc = enum_name.lower()
+                if enum_lc in known_enums:
+                    vals = papi.get_type_members(enum_name)["enum_value"]
+                    if vals and val_name.lower() not in vals:
+                        lineno = offset_to_line(m.start())
+                        errors.append(
+                            f"ERROR L{lineno} [{caller_name}]: '{enum_name}.{val_name}' — value '{val_name}' not found in system enum {enum_name}"
+                        )
+                elif (
+                    RE_ENUM_LIKE_PREFIX.match(enum_name)
+                    and enum_lc not in local_assigned
+                    and enum_lc not in param_names
+                    and enum_lc not in known_common_modules
+                ):
+                    lineno = offset_to_line(m.start())
+                    errors.append(
+                        f"ERROR L{lineno} [{caller_name}]: '{enum_name}.{val_name}' — unknown system enum '{enum_name}'"
+                    )
 
     header = f"# check_bsl: {rel} ({scope}) | {len(errors)} errors, {len(warnings)} warnings ({len(syms)} procs, {calls_checked} calls checked)"
     if not errors and not warnings:

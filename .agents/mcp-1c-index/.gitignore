@@ -1,5 +1,6 @@
 index.db
 index.db-shm
 index.db-wal
+platform_api.db
 __pycache__/
 *.pyc

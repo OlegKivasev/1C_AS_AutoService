@@ -67,7 +67,7 @@
 				<xr:Item xsi:type="xr:MDObjectRef">Role.АС_ОсновнаяРоль</xr:Item>
 			</DefaultRoles>
 			<Vendor/>
-			<Version>1.27.0</Version>
+			<Version>1.28.0</Version>
 			<Caption/>
 			<ShortCaption/>
 			<DefaultLanguage>Language.Русский</DefaultLanguage>
@@ -246,6 +246,7 @@
 			<CommonModule>АС_ОграниченияПокупателейСервер</CommonModule>
 			<CommonModule>АС_ИндексOEMСервер</CommonModule>
 			<CommonModule>АС_НоменклатураСервер</CommonModule>
+			<CommonModule>АС_ПравилаКатегорийСервер</CommonModule>
 			<CommonModule>АС_ПродажиНоменклатурыСервер</CommonModule>
 			<CommonModule>АС_РежимОплатыКлиентСервер</CommonModule>
 			<CommonModule>АС_ЦенообразованиеСервер</CommonModule>
@@ -288,6 +289,7 @@
 			<Constant>АС_ОсновнойВидЦенБезналичногоРасчета</Constant>
 			<Constant>АС_ИндексOEMИнициализирован</Constant>
 			<Constant>АС_НастройкиАгрегатора</Constant>
+			<Constant>АС_ПравилаКатегорийНоменклатуры</Constant>
 			<CommonForm>АС_OEMАналоги</CommonForm>
 			<CommonForm>АС_МассовоеДобавлениеOEM</CommonForm>
 			<CommonForm>АС_ТоварыАвтомобиля</CommonForm>
@@ -306,6 +308,7 @@
 			<CommonForm>АС_ОтладкаАгрегатора</CommonForm>
 			<CommonForm>АС_ИмпортЗаказаПоставщику</CommonForm>
 			<CommonForm>АС_ПодтверждениеСписанияЗаказанныхТоваров</CommonForm>
+			<CommonForm>АС_ПравилаКатегорийНоменклатуры</CommonForm>
 			<Catalog>АС_Автомобили</Catalog>
 			<Catalog>АС_БрендыТоваров</Catalog>
 			<Catalog>АС_ГруппыСинонимовПоиска</Catalog>
