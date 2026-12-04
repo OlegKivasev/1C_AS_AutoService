@@ -23,7 +23,7 @@ _PLATFORM_API = PlatformApiIndex(Path(__file__).parent / "platform_api.db")
 
 SERVER_INFO = {
     "name": "mcp-1c-index",
-    "version": "1.1.0",
+    "version": "1.2.0",
 }
 
 TOOLS: list[dict[str, Any]] = [
@@ -97,7 +97,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "get_form_summary",
-        "description": "Compact summary of a 1C Form.xml: form events, UI element events, commands, and attributes (skips BaseForm boilerplate to save tokens).",
+        "description": "Compact summary of a 1C Form.xml: form events, UI element events, commands, and attributes (skips BaseForm boilerplate to save tokens; set include_base_events=true to also inspect inherited BaseForm event bindings).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -105,6 +105,7 @@ TOOLS: list[dict[str, Any]] = [
                 "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
                 "filter_text": {"type": "string", "description": "Optional filter for events/commands/attributes/items (e.g. 'АС_').", "default": ""},
                 "include_items": {"type": "boolean", "description": "Include UI ChildItems list (name, type, DataPath, CommandName).", "default": False},
+                "include_base_events": {"type": "boolean", "description": "Include inherited form and element event bindings from BaseForm (marked with source='base').", "default": False},
             },
             "required": ["form"],
         },
@@ -136,7 +137,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "check_bsl",
-        "description": "Fast static BSL validator for a module: block/preprocessor/paren balance, duplicate procs, client/server context compatibility, CommonModule export/arg-count checks, and 1C platform API validation (form element properties & system enums).",
+        "description": "Fast static BSL validator for a module: block/preprocessor/paren balance, duplicate procs, client/server context & XDTO serialization safety, CommonModule export/arg-count checks, and 1C platform API validation (form element properties, system enums, and global/form method signatures).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -148,12 +149,12 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "get_platform_type",
-        "description": "Lookup 1C:Enterprise platform type, form control extension, or system enum in the indexed Syntax Assistant (properties, methods, enum values).",
+        "description": "Lookup 1C:Enterprise platform type, form control extension, system enum, or method signature ('Тип.Метод' or global/form method name) in the indexed Syntax Assistant.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "name": {"type": "string", "description": "Type or enum name (Russian or English, exact or partial, e.g. 'ГруппаФормы', 'КнопкаФормы', 'РасширениеПоляФормыДляПоляФлажка', 'ГруппыИЭлементы')."},
-                "filter_member": {"type": "string", "description": "Optional substring filter for property/method/value names.", "default": ""},
+                "name": {"type": "string", "description": "Type, enum, method, or Type.Method (Russian or English, e.g. 'ГруппаФормы', 'ПоказатьВыборИзСписка', 'СписокЗначений.ПоказатьВыборЭлемента', 'ГруппыИЭлементы')."},
+                "filter_member": {"type": "string", "description": "Optional substring filter for property/method/value names (auto-includes full signatures when <=8 methods match).", "default": ""},
             },
             "required": ["name"],
         },
@@ -359,11 +360,28 @@ def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
         path = idx.resolve_file(q, scope=scope, ext_filter=".xml", must_end_with="/form.xml")
         if path is None:
             return {"error": f"Form.xml not found for {q!r} in scope {scope!r}"}
-        return summarize_form_xml(
+        include_base_ev = bool(args.get("include_base_events", False))
+        flt = args.get("filter_text", "")
+        summary = summarize_form_xml(
             path,
-            filter_text=args.get("filter_text", ""),
+            filter_text=flt,
             include_items=bool(args.get("include_items", False)),
+            include_base_events=include_base_ev,
         )
+        if include_base_ev and scope == "ext":
+            rel_form = path.relative_to(idx.root_for_scope("ext"))
+            base_form_path = idx.root_for_scope("base") / rel_form
+            if base_form_path.is_file():
+                base_sum = summarize_form_xml(base_form_path, filter_text=flt, include_items=False)
+                for ev in base_sum.get("form_events", []):
+                    ev_copy = dict(ev)
+                    ev_copy["source"] = "base"
+                    summary["form_events"].append(ev_copy)
+                for ev in base_sum.get("item_events", []):
+                    ev_copy = dict(ev)
+                    ev_copy["source"] = "base"
+                    summary["item_events"].append(ev_copy)
+        return summary
 
     if name == "get_metadata_summary":
         scope = args.get("scope", "ext")

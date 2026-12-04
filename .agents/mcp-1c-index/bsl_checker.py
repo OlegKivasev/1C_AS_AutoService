@@ -7,6 +7,8 @@ Checks:
   3. Same-module calls: client/server compilation directive compatibility and argument count.
   4. Cross-module calls (CommonModule.Method): export existence & argument count against
      the indexed extension + base configuration.
+  5. Client<->Server serialization safety: by-ref parameter reassignment without 'Знач'
+     and returning server-only types (ValueTable, Query, Object, etc.) to thin client.
 """
 
 from __future__ import annotations
@@ -79,6 +81,126 @@ RE_PREPROC_IF = re.compile(r"^\s*#(?:Если|If)\b", re.IGNORECASE)
 RE_PREPROC_ENDIF = re.compile(r"^\s*#(?:КонецЕсли|EndIf)\b", re.IGNORECASE)
 RE_PREPROC_REG = re.compile(r"^\s*#(?:Область|Region)\b", re.IGNORECASE)
 RE_PREPROC_ENDREG = re.compile(r"^\s*#(?:КонецОбласти|EndRegion)\b", re.IGNORECASE)
+
+RE_STMT_ASSIGN = re.compile(
+    r"(?:^|[;\n])\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=(?!=)([^\n;]*)"
+)
+RE_RETURN_STMT = re.compile(
+    r"(?:^|[;\n])\s*(?:Возврат|Return)\s+([^\n;]+)",
+    re.IGNORECASE,
+)
+RE_SERVER_ONLY_EXPR = re.compile(
+    r"(?:"
+    r"\b(?:Новый|New)\s+(?:ТаблицаЗначений|ValueTable|ДеревоЗначений|ValueTree|Запрос|Query|"
+    r"МенеджерВременныхТаблиц|TempTablesManager|БлокировкаДанных|DataLock)\b(?![.\[])"
+    r"|\.(?:Выгрузить|Unload|Выбрать|Select|Выполнить|Execute|ВыполнитьПакет|ExecuteBatch|"
+    r"ПолучитьОбъект|GetObject|СоздатьЭлемент|CreateItem|СоздатьДокумент|CreateDocument|"
+    r"СоздатьНаборЗаписей|CreateRecordSet|СоздатьМенеджерЗаписи|CreateRecordManager)\s*\([^()]*\)\s*$"
+    r"|\b(?:РеквизитФормыВЗначение|FormAttributeToValue)\s*\([^()]*\)\s*$"
+    r")",
+    re.IGNORECASE,
+)
+RE_SAFE_LITERAL_RHS = re.compile(
+    r"^\s*(?:Истина|Ложь|True|False|Неопределено|Undefined|Null|\"[^\"]*\"|-?\d+(?:\.\d+)?)\s*$",
+    re.IGNORECASE,
+)
+RE_STRING_FUNC_CALL = re.compile(
+    r"^\s*(?:СтрШаблон|StrTemplate|НСтр|NStr|Формат|Format|Строка|String|"
+    r"СокрЛП|TrimAll|СокрЛ|TrimL|СокрП|TrimR|ВРег|Upper|НРег|Lower|"
+    r"Лев|Left|Прав|Right|Сред|Mid|СтрЗаменить|StrReplace|СтрСоединить|StrConcat)\s*\(",
+    re.IGNORECASE,
+)
+RE_NEW_TYPE_EXPR = re.compile(
+    r"^\s*(?:Новый|New)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\b",
+    re.IGNORECASE,
+)
+RE_NUM_LITERAL = re.compile(r"^\s*-?\d+(?:\.\d+)?\s*$")
+RE_BOOL_LITERAL = re.compile(r"^\s*(?:Истина|Ложь|True|False)\s*$", re.IGNORECASE)
+RE_STR_LITERAL = re.compile(r'^\s*"[^"]*"(?:\s*\+\s*"[^"]*")*\s*$')
+
+
+def _split_call_args(cleaned_text: str, open_paren_pos: int) -> list[str] | None:
+    """Split top-level call arguments starting at open_paren_pos ('('). Returns None if unbalanced."""
+    n = len(cleaned_text)
+    if open_paren_pos >= n or cleaned_text[open_paren_pos] != "(":
+        return None
+    depth = 1
+    i = open_paren_pos + 1
+    buf: list[str] = []
+    args: list[str] = []
+    has_any = False
+    while i < n and depth > 0:
+        c = cleaned_text[i]
+        if c == "(":
+            depth += 1
+            buf.append(c)
+            has_any = True
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                if has_any or args:
+                    args.append("".join(buf).strip())
+                return args
+            buf.append(c)
+        elif c == "[":
+            depth += 1
+            buf.append(c)
+            has_any = True
+        elif c == "]":
+            depth -= 1
+            buf.append(c)
+        elif c == "," and depth == 1:
+            args.append("".join(buf).strip())
+            buf = []
+            has_any = True
+        else:
+            if not c.isspace():
+                has_any = True
+            buf.append(c)
+        i += 1
+    return None
+
+
+def _infer_arg_type(arg_expr: str) -> str:
+    """Return obvious BSL type name for literals/constructors/string functions, or '' if unknown."""
+    s = arg_expr.strip()
+    if not s:
+        return ""
+    if RE_STR_LITERAL.match(s) or RE_STRING_FUNC_CALL.match(s):
+        return "Строка"
+    if RE_BOOL_LITERAL.match(s):
+        return "Булево"
+    if RE_NUM_LITERAL.match(s):
+        return "Число"
+    m_new = RE_NEW_TYPE_EXPR.match(s)
+    if m_new:
+        return m_new.group(1)
+    return ""
+
+
+def _type_matches_allowed(inferred: str, allowed_types: list[str]) -> bool:
+    if not inferred or not allowed_types:
+        return True
+    inf_lc = inferred.lower()
+    # Normalize common English->Russian equivalents
+    en_to_ru = {
+        "string": "строка",
+        "boolean": "булево",
+        "number": "число",
+        "array": "массив",
+        "structure": "структура",
+        "valuelist": "списокзначений",
+        "valuetable": "таблицазначений",
+        "callbackdescription": "описаниеоповещения",
+    }
+    inf_lc = en_to_ru.get(inf_lc, inf_lc)
+    for t in allowed_types:
+        t_lc = t.lower()
+        if "произвольный" in t_lc or "arbitrary" in t_lc or "любой" in t_lc:
+            return True
+        if inf_lc == t_lc or inf_lc in t_lc:
+            return True
+    return False
 
 
 def _strip_comments_and_strings(lines: list[str]) -> tuple[list[str], list[str]]:
@@ -186,6 +308,60 @@ def _parse_param_bounds(params_str: str) -> tuple[int, int]:
     max_args = len(parts)
     min_args = sum(1 for p in parts if "=" not in p)
     return min_args, max_args
+
+
+def _parse_param_specs(params_str: str) -> list[tuple[str, bool, bool]]:
+    """Return list of (param_name, is_val, has_default) from a BSL parameter list."""
+    s = (params_str or "").strip()
+    if not s:
+        return []
+    parts: list[str] = []
+    depth = 0
+    in_q = False
+    buf: list[str] = []
+    i = 0
+    while i < len(s):
+        c = s[i]
+        if in_q:
+            buf.append(c)
+            if c == '"':
+                if i + 1 < len(s) and s[i + 1] == '"':
+                    buf.append('"')
+                    i += 2
+                    continue
+                in_q = False
+        else:
+            if c == '"':
+                in_q = True
+                buf.append(c)
+            elif c in "([":
+                depth += 1
+                buf.append(c)
+            elif c in ")]":
+                depth = max(0, depth - 1)
+                buf.append(c)
+            elif c == "," and depth == 0:
+                parts.append("".join(buf).strip())
+                buf = []
+            else:
+                buf.append(c)
+        i += 1
+    if buf:
+        parts.append("".join(buf).strip())
+
+    specs: list[tuple[str, bool, bool]] = []
+    for raw in parts:
+        if not raw:
+            continue
+        has_default = "=" in raw
+        head = raw.split("=", 1)[0].strip()
+        tokens = head.split()
+        if not tokens:
+            continue
+        is_val = tokens[0].lower() in ("знач", "val")
+        pname = tokens[-1]
+        specs.append((pname, is_val, has_default))
+    return specs
 
 
 def _count_call_args(cleaned_text: str, open_paren_pos: int) -> int | None:
@@ -432,6 +608,8 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
 
     # Check calls inside each procedure
     calls_checked = 0
+    # Track server procs called from client: target_lower -> list of (caller_name, lineno, argc)
+    client_called_server: dict[str, list[tuple[str, int, int | None]]] = {}
     for s in syms:
         caller_name = s["name"]
         caller_ctx = _normalize_directive(s["directives"])
@@ -483,12 +661,86 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
                         f"ERROR L{lineno} [{caller_name}]: {mod_name}.{real_name}() called with {argc} args, expected {mn}..{mx}"
                     )
 
-        # 2) Same-module bare calls: Method(...)
+        # 2) Same-module bare calls: Method(...) & global/form platform method validation
+        papi = _get_platform_api()
+        global_sigs = papi.global_method_signatures() if papi.available else {}
+        is_form_module = rel.lower().endswith("/form/module.bsl")
         for m in RE_BARE_CALL.finditer(body_text):
             callee_name = m.group(1)
             callee_low = callee_name.lower()
-            if callee_low in BSL_CONTROL_WORDS or callee_low not in local_procs:
+            if callee_low in BSL_CONTROL_WORDS:
                 continue
+            if callee_low not in local_procs:
+                # Validate known Global context / ClientApplicationForm platform methods
+                sigs = global_sigs.get(callee_low)
+                if not sigs:
+                    continue
+                if not is_form_module:
+                    sigs = [sg for sg in sigs if sg["owner"].lower() != "формаклиентскогоприложения"]
+                    if not sigs:
+                        continue
+                if rel.lower().endswith("/managermodule.bsl") and callee_low in ("получитьданныевыбора", "getchoicedata"):
+                    continue
+                # Skip if this is preceded by 'Новый ' / 'New ' (constructor call)
+                prefix = body_text[max(0, m.start() - 12) : m.start()]
+                if re.search(r"\b(?:Новый|New)\s+$", prefix, re.IGNORECASE):
+                    continue
+                calls_checked += 1
+                lineno = offset_to_line(m.start())
+                open_p = m.end() - 1
+                raw_args = _split_call_args(body_text, open_p)
+                if raw_args is None:
+                    continue
+                argc = len(raw_args)
+
+                # Client-side call to server-only global method (e.g. ТекущаяДатаСеанса() in &НаКлиенте)
+                if caller_ctx == "client":
+                    avails = [sg["availability"].lower() for sg in sigs if sg.get("availability")]
+                    if avails and all(
+                        ("сервер" in a and "тонкий клиент" not in a and "веб-клиент" not in a) for a in avails
+                    ):
+                        errors.append(
+                            f"ERROR L{lineno} [{caller_name}]: '{callee_name}()' is server-only and cannot be called from &НаКлиенте"
+                        )
+
+                # Argument count check across all overloads
+                matching_sigs = [
+                    sg for sg in sigs if argc >= sg["min_args"] and (sg["max_args"] < 0 or argc <= sg["max_args"])
+                ]
+                if not matching_sigs:
+                    min_a = min(sg["min_args"] for sg in sigs)
+                    max_a_vals = [sg["max_args"] for sg in sigs]
+                    max_lbl = "..." if any(v < 0 for v in max_a_vals) else str(max(max_a_vals))
+                    errors.append(
+                        f"ERROR L{lineno} [{caller_name}]: platform method '{callee_name}()' called with {argc} args, expected {min_a}..{max_lbl}"
+                    )
+                    continue
+
+                # Argument type check for obvious literals / constructors
+                for arg_idx, arg_expr in enumerate(raw_args):
+                    inferred = _infer_arg_type(arg_expr)
+                    if not inferred:
+                        continue
+                    any_ok = False
+                    expected_samples: list[str] = []
+                    for sg in matching_sigs:
+                        plist = sg["params"]
+                        if arg_idx >= len(plist):
+                            any_ok = True
+                            break
+                        allowed = plist[arg_idx].get("types") or []
+                        if _type_matches_allowed(inferred, allowed):
+                            any_ok = True
+                            break
+                        if allowed:
+                            expected_samples.append(f"<{plist[arg_idx]['name']}>: {', '.join(allowed[:3])}")
+                    if not any_ok and expected_samples:
+                        errors.append(
+                            f"ERROR L{lineno} [{caller_name}]: '{callee_name}()' arg #{arg_idx + 1} "
+                            f"got {inferred}, expected {expected_samples[0]}"
+                        )
+                continue
+
             calls_checked += 1
             lineno = offset_to_line(m.start())
             target = local_procs[callee_low]
@@ -507,8 +759,10 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
                     f"ERROR L{lineno} [{caller_name}]: '{target['name']}' called with {argc} args, expected {mn}..{mx}"
                 )
 
+            if caller_ctx == "client" and callee_ctx in ("server", "server_no_ctx"):
+                client_called_server.setdefault(callee_low, []).append((caller_name, lineno, argc))
+
         # 3) Platform API validation (form element properties & system enums)
-        papi = _get_platform_api()
         if papi.available:
             raw_body_text = "\n".join(raw_lines[start_idx:end_idx])
             var_types: dict[str, str] = {}
@@ -587,6 +841,97 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
                     errors.append(
                         f"ERROR L{lineno} [{caller_name}]: '{enum_name}.{val_name}' — unknown system enum '{enum_name}'"
                     )
+
+    # 4) Client<->Server serialization safety for server procs called from client
+    for callee_low, call_sites in client_called_server.items():
+        s = local_procs[callee_low]
+        proc_name = s["name"]
+        start_idx = s["header_line"]
+        end_idx = min(len(cleaned_lines), s["end_line"])
+        # Skip continuation lines of a multiline procedure/function header (until closing ')')
+        hdr_depth = 0
+        hdr_started = False
+        for h_idx in range(s["header_line"] - 1, end_idx):
+            for ch in cleaned_lines[h_idx]:
+                if ch == "(":
+                    hdr_depth += 1
+                    hdr_started = True
+                elif ch == ")":
+                    hdr_depth -= 1
+            if hdr_started and hdr_depth <= 0:
+                start_idx = h_idx + 1
+                break
+        body_lines = cleaned_lines[start_idx:end_idx]
+        body_text = "\n".join(body_lines)
+
+        offsets: list[int] = []
+        pos = 0
+        for bl in body_lines:
+            offsets.append(pos)
+            pos += len(bl) + 1
+
+        def _off_to_line(off: int) -> int:
+            lo, hi = 0, len(offsets) - 1
+            while lo <= hi:
+                mid = (lo + hi) // 2
+                if offsets[mid] <= off:
+                    lo = mid + 1
+                else:
+                    hi = mid - 1
+            return start_idx + hi + 1
+
+        param_specs = _parse_param_specs(s["params"])
+        byref_params: dict[str, tuple[str, int, bool]] = {}
+        for idx_p, (pname, is_val, has_default) in enumerate(param_specs):
+            if not is_val:
+                byref_params[pname.lower()] = (pname, idx_p, has_default)
+
+        # Track local variables holding server-only values
+        server_only_vars: set[str] = set()
+        for m in RE_STMT_ASSIGN.finditer(body_text):
+            lhs = m.group(1)
+            lhs_lc = lhs.lower()
+            rhs = m.group(2).strip()
+            if lhs_lc in BSL_CONTROL_WORDS:
+                continue
+            rhs_is_server_only = bool(RE_SERVER_ONLY_EXPR.search(rhs))
+            if not rhs_is_server_only and re.fullmatch(r"[А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*", rhs):
+                rhs_is_server_only = rhs.lower() in server_only_vars
+
+            if rhs_is_server_only:
+                server_only_vars.add(lhs_lc)
+
+            if lhs_lc in byref_params:
+                orig_name, idx_p, has_default = byref_params[lhs_lc]
+                lineno = _off_to_line(m.start())
+                if rhs_is_server_only:
+                    errors.append(
+                        f"ERROR L{lineno} [{proc_name}]: by-ref parameter '{orig_name}' (without 'Знач') "
+                        f"assigned a server-only value in server proc called from client — causes XDTO serialization error; "
+                        f"add 'Знач' or use a local variable"
+                    )
+                elif has_default and not RE_SAFE_LITERAL_RHS.match(rhs):
+                    # Optional by-ref param omitted by a client call and reassigned to a non-literal
+                    omitted_by_client = any(argc is not None and argc <= idx_p for _, _, argc in call_sites)
+                    if omitted_by_client:
+                        warnings.append(
+                            f"WARNING L{lineno} [{proc_name}]: optional by-ref parameter '{orig_name}' (without 'Знач') "
+                            f"is reassigned inside server proc called from client without passing it — "
+                            f"1C serializes it back to client (XDTO crash if ValueTable/Object); "
+                            f"add 'Знач' or use a local variable"
+                        )
+
+        # Check returning clearly server-only values to client
+        for m in RE_RETURN_STMT.finditer(body_text):
+            expr = m.group(1).strip()
+            is_srv = bool(RE_SERVER_ONLY_EXPR.search(expr))
+            if not is_srv and re.fullmatch(r"[А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*", expr):
+                is_srv = expr.lower() in server_only_vars
+            if is_srv:
+                lineno = _off_to_line(m.start())
+                errors.append(
+                    f"ERROR L{lineno} [{proc_name}]: returns server-only value to client — causes XDTO serialization error"
+                )
 
     header = f"# check_bsl: {rel} ({scope}) | {len(errors)} errors, {len(warnings)} warnings ({len(syms)} procs, {calls_checked} calls checked)"
     if not errors and not warnings:

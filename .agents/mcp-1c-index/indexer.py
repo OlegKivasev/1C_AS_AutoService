@@ -252,6 +252,7 @@ def summarize_form_xml(
     filter_text: str = "",
     include_items: bool = False,
     include_base_form: bool = False,
+    include_base_events: bool = False,
 ) -> dict[str, Any]:
     """
     Parse a 1C Form.xml (even 2.5 MB) and return a compact structured summary
@@ -267,7 +268,7 @@ def summarize_form_xml(
     item_events: list[dict[str, str]] = []
     items_matched: list[dict[str, str]] = []
 
-    def walk_element(el: ET.Element) -> None:
+    def walk_element(el: ET.Element, events_only: bool = False, source: str = "") -> None:
         tag = _local_tag(el.tag)
         if tag in ("ExtendedTooltip", "SearchStringAddition", "ViewStatusAddition", "SearchControlAddition"):
             return
@@ -292,9 +293,9 @@ def summarize_form_xml(
                     el_events.append((ev_name, call_type, handler))
             elif ct == "ChildItems":
                 for sub in ch:
-                    walk_element(sub)
+                    walk_element(sub, events_only=events_only, source=source)
             elif ct in ("AutoCommandBar", "ContextMenu"):
-                walk_element(ch)
+                walk_element(ch, events_only=events_only, source=source)
 
         for ev_name, call_type, handler in el_events:
             rec = {
@@ -307,10 +308,12 @@ def summarize_form_xml(
                 rec["call_type"] = call_type
             if data_path:
                 rec["data_path"] = data_path
+            if source:
+                rec["source"] = source
             if not flt or flt in f"{name} {ev_name} {handler} {data_path}".lower():
                 item_events.append(rec)
 
-        if include_items and name:
+        if not events_only and include_items and name:
             hay = f"{name} {tag} {data_path} {cmd_name} {title}".lower()
             if not flt or flt in hay:
                 item_rec: dict[str, str] = {"name": name, "type": tag}
@@ -322,30 +325,42 @@ def summarize_form_xml(
                     item_rec["title"] = title
                 items_matched.append(item_rec)
 
-    def walk_items(parent: ET.Element) -> None:
+    def walk_items(parent: ET.Element, events_only: bool = False, source: str = "") -> None:
         if _local_tag(parent.tag) == "ChildItems":
             for el in parent:
-                walk_element(el)
+                walk_element(el, events_only=events_only, source=source)
         else:
-            walk_element(parent)
+            walk_element(parent, events_only=events_only, source=source)
+
+    def collect_form_events(ev_node: ET.Element, source: str = "") -> None:
+        for ev in ev_node:
+            if _local_tag(ev.tag) != "Event":
+                continue
+            rec = {
+                "event": ev.attrib.get("name", ""),
+                "handler": (ev.text or "").strip(),
+            }
+            ct = ev.attrib.get("callType", "")
+            if ct:
+                rec["call_type"] = ct
+            if source:
+                rec["source"] = source
+            if not flt or flt in f"{rec['event']} {rec['handler']}".lower():
+                form_events.append(rec)
 
     for child in root:
         tag = _local_tag(child.tag)
-        if tag == "BaseForm" and not include_base_form:
+        if tag == "BaseForm":
+            if include_base_events or include_base_form:
+                for bchild in child:
+                    btag = _local_tag(bchild.tag)
+                    if btag == "Events":
+                        collect_form_events(bchild, source="base")
+                    elif btag in ("ChildItems", "AutoCommandBar", "ContextMenu"):
+                        walk_items(bchild, events_only=not include_base_form, source="base")
             continue
         if tag == "Events":
-            for ev in child:
-                if _local_tag(ev.tag) != "Event":
-                    continue
-                rec = {
-                    "event": ev.attrib.get("name", ""),
-                    "handler": (ev.text or "").strip(),
-                }
-                ct = ev.attrib.get("callType", "")
-                if ct:
-                    rec["call_type"] = ct
-                if not flt or flt in f"{rec['event']} {rec['handler']}".lower():
-                    form_events.append(rec)
+            collect_form_events(child)
         elif tag == "Commands":
             for cmd in child:
                 if _local_tag(cmd.tag) != "Command":

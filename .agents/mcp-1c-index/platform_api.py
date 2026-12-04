@@ -8,6 +8,7 @@ form-control kind extensions, and system enums offline in milliseconds.
 from __future__ import annotations
 
 import io
+import json
 import os
 import re
 import sqlite3
@@ -27,6 +28,16 @@ RE_PAIR = re.compile(r"^([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*(
 RE_LINK = re.compile(r"<a\b[^>]*>(.*?)</a>", re.IGNORECASE | re.DOTALL)
 RE_SECTION = re.compile(
     r"<p[^>]*class=[\"']?V8SH_chapter[\"']?[^>]*>(.*?)</p>(.*?)(?=<p[^>]*class=[\"']?V8SH_chapter[\"']?[^>]*>|\Z)",
+    re.IGNORECASE | re.DOTALL,
+)
+RE_RUBRIC = re.compile(
+    r"<div[^>]*class=[\"']?V8SH_rubric[\"']?[^>]*>(.*?)</div>(.*?)(?=<div[^>]*class=[\"']?V8SH_rubric[\"']?[^>]*>|\Z)",
+    re.IGNORECASE | re.DOTALL,
+)
+RE_P_TITLE = re.compile(r"<p[^>]*class=[\"']?V8SH_title[\"']?[^>]*>(.*?)</p>", re.IGNORECASE | re.DOTALL)
+RE_P_HEADING = re.compile(r"<p[^>]*class=[\"']?V8SH_heading[\"']?[^>]*>(.*?)</p>", re.IGNORECASE | re.DOTALL)
+RE_VARIANT_SPLIT = re.compile(
+    r"<p[^>]*class=[\"']?V8SH_chapter[\"']?[^>]*>\s*Вариант синтаксиса:.*?</p>",
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -137,6 +148,139 @@ def _parse_name_pair(raw: str) -> tuple[str, str]:
     return "", ""
 
 
+def _parse_method_html(raw_html: str) -> list[tuple[str, str, str, str, str, str, str, int, int, str, str, str]]:
+    """
+    Parse a method HTML page from shcntx_ru.hbk.
+    Returns list of rows for method_signatures (one per syntax variant):
+      (owner_ru_lc, owner_ru, name_ru, name_ru_lc, name_en, name_en_lc,
+       syntax, min_args, max_args, params_json, return_types, availability)
+    """
+    m_owner = RE_P_TITLE.search(raw_html)
+    m_head = RE_P_HEADING.search(raw_html)
+    if not m_owner or not m_head:
+        return []
+    owner_ru, _owner_en = _parse_name_pair(_clean_text(m_owner.group(1)))
+    name_ru, name_en = _parse_name_pair(_clean_text(m_head.group(1)))
+    if not owner_ru or not name_ru:
+        return []
+    owner_ru_lc = owner_ru.lower()
+    name_ru_lc = name_ru.lower()
+    name_en_lc = name_en.lower()
+
+    # Global availability & return types (may also be overridden per variant)
+    global_avail = ""
+    global_ret = ""
+    for m_sec in RE_SECTION.finditer(raw_html):
+        st = _clean_text(m_sec.group(1)).rstrip(":").lower()
+        sb = m_sec.group(2)
+        if st == "доступность" and not global_avail:
+            global_avail = _clean_text(sb)[:200]
+        elif st == "возвращаемое значение" and not global_ret:
+            ret_clean = _clean_text(sb)
+            m_rt = re.search(r"Тип:\s*([^\.]+)", ret_clean)
+            global_ret = m_rt.group(1).strip() if m_rt else ret_clean[:120]
+
+    # Split into syntax variants if multiple exist
+    chunks = RE_VARIANT_SPLIT.split(raw_html)
+    if len(chunks) > 1:
+        variant_chunks = chunks[1:]
+    else:
+        variant_chunks = [raw_html]
+
+    rows: list[tuple[str, str, str, str, str, str, str, int, int, str, str, str]] = []
+    for chunk in variant_chunks:
+        syntax = ""
+        params_html = ""
+        ret_types = global_ret
+        avail = global_avail
+        for m_sec in RE_SECTION.finditer(chunk):
+            st = _clean_text(m_sec.group(1)).rstrip(":").lower()
+            sb = m_sec.group(2)
+            if st == "синтаксис":
+                syntax = _clean_text(sb)
+            elif st == "параметры":
+                params_html = sb
+            elif st == "возвращаемое значение":
+                ret_clean = _clean_text(sb)
+                m_rt = re.search(r"Тип:\s*([^\.]+)", ret_clean)
+                ret_types = m_rt.group(1).strip() if m_rt else ret_clean[:120]
+            elif st == "доступность":
+                avail = _clean_text(sb)[:200]
+
+        if not syntax:
+            continue
+
+        # Parse formal parameter names from syntax: Method(<P1>, <P2>, ...)
+        syn_params: list[str] = []
+        is_variadic = False
+        m_syn = re.search(r"\((.*)\)", syntax)
+        if m_syn:
+            inner = m_syn.group(1).strip()
+            if "..." in inner:
+                is_variadic = True
+            if inner:
+                for p in inner.split(","):
+                    pn = p.strip().strip("<>").strip()
+                    if pn and pn != "...":
+                        syn_params.append(pn)
+
+        # Parse detailed parameter descriptions (required/optional + types)
+        param_meta: dict[str, dict[str, Any]] = {}
+        param_order: list[dict[str, Any]] = []
+        if params_html:
+            for m_rub in RE_RUBRIC.finditer(params_html):
+                head_txt = _clean_text(m_rub.group(1))
+                body_txt = m_rub.group(2)
+                m_pn = re.search(r"<([^>]+)>", head_txt)
+                pname = m_pn.group(1).strip() if m_pn else head_txt.split("(")[0].strip()
+                if not pname or pname == "...":
+                    continue
+                is_req = "(обязательный)" in head_txt.lower() and "(необязательный)" not in head_txt.lower()
+                # Extract "Тип: ..." up to first <br> or sentence period
+                body_head = re.split(r"<br\s*/?>", body_txt, maxsplit=1, flags=re.IGNORECASE)[0]
+                body_head_clean = _clean_text(body_head)
+                types_list: list[str] = []
+                m_tp = re.search(r"Тип:\s*([^\.]+)", body_head_clean)
+                if m_tp:
+                    for t_raw in re.split(r"[,;]", m_tp.group(1)):
+                        t_clean = t_raw.strip()
+                        if t_clean:
+                            types_list.append(t_clean)
+                rec = {"name": pname, "required": is_req, "types": types_list}
+                param_meta[pname.lower()] = rec
+                param_order.append(rec)
+
+        params_list: list[dict[str, Any]] = []
+        if syn_params:
+            for sp in syn_params:
+                rec = param_meta.get(sp.lower())
+                if rec is None:
+                    rec = {"name": sp, "required": False, "types": []}
+                params_list.append(rec)
+        else:
+            params_list = param_order
+
+        min_args = sum(1 for p in params_list if p.get("required"))
+        max_args = -1 if is_variadic else len(params_list)
+        rows.append(
+            (
+                owner_ru_lc,
+                owner_ru,
+                name_ru,
+                name_ru_lc,
+                name_en,
+                name_en_lc,
+                syntax,
+                min_args,
+                max_args,
+                json.dumps(params_list, ensure_ascii=False, separators=(",", ":")),
+                ret_types,
+                avail,
+            )
+        )
+    return rows
+
+
 def build_platform_api_db(db_path: Path, hbk_path: Path | None = None) -> dict[str, int]:
     hbk = hbk_path or find_shcntx_hbk()
     if not hbk or not hbk.is_file():
@@ -177,22 +321,48 @@ def build_platform_api_db(db_path: Path, hbk_path: Path | None = None) -> dict[s
         );
         CREATE INDEX idx_members_type ON members(type_ru_lc, member_kind);
         CREATE INDEX idx_members_name ON members(name_ru_lc);
+
+        CREATE TABLE method_signatures (
+            owner_ru_lc TEXT NOT NULL,
+            owner_ru TEXT NOT NULL,
+            name_ru TEXT NOT NULL,
+            name_ru_lc TEXT NOT NULL,
+            name_en TEXT NOT NULL,
+            name_en_lc TEXT NOT NULL,
+            syntax TEXT NOT NULL,
+            min_args INTEGER NOT NULL,
+            max_args INTEGER NOT NULL,
+            params_json TEXT NOT NULL,
+            return_types TEXT NOT NULL,
+            availability TEXT NOT NULL
+        );
+        CREATE INDEX idx_msig_owner_name ON method_signatures(owner_ru_lc, name_ru_lc);
+        CREATE INDEX idx_msig_name ON method_signatures(name_ru_lc);
+        CREATE INDEX idx_msig_name_en ON method_signatures(name_en_lc);
         """
     )
 
     types_rows: list[tuple[str, str, str, str, str, str]] = []
     member_rows: list[tuple[str, str, str, str, str, str]] = []
+    sig_rows: list[tuple[str, str, str, str, str, str, str, int, int, str, str, str]] = []
     seen_types: set[str] = set()
 
     for entry in zf.namelist():
         if not entry.endswith(".html"):
             continue
-        # Only top-level object/enum pages (skip /properties/, /methods/, /events/, /ctors/, catalog*.html)
         parts = entry.split("/")
-        if any(p in ("properties", "methods", "events", "ctors", "operators") for p in parts):
-            continue
         base = parts[-1]
         if base.startswith("catalog") or base.startswith("__"):
+            continue
+
+        # Parse method signature pages
+        if "methods" in parts:
+            raw_html = zf.read(entry).decode("utf-8", errors="ignore")
+            sig_rows.extend(_parse_method_html(raw_html))
+            continue
+
+        # Only top-level object/enum pages (skip /properties/, /events/, /ctors/, /operators/)
+        if any(p in ("properties", "events", "ctors", "operators") for p in parts):
             continue
 
         raw_html = zf.read(entry).decode("utf-8", errors="ignore")
@@ -235,11 +405,12 @@ def build_platform_api_db(db_path: Path, hbk_path: Path | None = None) -> dict[s
 
     conn.executemany("INSERT INTO types VALUES (?,?,?,?,?,?)", types_rows)
     conn.executemany("INSERT INTO members VALUES (?,?,?,?,?,?)", member_rows)
+    conn.executemany("INSERT INTO method_signatures VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", sig_rows)
     conn.execute("INSERT INTO meta VALUES ('hbk_path', ?)", (str(hbk),))
     conn.execute("INSERT INTO meta VALUES ('platform_version', ?)", (hbk.parent.parent.name,))
     conn.commit()
     conn.close()
-    return {"types": len(types_rows), "members": len(member_rows)}
+    return {"types": len(types_rows), "members": len(member_rows), "method_signatures": len(sig_rows)}
 
 
 class PlatformApiIndex:
@@ -248,6 +419,8 @@ class PlatformApiIndex:
         self._conn: sqlite3.Connection | None = None
         self._enum_names: set[str] | None = None
         self._type_members_cache: dict[str, dict[str, set[str]]] = {}
+        self._has_msig_table: bool | None = None
+        self._global_sigs_cache: dict[str, list[dict[str, Any]]] | None = None
 
     @property
     def available(self) -> bool:
@@ -303,15 +476,116 @@ class PlatformApiIndex:
         self._type_members_cache[key] = result
         return result
 
+    def _has_method_signatures(self) -> bool:
+        if self._has_msig_table is None:
+            if not self.available:
+                self._has_msig_table = False
+            else:
+                row = self._connect().execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='method_signatures'"
+                ).fetchone()
+                self._has_msig_table = row is not None
+        return self._has_msig_table
+
+    def global_method_signatures(self) -> dict[str, list[dict[str, Any]]]:
+        """Cached map of lowercase method name (ru & en) -> signature dicts for Global context + ClientApplicationForm."""
+        if self._global_sigs_cache is None:
+            cache: dict[str, list[dict[str, Any]]] = {}
+            if self._has_method_signatures():
+                cur = self._connect().execute(
+                    """SELECT owner_ru, name_ru, name_ru_lc, name_en, name_en_lc,
+                              syntax, min_args, max_args, params_json, return_types, availability
+                       FROM method_signatures
+                       WHERE owner_ru_lc IN ('глобальныйконтекст', 'формаклиентскогоприложения')"""
+                )
+                for r in cur:
+                    item = {
+                        "owner": r[0],
+                        "name_ru": r[1],
+                        "name_en": r[3],
+                        "syntax": r[5],
+                        "min_args": r[6],
+                        "max_args": r[7],
+                        "params": json.loads(r[8]),
+                        "return_types": r[9],
+                        "availability": r[10],
+                    }
+                    cache.setdefault(r[2], []).append(item)
+                    if r[4]:
+                        cache.setdefault(r[4], []).append(item)
+            self._global_sigs_cache = cache
+        return self._global_sigs_cache
+
+    def get_method_signatures(self, method_name: str, owner_name: str = "") -> list[dict[str, Any]]:
+        if not self._has_method_signatures():
+            return []
+        conn = self._connect()
+        m_lc = method_name.strip().lower()
+        o_lc = re.sub(r"\s+", "", owner_name.strip().lower())
+        if o_lc:
+            # Resolve owner by ru or en name
+            row = conn.execute(
+                "SELECT name_ru_lc FROM types WHERE name_ru_lc=? OR name_en_lc=? LIMIT 1", (o_lc, o_lc)
+            ).fetchone()
+            if row:
+                o_lc = row[0]
+            cur = conn.execute(
+                """SELECT owner_ru, name_ru, name_en, syntax, min_args, max_args, params_json, return_types, availability
+                   FROM method_signatures
+                   WHERE owner_ru_lc=? AND (name_ru_lc=? OR name_en_lc=?)""",
+                (o_lc, m_lc, m_lc),
+            )
+        else:
+            cur = conn.execute(
+                """SELECT owner_ru, name_ru, name_en, syntax, min_args, max_args, params_json, return_types, availability
+                   FROM method_signatures
+                   WHERE name_ru_lc=? OR name_en_lc=?
+                   ORDER BY CASE owner_ru_lc
+                       WHEN 'глобальныйконтекст' THEN 0
+                       WHEN 'формаклиентскогоприложения' THEN 1
+                       ELSE 2 END, owner_ru
+                   LIMIT 20""",
+                (m_lc, m_lc),
+            )
+        out: list[dict[str, Any]] = []
+        for r in cur:
+            out.append(
+                {
+                    "owner": r[0],
+                    "name_ru": r[1],
+                    "name_en": r[2],
+                    "syntax": r[3],
+                    "min_args": r[4],
+                    "max_args": r[5],
+                    "params": json.loads(r[6]),
+                    "return_types": r[7],
+                    "availability": r[8],
+                }
+            )
+        return out
+
     def lookup(self, query: str, filter_member: str = "") -> dict[str, Any]:
         if not self.available:
             return {"error": "platform_api.db not built yet."}
         conn = self._connect()
-        q = query.strip().lower()
+        q_raw = query.strip()
+
+        # Support "Type.Method" direct signature lookup
+        if "." in q_raw:
+            owner_q, meth_q = q_raw.split(".", 1)
+            sigs = self.get_method_signatures(meth_q, owner_q)
+            if sigs:
+                return {"query": query, "kind": "method", "signatures": sigs}
+
+        q = q_raw.lower()
         row = conn.execute(
             "SELECT name_ru, name_en, kind FROM types WHERE name_ru_lc=? OR name_en_lc=? LIMIT 1", (q, q)
         ).fetchone()
         if not row:
+            # Check exact method name match (e.g. 'ПоказатьВыборИзСписка', 'ОткрытьФорму')
+            sigs = self.get_method_signatures(q_raw)
+            if sigs:
+                return {"query": query, "kind": "method", "signatures": sigs}
             matches = conn.execute(
                 "SELECT name_ru, name_en, kind FROM types WHERE name_ru_lc LIKE ? OR name_en_lc LIKE ? ORDER BY length(name_ru) LIMIT 25",
                 (f"%{q}%", f"%{q}%"),
@@ -326,17 +600,29 @@ class PlatformApiIndex:
         flt = filter_member.strip().lower()
         grouped: dict[str, list[str]] = {"properties": [], "methods": [], "enum_values": [], "events": []}
         map_k = {"property": "properties", "method": "methods", "enum_value": "enum_values", "event": "events"}
+        matched_methods: list[str] = []
         for mk, m_ru, m_en in cur:
             if flt and flt not in m_ru.lower() and flt not in m_en.lower():
                 continue
             label = f"{m_ru} ({m_en})" if m_en else m_ru
             grouped[map_k[mk]].append(label)
-        return {
+            if mk == "method":
+                matched_methods.append(m_ru)
+
+        res: dict[str, Any] = {
             "name_ru": name_ru,
             "name_en": name_en,
             "kind": kind,
             **{k: v for k, v in grouped.items() if v},
         }
+        # When filtering narrowed down to <= 8 methods, attach their full signatures automatically
+        if flt and 0 < len(matched_methods) <= 8:
+            method_sigs: list[dict[str, Any]] = []
+            for m_ru in matched_methods:
+                method_sigs.extend(self.get_method_signatures(m_ru, name_ru))
+            if method_sigs:
+                res["method_signatures"] = method_sigs
+        return res
 
 
 if __name__ == "__main__":
