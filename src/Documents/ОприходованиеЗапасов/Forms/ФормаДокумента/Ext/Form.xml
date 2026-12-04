@@ -521,10 +521,6 @@
 											<Wrap>false</Wrap>
 											<ContextMenu name="ЗапасыНоменклатураКонтекстноеМеню" id="24"/>
 											<ExtendedTooltip name="ЗапасыНоменклатураРасширеннаяПодсказка" id="97"/>
-											<Events>
-												<Event name="AutoComplete" callType="Before">АС_ЗапасыНоменклатураАвтоПодбор</Event>
-												<Event name="TextEditEnd" callType="Before">АС_ЗапасыНоменклатураОкончаниеВводаТекста</Event>
-											</Events>
 										</InputField>
 										<PictureField name="ЗапасыПрослеживаемыйТовар" id="234">
 											<EditMode>EnterOnInput</EditMode>
