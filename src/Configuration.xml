@@ -67,7 +67,7 @@
 				<xr:Item xsi:type="xr:MDObjectRef">Role.АС_ОсновнаяРоль</xr:Item>
 			</DefaultRoles>
 			<Vendor/>
-			<Version>1.28.0</Version>
+			<Version>1.29.0</Version>
 			<Caption/>
 			<ShortCaption/>
 			<DefaultLanguage>Language.Русский</DefaultLanguage>
@@ -297,6 +297,7 @@
 			<CommonForm>АС_ПродажиНоменклатуры</CommonForm>
 			<CommonForm>АС_ИсторияПоМоделямАвто</CommonForm>
 			<CommonForm>АС_ОграниченияПокупателей</CommonForm>
+			<CommonForm>АС_СнятиеОграниченияДолга</CommonForm>
 			<CommonForm>АС_ТоварыМоделиАвто</CommonForm>
 			<CommonForm>АС_ИсторияПродажНоменклатуры</CommonForm>
 			<CommonForm>НастройкиРабочегоМестаКассира</CommonForm>
@@ -312,6 +313,7 @@
 			<Catalog>АС_Автомобили</Catalog>
 			<Catalog>АС_БрендыТоваров</Catalog>
 			<Catalog>АС_ГруппыСинонимовПоиска</Catalog>
+			<Catalog>АС_ГруппыОграниченийПокупателей</Catalog>
 			<Catalog>АС_НастройкиИндикацииОстатков</Catalog>
 			<Catalog>АС_ОПФ</Catalog>
 			<Catalog>АС_ТипыФильтров</Catalog>
@@ -387,6 +389,7 @@
 			<InformationRegister>АС_ВзаимозаменяемыеТовары</InformationRegister>
 			<InformationRegister>АС_ВидыЦенКонтрагентов</InformationRegister>
 			<InformationRegister>АС_ОграниченияПокупателей</InformationRegister>
+			<InformationRegister>АС_СнятияОграниченийЗаказов</InformationRegister>
 			<InformationRegister>ОстаткиТоваров</InformationRegister>
 			<InformationRegister>АС_ОчередьРемонтовАгрегатора</InformationRegister>
 			<InformationRegister>АС_СверкаКарточекАгрегатора</InformationRegister>
