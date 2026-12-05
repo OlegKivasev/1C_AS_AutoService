@@ -18,12 +18,13 @@ from pathlib import Path
 from bsl_checker import check_bsl_file
 from indexer import OneCIndex, summarize_form_xml, summarize_metadata_xml
 from platform_api import PlatformApiIndex
+from xml_checker import check_extension_xml
 
 _PLATFORM_API = PlatformApiIndex(Path(__file__).parent / "platform_api.db")
 
 SERVER_INFO = {
     "name": "mcp-1c-index",
-    "version": "1.2.0",
+    "version": "1.3.0",
 }
 
 TOOLS: list[dict[str, Any]] = [
@@ -137,7 +138,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "check_bsl",
-        "description": "Fast static BSL validator for a module: block/preprocessor/paren balance, duplicate procs, client/server context & XDTO serialization safety, CommonModule export/arg-count checks, and 1C platform API validation (form element properties, system enums, and global/form method signatures).",
+        "description": "Fast static BSL validator for a module: block/preprocessor/paren balance, duplicate procs, client/server context & XDTO serialization safety, CommonModule export/arg-count checks, 1C Query (SQL) trap checks (ПРЕДСТАВЛЕНИЕ in ORDER BY/WHERE, duplicate temp tables), and 1C platform API validation.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -145,6 +146,25 @@ TOOLS: list[dict[str, Any]] = [
                 "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
             },
             "required": ["file"],
+        },
+    },
+    {
+        "name": "check_extension_xml",
+        "description": "Fast static validator for extension XML & Form.xml files: detects malformed XML, 1C 8.5 Form.xml import hang hazards (<v8:TypeSet>, <ChoiceList>, missing <AutoCommandBar>, duplicate element/attribute IDs), duplicate metadata UUIDs, missing Adopted ExtendedConfigurationObject, and missing files declared in Configuration.xml.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "files": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional list of relative XML paths inside ext/src. Omit to validate the entire extension.",
+                },
+                "check_config": {
+                    "type": "boolean",
+                    "description": "Also cross-check Configuration.xml and ConfigDumpInfo.xml (default: true).",
+                    "default": True,
+                },
+            },
         },
     },
     {
@@ -407,6 +427,13 @@ def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
             idx=idx,
             file_query=args["file"],
             scope=args.get("scope", "ext"),
+        )
+
+    if name == "check_extension_xml":
+        return check_extension_xml(
+            ext_root=idx.root_for_scope("ext"),
+            files=args.get("files"),
+            check_config=bool(args.get("check_config", True)),
         )
 
     if name == "get_platform_type":

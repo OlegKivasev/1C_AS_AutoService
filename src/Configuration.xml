@@ -67,7 +67,7 @@
 				<xr:Item xsi:type="xr:MDObjectRef">Role.АС_ОсновнаяРоль</xr:Item>
 			</DefaultRoles>
 			<Vendor/>
-			<Version>1.29.0</Version>
+			<Version>1.30.0</Version>
 			<Caption/>
 			<ShortCaption/>
 			<DefaultLanguage>Language.Русский</DefaultLanguage>
@@ -82,6 +82,7 @@
 			<Language>Русский</Language>
 			<Subsystem>АС_Автосервис</Subsystem>
 			<Subsystem>Продажи</Subsystem>
+			<Subsystem>Персонал</Subsystem>
 			<StyleItem>ТекстВторостепеннойНадписи</StyleItem>
 			<StyleItem>ГиперссылкаЦвет</StyleItem>
 			<StyleItem>ПоясняющийТекст</StyleItem>
@@ -234,6 +235,7 @@
 			<Role>АС_ЗапретитьПометкуУдаления</Role>
 			<Role>АС_ЗапретитьРедактированиеПоступлений</Role>
 			<Role>АС_ЗапретитьРедактированиеСписаний</Role>
+			<Role>АС_ПросмотрВаловойПрибылиПерсонала</Role>
 			<CommonModule>ТабличныеЧастиУНФКлиентСервер</CommonModule>
 			<CommonModule>ТабличныеЧастиУНФКлиент</CommonModule>
 			<CommonModule>БыстрыеФормыУНФКлиент</CommonModule>
@@ -269,6 +271,7 @@
 			<CommonModule>АС_НоменклатураАгрегатора</CommonModule>
 			<CommonModule>АС_ЗаказыПоставщикамАгрегатора</CommonModule>
 			<CommonModule>АС_ГотовностьТоваровАгрегатора</CommonModule>
+			<CommonModule>АС_ПерсоналСервер</CommonModule>
 			<EventSubscription>АС_ДатыДобавленияНоменклатурыПередЗаписью</EventSubscription>
 			<EventSubscription>АС_ОграниченияДокументовПередЗаписью</EventSubscription>
 			<EventSubscription>АС_ЗапретРедактированияПоступленийПередЗаписью</EventSubscription>
@@ -286,6 +289,7 @@
 			<CommonCommand>АС_ПродажиНоменклатуры</CommonCommand>
 			<CommonCommand>АС_ИсторияПоМоделямАвто</CommonCommand>
 			<CommonCommand>АС_ОграниченияПокупателей</CommonCommand>
+			<CommonCommand>АС_ВаловаяПрибыльПерсонала</CommonCommand>
 			<Constant>АС_ОсновнойВидЦенБезналичногоРасчета</Constant>
 			<Constant>АС_ИндексOEMИнициализирован</Constant>
 			<Constant>АС_НастройкиАгрегатора</Constant>
@@ -310,6 +314,8 @@
 			<CommonForm>АС_ИмпортЗаказаПоставщику</CommonForm>
 			<CommonForm>АС_ПодтверждениеСписанияЗаказанныхТоваров</CommonForm>
 			<CommonForm>АС_ПравилаКатегорийНоменклатуры</CommonForm>
+			<CommonForm>АС_ВаловаяПрибыльПерсонала</CommonForm>
+			<CommonForm>АС_ВаловаяПрибыльСотрудника</CommonForm>
 			<Catalog>АС_Автомобили</Catalog>
 			<Catalog>АС_БрендыТоваров</Catalog>
 			<Catalog>АС_ГруппыСинонимовПоиска</Catalog>

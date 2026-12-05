@@ -32,6 +32,7 @@
 				<xr:Item xsi:type="xr:MDObjectRef">Role.АС_ЗапретитьПометкуУдаления</xr:Item>
 				<xr:Item xsi:type="xr:MDObjectRef">Role.АС_ЗапретитьРедактированиеПоступлений</xr:Item>
 				<xr:Item xsi:type="xr:MDObjectRef">Role.АС_ЗапретитьРедактированиеСписаний</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">Role.АС_ПросмотрВаловойПрибылиПерсонала</xr:Item>
 				<xr:Item xsi:type="xr:MDObjectRef">CommonModule.АС_ОграниченияДокументовСервер</xr:Item>
 				<xr:Item xsi:type="xr:MDObjectRef">EventSubscription.АС_ОграниченияДокументовПередЗаписью</xr:Item>
 				<xr:Item xsi:type="xr:MDObjectRef">EventSubscription.АС_ЗапретРедактированияПоступленийПередЗаписью</xr:Item>
@@ -57,6 +58,10 @@
 				<xr:Item xsi:type="xr:MDObjectRef">CommonModule.АС_ГотовностьТоваровАгрегатора</xr:Item>
 				<xr:Item xsi:type="xr:MDObjectRef">InformationRegister.АС_СверкаКарточекАгрегатора</xr:Item>
 				<xr:Item xsi:type="xr:MDObjectRef">InformationRegister.АС_ПервичнаяВыгрузкаАгрегатора</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonModule.АС_ПерсоналСервер</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonCommand.АС_ВаловаяПрибыльПерсонала</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonForm.АС_ВаловаяПрибыльПерсонала</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonForm.АС_ВаловаяПрибыльСотрудника</xr:Item>
 			</Content>
 		</Properties>
 		<ChildObjects/>

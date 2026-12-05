@@ -566,6 +566,205 @@ def _check_block_balance(cleaned_lines: list[str]) -> list[str]:
     return errors
 
 
+RE_QUERY_SELECT = re.compile(r"\b(?:ВЫБРАТЬ|SELECT)\b", re.IGNORECASE)
+RE_QUERY_FROM = re.compile(r"\b(?:ИЗ|FROM)\b", re.IGNORECASE)
+RE_QUERY_PRES_ALIAS = re.compile(
+    r"\b(?:ПРЕДСТАВЛЕНИЕ|PRESENTATION)\s*\([^()]*\)\s+(?:КАК|AS)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)",
+    re.IGNORECASE,
+)
+RE_QUERY_PRES_CALL = re.compile(r"\b(?:ПРЕДСТАВЛЕНИЕ|PRESENTATION)\s*\(", re.IGNORECASE)
+RE_QUERY_ORDER_BY = re.compile(r"\b(?:УПОРЯДОЧИТЬ\s+ПО|ORDER\s+BY)\b", re.IGNORECASE)
+RE_QUERY_CLAUSE_END = re.compile(
+    r"\b(?:АВТОУПОРЯДОЧИВАНИЕ|AUTOORDER|ИТОГИ|TOTALS|ДЛЯ\s+ИЗМЕНЕНИЯ|FOR\s+UPDATE|ИНДЕКСИРОВАТЬ\s+ПО|INDEX\s+BY)\b",
+    re.IGNORECASE,
+)
+RE_QUERY_FORBIDDEN_PRES_CLAUSE = re.compile(
+    r"\b(?:ГДЕ|WHERE|СГРУППИРОВАТЬ\s+ПО|GROUP\s+BY|ИМЕЮЩИЕ|HAVING|ИНДЕКСИРОВАТЬ\s+ПО|INDEX\s+BY)\b",
+    re.IGNORECASE,
+)
+RE_QUERY_PUT_TT = re.compile(
+    r"\b(?:ПОМЕСТИТЬ|INTO)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)",
+    re.IGNORECASE,
+)
+RE_QUERY_DROP_TT = re.compile(
+    r"\b(?:УНИЧТОЖИТЬ|DROP)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)",
+    re.IGNORECASE,
+)
+
+
+def _extract_bsl_string_literals(raw_lines: list[str]) -> list[tuple[int, str]]:
+    """Extract BSL string literals (including multiline '|' strings) as (start_line, content)."""
+    literals: list[tuple[int, str]] = []
+    in_str = False
+    start_line = 0
+    buf: list[str] = []
+
+    for lineno, line in enumerate(raw_lines, start=1):
+        i = 0
+        n = len(line)
+        if in_str:
+            # Multiline string continuation starts after optional whitespace + '|'
+            stripped = line.lstrip()
+            if stripped.startswith("|"):
+                i = line.index("|") + 1
+                buf.append("\n")
+            else:
+                # Broken multiline literal (already caught by _strip_comments_and_strings)
+                in_str = False
+                buf.clear()
+                continue
+
+        while i < n:
+            ch = line[i]
+            if not in_str:
+                if ch == "/" and i + 1 < n and line[i + 1] == "/":
+                    break
+                if ch == '"':
+                    in_str = True
+                    start_line = lineno
+                    buf = []
+                i += 1
+            else:
+                if ch == '"':
+                    if i + 1 < n and line[i + 1] == '"':
+                        buf.append('"')
+                        i += 2
+                    else:
+                        in_str = False
+                        literals.append((start_line, "".join(buf)))
+                        buf = []
+                        i += 1
+                else:
+                    buf.append(ch)
+                    i += 1
+
+    return literals
+
+
+def _strip_sql_comments_and_strings(sql: str) -> str:
+    """Replace SQL string literals and // comments with spaces while preserving newlines."""
+    out: list[str] = []
+    i = 0
+    n = len(sql)
+    in_q = False
+    while i < n:
+        ch = sql[i]
+        if in_q:
+            if ch == '"':
+                if i + 1 < n and sql[i + 1] == '"':
+                    out.append("  ")
+                    i += 2
+                else:
+                    in_q = False
+                    out.append(" ")
+                    i += 1
+            else:
+                out.append("\n" if ch == "\n" else " ")
+                i += 1
+        else:
+            if ch == "/" and i + 1 < n and sql[i + 1] == "/":
+                while i < n and sql[i] != "\n":
+                    out.append(" ")
+                    i += 1
+            elif ch == '"':
+                in_q = True
+                out.append(" ")
+                i += 1
+            else:
+                out.append(ch)
+                i += 1
+    return "".join(out)
+
+
+def _check_1c_queries(raw_lines: list[str], errors: list[str], warnings: list[str]) -> None:
+    """Static checks for common 1C Query Language runtime errors embedded in BSL string literals."""
+    for start_line, content in _extract_bsl_string_literals(raw_lines):
+        if "\n" not in content and len(content) < 25:
+            continue
+        if not (RE_QUERY_SELECT.search(content) and RE_QUERY_FROM.search(content)):
+            continue
+
+        cleaned_sql = _strip_sql_comments_and_strings(content)
+        # Split into batch queries on ';'
+        stmts: list[tuple[int, str]] = []
+        line_offset = 0
+        for part in cleaned_sql.split(";"):
+            stmts.append((start_line + line_offset, part))
+            line_offset += part.count("\n")
+
+        active_tts: dict[str, int] = {}
+        for stmt_line, stmt in stmts:
+            if not stmt.strip():
+                continue
+
+            # Track duplicate temp tables in the same batch literal
+            for m_drop in RE_QUERY_DROP_TT.finditer(stmt):
+                active_tts.pop(m_drop.group(1).lower(), None)
+            for m_put in RE_QUERY_PUT_TT.finditer(stmt):
+                tt_name = m_put.group(1)
+                tt_lc = tt_name.lower()
+                ln = stmt_line + stmt[: m_put.start()].count("\n")
+                if tt_lc in active_tts:
+                    errors.append(
+                        f"ERROR L{ln}: 1C Query creates temp table '{tt_name}' twice in one batch "
+                        f"(first at L{active_tts[tt_lc]}) without УНИЧТОЖИТЬ/DROP"
+                    )
+                else:
+                    active_tts[tt_lc] = ln
+
+            # Find ПРЕДСТАВЛЕНИЕ(...) КАК Alias definitions in this statement
+            pres_aliases: dict[str, tuple[str, int]] = {}
+            for m_pa in RE_QUERY_PRES_ALIAS.finditer(stmt):
+                alias = m_pa.group(1)
+                ln = stmt_line + stmt[: m_pa.start()].count("\n")
+                pres_aliases[alias.lower()] = (alias, ln)
+
+            # Check ORDER BY / УПОРЯДОЧИТЬ ПО for ПРЕДСТАВЛЕНИЕ() or its alias
+            for m_ord in RE_QUERY_ORDER_BY.finditer(stmt):
+                tail = stmt[m_ord.end():]
+                m_end = RE_QUERY_CLAUSE_END.search(tail)
+                order_body = tail[: m_end.start()] if m_end else tail
+                ord_base_line = stmt_line + stmt[: m_ord.end()].count("\n")
+
+                m_direct = RE_QUERY_PRES_CALL.search(order_body)
+                if m_direct:
+                    ln = ord_base_line + order_body[: m_direct.start()].count("\n")
+                    errors.append(
+                        f"ERROR L{ln}: 1C Query forbids ПРЕДСТАВЛЕНИЕ()/PRESENTATION() in УПОРЯДОЧИТЬ ПО / ORDER BY"
+                    )
+
+                if pres_aliases:
+                    for m_tok in RE_WORD.finditer(order_body):
+                        pos = m_tok.start()
+                        if pos > 0 and order_body[pos - 1] == ".":
+                            continue
+                        tok_lc = m_tok.group(0).lower()
+                        if tok_lc in pres_aliases:
+                            orig_alias, def_ln = pres_aliases[tok_lc]
+                            ln = ord_base_line + order_body[:pos].count("\n")
+                            errors.append(
+                                f"ERROR L{ln}: 1C Query forbids ordering by ПРЕДСТАВЛЕНИЕ() alias "
+                                f"'{orig_alias}' (defined at L{def_ln}) in УПОРЯДОЧИТЬ ПО / ORDER BY"
+                            )
+
+            # Check ПРЕДСТАВЛЕНИЕ() inside WHERE / GROUP BY / HAVING / INDEX BY
+            for m_fc in RE_QUERY_FORBIDDEN_PRES_CLAUSE.finditer(stmt):
+                tail = stmt[m_fc.end():]
+                # Bound to next major clause keyword
+                m_next = re.search(
+                    r"\b(?:ВЫБРАТЬ|SELECT|ИЗ|FROM|ОБЪЕДИНИТЬ|UNION|УПОРЯДОЧИТЬ\s+ПО|ORDER\s+BY|ИТОГИ|TOTALS|ПОМЕСТИТЬ|INTO)\b",
+                    tail,
+                    re.IGNORECASE,
+                )
+                seg = tail[: m_next.start()] if m_next else tail
+                m_p = RE_QUERY_PRES_CALL.search(seg)
+                if m_p:
+                    ln = stmt_line + stmt[: m_fc.end()].count("\n") + seg[: m_p.start()].count("\n")
+                    errors.append(
+                        f"ERROR L{ln}: 1C Query forbids ПРЕДСТАВЛЕНИЕ()/PRESENTATION() inside '{m_fc.group(0)}'"
+                    )
+
+
 def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
     """Run static BSL checks on a single module and return a compact report."""
     if scope == "ext":
@@ -583,6 +782,7 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
     cleaned_lines, errors = _strip_comments_and_strings(raw_lines)
     errors.extend(_check_block_balance(cleaned_lines))
     warnings: list[str] = []
+    _check_1c_queries(raw_lines, errors, warnings)
 
     syms = parse_bsl_symbols(text)
 
