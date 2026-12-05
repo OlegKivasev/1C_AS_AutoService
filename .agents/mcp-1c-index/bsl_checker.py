@@ -57,6 +57,22 @@ RE_ENUM_LIKE_PREFIX = re.compile(
     r"^(?:Вид|Выбор|Отображение|Положение|Группировка|Режим|КодВозврата|ГруппыИЭлементы|Использование|ДопустимыйЗнак|Способ|Направление|ТипКнопки)",
     re.IGNORECASE,
 )
+RE_LOCAL_ASSIGN = re.compile(
+    r"(?:^|[;\n]|\b(?:Тогда|Иначе|Then|Else)\b)\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=",
+    re.IGNORECASE,
+)
+RE_FOR_EACH_VAR = re.compile(
+    r"\b(?:Для\s+Каждого|For\s+Each)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s+(?:Из|In)\b",
+    re.IGNORECASE,
+)
+RE_FOR_VAR = re.compile(
+    r"\b(?:Для|For)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=",
+    re.IGNORECASE,
+)
+RE_VAR_DECL = re.compile(
+    r"(?:^|[;\n])\s*(?:Перем|Var)\s+([^;\n]+)",
+    re.IGNORECASE,
+)
 
 # Keywords that are NOT function calls even when followed by '('
 BSL_CONTROL_WORDS = {
@@ -606,6 +622,16 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
             cm_exports_cache[mod_lower] = exp_map
         return cm_exports_cache[mod_lower]
 
+    # Module-level Перем / Var declarations (before first procedure/function)
+    module_vars: set[str] = set()
+    first_proc_idx = min((s["header_line"] - 1 for s in syms), default=len(cleaned_lines))
+    module_head_text = "\n".join(cleaned_lines[:max(0, first_proc_idx)])
+    for m_v in RE_VAR_DECL.finditer(module_head_text):
+        for part in m_v.group(1).split(","):
+            tokens = part.strip().split()
+            if tokens and RE_WORD.fullmatch(tokens[0]):
+                module_vars.add(tokens[0].lower())
+
     # Check calls inside each procedure
     calls_checked = 0
     # Track server procs called from client: target_lower -> list of (caller_name, lineno, argc)
@@ -811,10 +837,18 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
 
             # Check system enums on RHS (EnumName.ValueName)
             known_enums = papi.enum_names()
-            local_assigned = {
-                m_a.group(1).lower()
-                for m_a in re.finditer(r"(?:^|[;\n])\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=", body_text)
-            }
+            local_assigned = set(module_vars)
+            for m_a in RE_LOCAL_ASSIGN.finditer(body_text):
+                local_assigned.add(m_a.group(1).lower())
+            for m_fe in RE_FOR_EACH_VAR.finditer(body_text):
+                local_assigned.add(m_fe.group(1).lower())
+            for m_f in RE_FOR_VAR.finditer(body_text):
+                local_assigned.add(m_f.group(1).lower())
+            for m_v in RE_VAR_DECL.finditer(body_text):
+                for part in m_v.group(1).split(","):
+                    tokens = part.strip().split()
+                    if tokens and RE_WORD.fullmatch(tokens[0]):
+                        local_assigned.add(tokens[0].lower())
             param_names = {
                 p.strip().split("=")[0].strip().split()[-1].lower()
                 for p in (s["params"] or "").split(",")
