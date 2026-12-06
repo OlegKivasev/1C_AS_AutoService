@@ -17,6 +17,7 @@
 		</Properties>
 		<ChildObjects>
 			<Subsystem>Продажи</Subsystem>
+			<Subsystem>ЦеныИСкидки</Subsystem>
 		</ChildObjects>
 	</Subsystem>
 </MetaDataObject>

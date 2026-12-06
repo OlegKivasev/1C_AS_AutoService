@@ -67,7 +67,7 @@
 				<xr:Item xsi:type="xr:MDObjectRef">Role.АС_ОсновнаяРоль</xr:Item>
 			</DefaultRoles>
 			<Vendor/>
-			<Version>1.30.0</Version>
+			<Version>1.31.0</Version>
 			<Caption/>
 			<ShortCaption/>
 			<DefaultLanguage>Language.Русский</DefaultLanguage>
@@ -236,6 +236,7 @@
 			<Role>АС_ЗапретитьРедактированиеПоступлений</Role>
 			<Role>АС_ЗапретитьРедактированиеСписаний</Role>
 			<Role>АС_ПросмотрВаловойПрибылиПерсонала</Role>
+			<Role>АС_УправлениеПодарочнымиСертификатами</Role>
 			<CommonModule>ТабличныеЧастиУНФКлиентСервер</CommonModule>
 			<CommonModule>ТабличныеЧастиУНФКлиент</CommonModule>
 			<CommonModule>БыстрыеФормыУНФКлиент</CommonModule>
@@ -272,11 +273,15 @@
 			<CommonModule>АС_ЗаказыПоставщикамАгрегатора</CommonModule>
 			<CommonModule>АС_ГотовностьТоваровАгрегатора</CommonModule>
 			<CommonModule>АС_ПерсоналСервер</CommonModule>
+			<CommonModule>АС_ПодарочныеСертификатыКлиентСервер</CommonModule>
+			<CommonModule>АС_ПодарочныеСертификатыСервер</CommonModule>
 			<EventSubscription>АС_ДатыДобавленияНоменклатурыПередЗаписью</EventSubscription>
 			<EventSubscription>АС_ОграниченияДокументовПередЗаписью</EventSubscription>
 			<EventSubscription>АС_ЗапретРедактированияПоступленийПередЗаписью</EventSubscription>
 			<EventSubscription>АС_ОграниченияДокументовПередУдалением</EventSubscription>
 			<EventSubscription>АС_РемонтАгрегатораПриЗаписи</EventSubscription>
+			<EventSubscription>АС_ПодарочныеСертификатыПередЗаписью</EventSubscription>
+			<EventSubscription>АС_ПодарочныеСертификатыПриЗаписи</EventSubscription>
 			<ScheduledJob>АС_ПоискНоменклатурыАгрегатора</ScheduledJob>
 			<ScheduledJob>АС_ОбновлениеЗаказНарядовАгрегатора</ScheduledJob>
 			<ScheduledJob>АС_ОтправкаЗаказНарядовАгрегатора</ScheduledJob>
@@ -290,6 +295,7 @@
 			<CommonCommand>АС_ИсторияПоМоделямАвто</CommonCommand>
 			<CommonCommand>АС_ОграниченияПокупателей</CommonCommand>
 			<CommonCommand>АС_ВаловаяПрибыльПерсонала</CommonCommand>
+			<CommonCommand>АС_ПодарочныеСертификаты</CommonCommand>
 			<Constant>АС_ОсновнойВидЦенБезналичногоРасчета</Constant>
 			<Constant>АС_ИндексOEMИнициализирован</Constant>
 			<Constant>АС_НастройкиАгрегатора</Constant>
@@ -316,10 +322,14 @@
 			<CommonForm>АС_ПравилаКатегорийНоменклатуры</CommonForm>
 			<CommonForm>АС_ВаловаяПрибыльПерсонала</CommonForm>
 			<CommonForm>АС_ВаловаяПрибыльСотрудника</CommonForm>
+			<CommonForm>АС_ПодарочныеСертификаты</CommonForm>
+			<CommonForm>АС_РедактированиеПодарочногоСертификата</CommonForm>
+			<CommonForm>АС_ПрименениеПодарочныхСертификатов</CommonForm>
 			<Catalog>АС_Автомобили</Catalog>
 			<Catalog>АС_БрендыТоваров</Catalog>
 			<Catalog>АС_ГруппыСинонимовПоиска</Catalog>
 			<Catalog>АС_ГруппыОграниченийПокупателей</Catalog>
+			<Catalog>АС_ПодарочныеСертификаты</Catalog>
 			<Catalog>АС_НастройкиИндикацииОстатков</Catalog>
 			<Catalog>АС_ОПФ</Catalog>
 			<Catalog>АС_ТипыФильтров</Catalog>
@@ -400,6 +410,8 @@
 			<InformationRegister>АС_ОчередьРемонтовАгрегатора</InformationRegister>
 			<InformationRegister>АС_СверкаКарточекАгрегатора</InformationRegister>
 			<InformationRegister>АС_ПервичнаяВыгрузкаАгрегатора</InformationRegister>
+			<InformationRegister>АС_ИсторияБалансаСертификатов</InformationRegister>
+			<InformationRegister>АС_ИспользованияСертификатов</InformationRegister>
 			<ChartOfAccounts>Управленческий</ChartOfAccounts>
 		</ChildObjects>
 	</Configuration>

@@ -14,6 +14,7 @@ Checks:
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
@@ -37,8 +38,30 @@ def _get_platform_api() -> PlatformApiIndex:
 
 RE_FORM_ELEM_ADD = re.compile(
     r"(?:^|[;\n])\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=\s*"
-    r"(?:Элементы\.(?:Добавить|Вставить)\s*\([^;]*?Тип\s*\(\s*\"([^\"]+)\"\s*\)"
-    r"|Команды\.Добавить\s*\()",
+    r"(?:(?<![А-Яа-яЁёA-Za-z0-9_.])(?:Элементы|Items)\.(?:Добавить|Вставить|Add|Insert)\s*\([^;]*?Тип\s*\(\s*\"([^\"]+)\"\s*\)"
+    r"|(?<![А-Яа-яЁёA-Za-z0-9_.])(?:Команды|Commands)\.(?:Добавить|Найти|Add|Find)\s*\()",
+    re.IGNORECASE,
+)
+RE_FORM_CMD_VAR = re.compile(
+    r"(?:"
+    r"(?:^|[;\n]|\b(?:Тогда|Иначе|Then|Else)\b)\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=\s*"
+    r"(?<![А-Яа-яЁёA-Za-z0-9_.])(?:Команды|Commands)"
+    r"(?:\.(?:Добавить|Найти|Add|Find)\s*\(|\s*\[|\.(?!(?:Количество|Count|Удалить|Delete)\s*\()[А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*(?!\s*\())"
+    r"|\b(?:Для\s+Каждого|For\s+Each)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s+(?:Из|In)\s+(?<![А-Яа-яЁёA-Za-z0-9_.])(?:Команды|Commands)\b"
+    r")",
+    re.IGNORECASE,
+)
+RE_CLIENT_DIRECT_CMD_PROP_ASSIGN = re.compile(
+    r"(?:^|[;\n]|\b(?:Тогда|Иначе|Then|Else)\b)\s*"
+    r"(?<![А-Яа-яЁёA-Za-z0-9_.])(?:Команды|Commands)"
+    r"(?:\.(?:Найти|Find|Добавить|Add)\s*\([^)\n]*\)|\s*\[[^\]\n]*\]|\.[А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)"
+    r"\.([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=(?!=)",
+    re.IGNORECASE,
+)
+RE_CLIENT_SERVER_ONLY_FORM_COLLECTION_CALL = re.compile(
+    r"(?<![А-Яа-яЁёA-Za-z0-9_.])"
+    r"(?:(Команды|Commands)\.(Добавить|Удалить|Add|Delete)"
+    r"|(Элементы|Items)\.(Добавить|Вставить|Удалить|Переместить|Add|Insert|Delete|Move))\s*\(",
     re.IGNORECASE,
 )
 RE_FORM_ELEM_KIND = re.compile(
@@ -52,6 +75,9 @@ RE_PROP_ASSIGN = re.compile(
 )
 RE_RHS_ENUM = re.compile(
     r"=\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\.([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)(?!\s*\()",
+)
+RE_ANY_ENUM_ACCESS = re.compile(
+    r"(?<![А-Яа-яЁёA-Za-z0-9_.])([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\.([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)(?!\s*\()",
 )
 RE_ENUM_LIKE_PREFIX = re.compile(
     r"^(?:Вид|Выбор|Отображение|Положение|Группировка|Режим|КодВозврата|ГруппыИЭлементы|Использование|ДопустимыйЗнак|Способ|Направление|ТипКнопки)",
@@ -676,7 +702,330 @@ def _strip_sql_comments_and_strings(sql: str) -> str:
     return "".join(out)
 
 
-def _check_1c_queries(raw_lines: list[str], errors: list[str], warnings: list[str]) -> None:
+_MD_QUERY_PREFIX_MAP = {
+    "документ": ("Documents", "document"),
+    "document": ("Documents", "document"),
+    "справочник": ("Catalogs", "catalog"),
+    "catalog": ("Catalogs", "catalog"),
+    "регистрсведений": ("InformationRegisters", "inforeg"),
+    "informationregister": ("InformationRegisters", "inforeg"),
+    "планвидовхарактеристик": ("ChartsOfCharacteristicTypes", "coct"),
+    "chartofcharacteristictypes": ("ChartsOfCharacteristicTypes", "coct"),
+    "плансчетов": ("ChartsOfAccounts", "coa"),
+    "chartofaccounts": ("ChartsOfAccounts", "coa"),
+}
+
+_MD_STD_FIELDS: dict[str, frozenset[str]] = {
+    "document": frozenset({
+        "ссылка", "ref", "версияданных", "dataversion", "пометкаудаления", "deletionmark",
+        "номер", "number", "дата", "date", "проведен", "posted",
+        "моментвремени", "pointintime", "представление", "presentation",
+    }),
+    "catalog": frozenset({
+        "ссылка", "ref", "версияданных", "dataversion", "пометкаудаления", "deletionmark",
+        "код", "code", "наименование", "description", "родитель", "parent", "владелец", "owner",
+        "этогруппа", "isfolder", "предопределенный", "predefined",
+        "имяпредопределенныхданных", "predefineddataname", "представление", "presentation",
+    }),
+    "inforeg": frozenset({
+        "период", "period", "регистратор", "recorder", "номерстроки", "linenumber",
+        "активность", "active",
+    }),
+    "coct": frozenset({
+        "ссылка", "ref", "версияданных", "dataversion", "пометкаудаления", "deletionmark",
+        "код", "code", "наименование", "description", "родитель", "parent", "этогруппа", "isfolder",
+        "типзначения", "valuetype", "предопределенный", "predefined",
+        "имяпредопределенныхданных", "predefineddataname", "представление", "presentation",
+    }),
+    "coa": frozenset({
+        "ссылка", "ref", "версияданных", "dataversion", "пометкаудаления", "deletionmark",
+        "код", "code", "наименование", "description", "родитель", "parent", "порядок", "order",
+        "вид", "type", "забалансовый", "offbalance", "предопределенный", "predefined",
+        "имяпредопределенныхданных", "predefineddataname", "представление", "presentation",
+    }),
+    "tabular": frozenset({
+        "ссылка", "ref", "номерстроки", "linenumber",
+    }),
+}
+
+_MD_INFOREG_VIRTUAL = frozenset({
+    "срезпоследних", "slicelast", "срезпервых", "slicefirst",
+})
+
+# Cache: (folder, obj_name_lc) -> (mtimes_sig, obj_fields_set, {ts_name_lc: ts_fields_set})
+_MD_FIELDS_CACHE: dict[tuple[str, str], tuple[tuple[float, float], set[str], dict[str, set[str]]]] = {}
+
+
+def _local_xml_tag(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1] if "}" in tag else tag
+
+
+def _parse_md_fields_from_xml(xml_path: Path, obj_fields: set[str], ts_fields: dict[str, set[str]]) -> None:
+    try:
+        tree = ET.parse(xml_path)
+    except Exception:
+        return
+    root = tree.getroot()
+    if len(root) == 0:
+        return
+    obj_elem = root[0]
+    child_objs = None
+    for ch in obj_elem:
+        if _local_xml_tag(ch.tag) == "ChildObjects":
+            child_objs = ch
+            break
+    if child_objs is None:
+        return
+    for item in child_objs:
+        itag = _local_xml_tag(item.tag)
+        if itag in ("Attribute", "Dimension", "Resource"):
+            for p in item:
+                if _local_xml_tag(p.tag) == "Properties":
+                    for prop in p:
+                        if _local_xml_tag(prop.tag) == "Name" and prop.text:
+                            obj_fields.add(prop.text.strip().lower())
+                            break
+                    break
+        elif itag == "TabularSection":
+            ts_name = ""
+            ts_cols: set[str] = set()
+            for p in item:
+                ptag = _local_xml_tag(p.tag)
+                if ptag == "Properties":
+                    for prop in p:
+                        if _local_xml_tag(prop.tag) == "Name" and prop.text:
+                            ts_name = prop.text.strip().lower()
+                            break
+                elif ptag == "ChildObjects":
+                    for col in p:
+                        if _local_xml_tag(col.tag) == "Attribute":
+                            for cp in col:
+                                if _local_xml_tag(cp.tag) == "Properties":
+                                    for cprop in cp:
+                                        if _local_xml_tag(cprop.tag) == "Name" and cprop.text:
+                                            ts_cols.add(cprop.text.strip().lower())
+                                            break
+                                    break
+            if ts_name:
+                obj_fields.add(ts_name)
+                ts_fields.setdefault(ts_name, set(_MD_STD_FIELDS["tabular"])).update(ts_cols)
+
+
+def _get_query_table_fields(idx: OneCIndex | None, prefix: str, obj_name: str, sub_name: str | None) -> set[str] | None:
+    if idx is None:
+        return None
+    mapped = _MD_QUERY_PREFIX_MAP.get(prefix.lower())
+    if not mapped:
+        return None
+    folder, kind = mapped
+    cache_key = (folder, obj_name.lower())
+
+    base_path = idx.root_for_scope("base") / folder / f"{obj_name}.xml"
+    ext_path = idx.root_for_scope("ext") / folder / f"{obj_name}.xml"
+    base_mt = base_path.stat().st_mtime if base_path.is_file() else -1.0
+    ext_mt = ext_path.stat().st_mtime if ext_path.is_file() else -1.0
+    if base_mt < 0 and ext_mt < 0:
+        return None
+
+    sig = (base_mt, ext_mt)
+    cached = _MD_FIELDS_CACHE.get(cache_key)
+    if cached is not None and cached[0] == sig:
+        _, obj_fields, ts_fields = cached
+    else:
+        obj_fields = set(_MD_STD_FIELDS[kind])
+        ts_fields: dict[str, set[str]] = {}
+        if base_mt >= 0:
+            _parse_md_fields_from_xml(base_path, obj_fields, ts_fields)
+        if ext_mt >= 0:
+            _parse_md_fields_from_xml(ext_path, obj_fields, ts_fields)
+        _MD_FIELDS_CACHE[cache_key] = (sig, obj_fields, ts_fields)
+
+    if sub_name:
+        sub_lc = sub_name.lower()
+        if kind == "inforeg" and sub_lc in _MD_INFOREG_VIRTUAL:
+            return obj_fields
+        return ts_fields.get(sub_lc)
+    return obj_fields
+
+
+RE_QUERY_SELECT_START = re.compile(r"^\s*(?:ВЫБРАТЬ|SELECT)\b", re.IGNORECASE)
+RE_QUERY_UNION_SPLIT = re.compile(r"\b(?:ОБЪЕДИНИТЬ(?:\s+ВСЕ)?|UNION(?:\s+ALL)?)\b", re.IGNORECASE)
+RE_QUERY_FROM_CLAUSE = re.compile(r"\b(?:ИЗ|FROM)\b", re.IGNORECASE)
+RE_QUERY_AFTER_FROM_END = re.compile(
+    r"\b(?:ГДЕ|WHERE|СГРУППИРОВАТЬ\s+ПО|GROUP\s+BY|ИМЕЮЩИЕ|HAVING|УПОРЯДОЧИТЬ\s+ПО|ORDER\s+BY|ИТОГИ|TOTALS|АВТОУПОРЯДОЧИВАНИЕ|AUTOORDER|ДЛЯ\s+ИЗМЕНЕНИЯ|FOR\s+UPDATE)\b",
+    re.IGNORECASE,
+)
+RE_QUERY_TABLE_SOURCE = re.compile(
+    r"(?:\b(?:ИЗ|FROM|СОЕДИНЕНИЕ|JOIN)\b|,)\s*"
+    r"(?:"
+    r"\(\s*\)\s*(?:(?:КАК|AS)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*))?"
+    r"|([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*(?:\.[А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*){0,2})(?:\s*\([^)]*\))?"
+    r"(?:\s+(?:КАК|AS)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*))?"
+    r")",
+    re.IGNORECASE,
+)
+RE_QUERY_QUAL_FIELD = re.compile(
+    r"(?<![А-Яа-яЁёA-Za-z0-9_.&])([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\.([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)(?!\s*\()",
+)
+RE_QUERY_NON_SOURCE_KW = frozenset({
+    "левое", "правое", "внутреннее", "полное", "внешнее", "соединение",
+    "left", "right", "inner", "full", "outer", "join", "по", "on",
+    "где", "where", "как", "as", "выбрать", "select", "из", "from",
+    "поместить", "into", "и", "или", "не", "and", "or", "not",
+})
+
+
+def _iter_select_scopes(stmt: str, base_line: int) -> list[tuple[int, str]]:
+    """Extract independent SELECT scopes (recursively handling parenthesized subqueries and UNIONs)."""
+    scopes: list[tuple[int, str]] = []
+    # Mask top-level parenthesized subqueries starting with ВЫБРАТЬ/SELECT, while recursing into them
+    masked_chars = list(stmt)
+    n = len(stmt)
+    i = 0
+    has_unclosed_subquery = False
+    while i < n:
+        if stmt[i] == "(":
+            depth = 1
+            j = i + 1
+            while j < n and depth > 0:
+                if stmt[j] == "(":
+                    depth += 1
+                elif stmt[j] == ")":
+                    depth -= 1
+                j += 1
+            if depth == 0:
+                inner = stmt[i + 1 : j - 1]
+                if RE_QUERY_SELECT_START.match(inner):
+                    inner_line = base_line + stmt[: i + 1].count("\n")
+                    scopes.extend(_iter_select_scopes(inner, inner_line))
+                    for k in range(i + 1, j - 1):
+                        if masked_chars[k] != "\n":
+                            masked_chars[k] = " "
+                i = j
+                continue
+            else:
+                # Query assembled via BSL string concatenation: check inner subquery only
+                inner = stmt[i + 1 :]
+                if RE_QUERY_SELECT_START.match(inner):
+                    has_unclosed_subquery = True
+                    inner_line = base_line + stmt[: i + 1].count("\n")
+                    scopes.extend(_iter_select_scopes(inner, inner_line))
+                break
+        i += 1
+
+    if has_unclosed_subquery:
+        return scopes
+
+    masked = "".join(masked_chars)
+    pos = 0
+    for m_u in RE_QUERY_UNION_SPLIT.finditer(masked):
+        seg = masked[pos : m_u.start()]
+        if RE_QUERY_SELECT.search(seg) and RE_QUERY_FROM.search(seg):
+            scopes.append((base_line + masked[:pos].count("\n"), seg))
+        pos = m_u.end()
+    tail = masked[pos:]
+    if RE_QUERY_SELECT.search(tail) and RE_QUERY_FROM.search(tail):
+        scopes.append((base_line + masked[:pos].count("\n"), tail))
+    return scopes
+
+
+def _check_query_scope_metadata(
+    scope_sql: str,
+    scope_line: int,
+    idx: OneCIndex | None,
+    errors: list[str],
+) -> None:
+    """Validate table field existence and ambiguous aliases colliding with joined table attributes."""
+    if idx is None:
+        return
+    m_from = RE_QUERY_FROM_CLAUSE.search(scope_sql)
+    if not m_from:
+        return
+    from_tail = scope_sql[m_from.start():]
+    m_end = RE_QUERY_AFTER_FROM_END.search(from_tail)
+    from_section = from_tail[: m_end.start()] if m_end else from_tail
+
+    # Strip ON/ПО join predicates inside from_section so table regex only sees FROM / JOIN table declarations
+    # Replace anything between \bПО\b/\bON\b and the next JOIN keyword with spaces (preserving newlines)
+    from_clean = re.sub(
+        r"\b(?:ПО|ON)\b[\s\S]*?(?=\b(?:ЛЕВОЕ|ПРАВОЕ|ВНУТРЕННЕЕ|ПОЛНОЕ|LEFT|RIGHT|INNER|FULL|СОЕДИНЕНИЕ|JOIN)\b|$)",
+        lambda m: "".join("\n" if c == "\n" else " " for c in m.group(0)),
+        from_section,
+        flags=re.IGNORECASE,
+    )
+
+    # Parse sources: alias_lc -> (orig_alias, table_display, fields_set | None)
+    sources: dict[str, tuple[str, str, set[str] | None]] = {}
+    for m_src in RE_QUERY_TABLE_SOURCE.finditer(from_clean):
+        sub_alias = m_src.group(1)
+        table_path = m_src.group(2)
+        explicit_alias = m_src.group(3)
+        if sub_alias:
+            sources[sub_alias.lower()] = (sub_alias, "(subquery)", None)
+            continue
+        if not table_path:
+            continue
+        parts = table_path.split(".")
+        if parts[0].lower() in RE_QUERY_NON_SOURCE_KW:
+            continue
+        alias = explicit_alias or parts[-1]
+        if alias.lower() in RE_QUERY_NON_SOURCE_KW:
+            continue
+        fields: set[str] | None = None
+        if len(parts) >= 2 and parts[0].lower() in _MD_QUERY_PREFIX_MAP:
+            sub = parts[2] if len(parts) >= 3 else None
+            fields = _get_query_table_fields(idx, parts[0], parts[1], sub)
+        sources[alias.lower()] = (alias, table_path, fields)
+
+    if not sources:
+        return
+
+    # Map ambiguous aliases: alias_lc -> colliding other table display name
+    ambiguous_aliases: dict[str, str] = {}
+    for alias_lc in sources:
+        for other_lc, (_, other_tbl, other_fields) in sources.items():
+            if other_lc == alias_lc or not other_fields:
+                continue
+            if alias_lc in other_fields:
+                ambiguous_aliases[alias_lc] = other_tbl
+                break
+
+    # Strip ИЗ/FROM table declarations themselves when checking field references (keep ПО/ON!)
+    # Check qualified field usages across the entire SELECT scope, skipping `Таблица.Имя` right after ИЗ/СОЕДИНЕНИЕ/ЗНАЧЕНИЕ(
+    reported_ambiguous: set[str] = set()
+    for m_f in RE_QUERY_QUAL_FIELD.finditer(scope_sql):
+        alias = m_f.group(1)
+        field = m_f.group(2)
+        alias_lc = alias.lower()
+        if alias_lc not in sources:
+            continue
+        # Skip if this is actually a metadata table path right after ИЗ/СОЕДИНЕНИЕ/ЗНАЧЕНИЕ(
+        prefix_ctx = scope_sql[max(0, m_f.start() - 24) : m_f.start()]
+        if re.search(r"\b(?:ИЗ|FROM|СОЕДИНЕНИЕ|JOIN|ЗНАЧЕНИЕ|VALUE|ССЫЛКА|REFS|ТИП|TYPE)\s*\(?\s*$", prefix_ctx, re.IGNORECASE):
+            continue
+        ln = scope_line + scope_sql[: m_f.start(1)].count("\n")
+
+        if alias_lc in ambiguous_aliases and alias_lc not in reported_ambiguous:
+            reported_ambiguous.add(alias_lc)
+            errors.append(
+                f"ERROR L{ln}: 1C Query ambiguous field '{alias}.{field}' — "
+                f"table alias '{alias}' collides with attribute '{alias}' of joined table '{ambiguous_aliases[alias_lc]}' "
+                f"(rename alias '{alias}')"
+            )
+
+        _, tbl_display, valid_fields = sources[alias_lc]
+        if valid_fields is not None and field.lower() not in valid_fields:
+            errors.append(
+                f"ERROR L{ln}: 1C Query field '{alias}.{field}' does not exist in {tbl_display}"
+            )
+
+
+def _check_1c_queries(
+    raw_lines: list[str],
+    errors: list[str],
+    warnings: list[str],
+    idx: OneCIndex | None = None,
+) -> None:
     """Static checks for common 1C Query Language runtime errors embedded in BSL string literals."""
     for start_line, content in _extract_bsl_string_literals(raw_lines):
         if "\n" not in content and len(content) < 25:
@@ -764,6 +1113,10 @@ def _check_1c_queries(raw_lines: list[str], errors: list[str], warnings: list[st
                         f"ERROR L{ln}: 1C Query forbids ПРЕДСТАВЛЕНИЕ()/PRESENTATION() inside '{m_fc.group(0)}'"
                     )
 
+            # Check metadata table fields & ambiguous aliases per SELECT scope
+            for sc_line, sc_sql in _iter_select_scopes(stmt, stmt_line):
+                _check_query_scope_metadata(sc_sql, sc_line, idx, errors)
+
 
 def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
     """Run static BSL checks on a single module and return a compact report."""
@@ -782,7 +1135,7 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
     cleaned_lines, errors = _strip_comments_and_strings(raw_lines)
     errors.extend(_check_block_balance(cleaned_lines))
     warnings: list[str] = []
-    _check_1c_queries(raw_lines, errors, warnings)
+    _check_1c_queries(raw_lines, errors, warnings, idx=idx)
 
     syms = parse_bsl_symbols(text)
 
@@ -988,6 +1341,37 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
             if caller_ctx == "client" and callee_ctx in ("server", "server_no_ctx"):
                 client_called_server.setdefault(callee_low, []).append((caller_name, lineno, argc))
 
+        # 2.5) Client-side managed form mutation restrictions (FormCommand & form collections)
+        if is_form_module and caller_ctx == "client":
+            cmd_vars: set[str] = set()
+            for m_cv in RE_FORM_CMD_VAR.finditer(body_text):
+                vname = (m_cv.group(1) or m_cv.group(2) or "").lower()
+                if vname:
+                    cmd_vars.add(vname)
+            for m_pa in RE_PROP_ASSIGN.finditer(body_text):
+                vname = m_pa.group(1).lower()
+                if vname in cmd_vars:
+                    lineno = offset_to_line(m_pa.start(1))
+                    prop = m_pa.group(2)
+                    errors.append(
+                        f"ERROR L{lineno} [{caller_name}]: '{m_pa.group(1)}.{prop} = ...' — "
+                        f"modifying FormCommand properties is forbidden on client (change button 'Элементы.<Name>.{prop}' or run in &НаСервере)"
+                    )
+            for m_dc in RE_CLIENT_DIRECT_CMD_PROP_ASSIGN.finditer(body_text):
+                lineno = offset_to_line(m_dc.start(1))
+                prop = m_dc.group(1)
+                errors.append(
+                    f"ERROR L{lineno} [{caller_name}]: 'Команды...{prop} = ...' — "
+                    f"modifying FormCommand properties is forbidden on client (change button 'Элементы.<Name>.{prop}' or run in &НаСервере)"
+                )
+            for m_fc in RE_CLIENT_SERVER_ONLY_FORM_COLLECTION_CALL.finditer(body_text):
+                lineno = offset_to_line(m_fc.start())
+                coll = m_fc.group(1) or m_fc.group(3)
+                meth = m_fc.group(2) or m_fc.group(4)
+                errors.append(
+                    f"ERROR L{lineno} [{caller_name}]: '{coll}.{meth}()' is server-only and cannot be called from &НаКлиенте"
+                )
+
         # 3) Platform API validation (form element properties & system enums)
         if papi.available:
             raw_body_text = "\n".join(raw_lines[start_idx:end_idx])
@@ -1036,7 +1420,10 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
                     )
 
             # Check system enums on RHS (EnumName.ValueName)
-            known_enums = papi.enum_names()
+            known_enums = papi.enum_names() - {
+                "цветастиля", "stylecolors", "шрифтыстиля", "stylefonts",
+                "общиекартинки", "commonpictures",
+            }
             local_assigned = set(module_vars)
             for m_a in RE_LOCAL_ASSIGN.finditer(body_text):
                 local_assigned.add(m_a.group(1).lower())
@@ -1054,24 +1441,38 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
                 for p in (s["params"] or "").split(",")
                 if p.strip()
             }
-            for m in RE_RHS_ENUM.finditer(body_text):
+            checked_enum_pos: set[tuple[int, str, str]] = set()
+            for m in RE_ANY_ENUM_ACCESS.finditer(body_text):
                 enum_name = m.group(1)
                 val_name = m.group(2)
                 enum_lc = enum_name.lower()
-                if enum_lc in known_enums:
-                    vals = papi.get_type_members(enum_name)["enum_value"]
-                    if vals and val_name.lower() not in vals:
-                        lineno = offset_to_line(m.start())
-                        errors.append(
-                            f"ERROR L{lineno} [{caller_name}]: '{enum_name}.{val_name}' — value '{val_name}' not found in system enum {enum_name}"
-                        )
-                elif (
-                    RE_ENUM_LIKE_PREFIX.match(enum_name)
+                if (
+                    enum_lc in known_enums
                     and enum_lc not in local_assigned
                     and enum_lc not in param_names
                     and enum_lc not in known_common_modules
                 ):
-                    lineno = offset_to_line(m.start())
+                    vals = papi.get_type_members(enum_name)["enum_value"]
+                    if vals and val_name.lower() not in vals:
+                        lineno = offset_to_line(m.start(1))
+                        key = (lineno, enum_lc, val_name.lower())
+                        if key not in checked_enum_pos:
+                            checked_enum_pos.add(key)
+                            errors.append(
+                                f"ERROR L{lineno} [{caller_name}]: '{enum_name}.{val_name}' — value '{val_name}' not found in system enum {enum_name}"
+                            )
+            for m in RE_RHS_ENUM.finditer(body_text):
+                enum_name = m.group(1)
+                val_name = m.group(2)
+                enum_lc = enum_name.lower()
+                if (
+                    enum_lc not in known_enums
+                    and RE_ENUM_LIKE_PREFIX.match(enum_name)
+                    and enum_lc not in local_assigned
+                    and enum_lc not in param_names
+                    and enum_lc not in known_common_modules
+                ):
+                    lineno = offset_to_line(m.start(1))
                     errors.append(
                         f"ERROR L{lineno} [{caller_name}]: '{enum_name}.{val_name}' — unknown system enum '{enum_name}'"
                     )

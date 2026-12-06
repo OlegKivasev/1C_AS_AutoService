@@ -62,6 +62,18 @@
 				<xr:Item xsi:type="xr:MDObjectRef">CommonCommand.АС_ВаловаяПрибыльПерсонала</xr:Item>
 				<xr:Item xsi:type="xr:MDObjectRef">CommonForm.АС_ВаловаяПрибыльПерсонала</xr:Item>
 				<xr:Item xsi:type="xr:MDObjectRef">CommonForm.АС_ВаловаяПрибыльСотрудника</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">Catalog.АС_ПодарочныеСертификаты</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">InformationRegister.АС_ИсторияБалансаСертификатов</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">InformationRegister.АС_ИспользованияСертификатов</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonModule.АС_ПодарочныеСертификатыКлиентСервер</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonModule.АС_ПодарочныеСертификатыСервер</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">EventSubscription.АС_ПодарочныеСертификатыПередЗаписью</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">EventSubscription.АС_ПодарочныеСертификатыПриЗаписи</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">Role.АС_УправлениеПодарочнымиСертификатами</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonCommand.АС_ПодарочныеСертификаты</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonForm.АС_ПодарочныеСертификаты</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonForm.АС_РедактированиеПодарочногоСертификата</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonForm.АС_ПрименениеПодарочныхСертификатов</xr:Item>
 			</Content>
 		</Properties>
 		<ChildObjects/>
