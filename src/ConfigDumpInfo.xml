@@ -266,7 +266,7 @@
 		<Metadata name="CommonModule.АС_СписаниеЗапасовСервер" id="7f321338-3506-46a8-b6e5-ac61e40f2658" configVersion="fe8d64b58655be8996affad76f62c2a37cfcffaf"/>
 		<Metadata name="CommonModule.АС_СписаниеЗапасовСервер.Module" id="7f321338-3506-46a8-b6e5-ac61e40f2658.0" configVersion="b585b7d148f33b8623e6f65a4780efae114645cf"/>
 		<Metadata name="CommonModule.АС_ОграниченияПокупателейСервер" id="8efd222e-5b49-4e18-abcf-552eb0e216f4" configVersion="f74d62b5892e32ccdeda449daf0a61d0bbb827a4"/>
-		<Metadata name="CommonModule.АС_ОграниченияПокупателейСервер.Module" id="8efd222e-5b49-4e18-abcf-552eb0e216f4.0" configVersion="7b0473fb7f65b491f453c6b1e9866b6302711063"/>
+		<Metadata name="CommonModule.АС_ОграниченияПокупателейСервер.Module" id="8efd222e-5b49-4e18-abcf-552eb0e216f4.0" configVersion="d9ee94b9e53cb408d7fecd7b6eceada87884f1ea"/>
 		<Metadata name="CommonModule.АС_ПереносВыручкиРМКСервер" id="99dbdffa-31de-4dff-8926-771f450be5f6" configVersion="29d28aa2574a1b91edb4c65cc732ed4cadc25a30"/>
 		<Metadata name="CommonModule.АС_ПереносВыручкиРМКСервер.Module" id="99dbdffa-31de-4dff-8926-771f450be5f6.0" configVersion="58b9c24772f1d9af9883b18061b226e9f331daa2"/>
 		<Metadata name="CommonModule.АС_ПечатьЭтикетокКлиент" id="f4155407-f4cc-40ed-9af8-814dd502ed88" configVersion="39cc277fef7af4c2edc298193ebd4b86b40d1022"/>
@@ -408,7 +408,7 @@
 		<Metadata name="CommonPicture.ТоварУслугаСписок" id="5478beb2-fb89-46ff-950d-273ee428b9e1" configVersion="356178371fb74f3b933e1899634073dc729ca068"/>
 		<Metadata name="CommonPicture.УстановитьСвязь" id="7068a67c-1907-43ca-9644-11145cfdddab" configVersion="b73a3c2562ad21632387fad9b87b8f760d8f0453"/>
 		<Metadata name="CommonPicture.ЭмблемаСервиса1СЭДО" id="2810f94f-0c29-41ae-8dc6-623f1c451ae2" configVersion="fb656e1e74fc525a1a0e0c4aa7f6f7c082468923"/>
-		<Metadata name="Configuration.АС_Автосервис" id="3fa482b0-9812-4d5e-86f0-bf90240dfa01" configVersion="2fc908b6a3c72716ebf663d95621b5a42fae1c2f"/>
+		<Metadata name="Configuration.АС_Автосервис" id="3fa482b0-9812-4d5e-86f0-bf90240dfa01" configVersion="05f802957f853eef530ceb2c214f67b9286d0e15"/>
 		<Metadata name="Configuration.АС_Автосервис.ManagedApplicationModule" id="a0e863ee-1d45-4464-82da-7957703b2382.6" configVersion="d3b87f0b25278c762407ff970456a612c080a2ed"/>
 		<Metadata name="Constant.АС_ИндексOEMИнициализирован" id="970ddc4b-fea6-4d5e-9795-8929be797e92" configVersion="a0a926996318bdbfd7e8781a2f5091aca16e9779"/>
 		<Metadata name="Constant.АС_НастройкиАгрегатора" id="953e1eef-8a05-586d-9392-477391049e4c" configVersion="1988981e8cf51640620cd9069d935b9ce1deb57e"/>
