@@ -1118,6 +1118,89 @@ def _check_1c_queries(
                 _check_query_scope_metadata(sc_sql, sc_line, idx, errors)
 
 
+_EXT_OBJ_MOD_FOLDER_MAP = {
+    "documents": "document",
+    "catalogs": "catalog",
+    "dataprocessors": "dataprocessor",
+    "chartsofcharacteristictypes": "coct",
+    "chartsofaccounts": "coa",
+}
+RE_EXT_OBJECT_MODULE = re.compile(
+    r"^(Documents|Catalogs|DataProcessors|ChartsOfCharacteristicTypes|ChartsOfAccounts)/([^/]+)/Ext/ObjectModule\.bsl$",
+    re.IGNORECASE,
+)
+_OBJ_RUNTIME_BUILTINS = frozenset({
+    "этотобъект", "thisobject", "обменданными", "dataexchange",
+    "дополнительныесвойства", "additionalproperties", "движения", "registerrecords",
+})
+RE_MAIN_ATTR_BLOCK = re.compile(
+    r'<Attribute\s+name="([^"]+)"\s+id="(\d+)"[^>]*>([\s\S]*?)</Attribute>',
+    re.IGNORECASE,
+)
+
+
+def _get_unadopted_object_module_attrs(idx: OneCIndex, rel: str) -> tuple[str, set[str]]:
+    """For an adopted extension ObjectModule.bsl, return (obj_display, set of base attr names NOT adopted in ext XML)."""
+    m = RE_EXT_OBJECT_MODULE.match(rel)
+    if not m:
+        return "", set()
+    folder, obj_name = m.group(1), m.group(2)
+    kind = _EXT_OBJ_MOD_FOLDER_MAP.get(folder.lower(), "")
+    ext_xml = idx.root_for_scope("ext") / folder / f"{obj_name}.xml"
+    base_xml = idx.root_for_scope("base") / folder / f"{obj_name}.xml"
+    if not (ext_xml.is_file() and base_xml.is_file()):
+        return "", set()
+    try:
+        ext_text = read_text_smart(ext_xml)
+    except Exception:
+        return "", set()
+    if "<ObjectBelonging>Adopted</ObjectBelonging>" not in ext_text:
+        return "", set()
+
+    base_fields: set[str] = set()
+    ext_fields: set[str] = set()
+    _parse_md_fields_from_xml(base_xml, base_fields, {})
+    _parse_md_fields_from_xml(ext_xml, ext_fields, {})
+    std = _MD_STD_FIELDS.get(kind, frozenset()) | _OBJ_RUNTIME_BUILTINS
+    unadopted = base_fields - ext_fields - std
+    return f"{folder}/{obj_name}", unadopted
+
+
+def _form_non_extension_main_attr_id(form_xml_path: Path) -> int | None:
+    """Return numeric id (< 1000000) if extension Form.xml declares MainAttribute with a non-extension id."""
+    if not form_xml_path.is_file():
+        return None
+    try:
+        text = read_text_smart(form_xml_path)
+    except Exception:
+        return None
+    working = text.split("<BaseForm", 1)[0]
+    for m in RE_MAIN_ATTR_BLOCK.finditer(working):
+        body = m.group(3)
+        if "<MainAttribute>true</MainAttribute>" in body:
+            attr_id = int(m.group(2))
+            if attr_id < 1000000:
+                return attr_id
+    return None
+
+
+def _proc_body_start_idx(cleaned_lines: list[str], header_line: int, end_line: int) -> int:
+    """Return 0-based index of the first body line after a (possibly multiline) Proc/Func header."""
+    end_idx = min(len(cleaned_lines), end_line)
+    hdr_depth = 0
+    hdr_started = False
+    for h_idx in range(max(0, header_line - 1), end_idx):
+        for ch in cleaned_lines[h_idx]:
+            if ch == "(":
+                hdr_depth += 1
+                hdr_started = True
+            elif ch == ")":
+                hdr_depth -= 1
+        if hdr_started and hdr_depth <= 0:
+            return h_idx + 1
+    return header_line
+
+
 def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
     """Run static BSL checks on a single module and return a compact report."""
     if scope == "ext":
@@ -1185,6 +1268,16 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
             if tokens and RE_WORD.fullmatch(tokens[0]):
                 module_vars.add(tokens[0].lower())
 
+    ext_obj_display, unadopted_obj_attrs = (
+        _get_unadopted_object_module_attrs(idx, rel) if scope == "ext" else ("", set())
+    )
+    is_form_module = rel.lower().endswith("/form/module.bsl")
+    non_ext_main_attr_id = (
+        _form_non_extension_main_attr_id(path.parent.parent / "Form.xml")
+        if (scope == "ext" and is_form_module)
+        else None
+    )
+
     # Check calls inside each procedure
     calls_checked = 0
     # Track server procs called from client: target_lower -> list of (caller_name, lineno, argc)
@@ -1192,8 +1285,8 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
     for s in syms:
         caller_name = s["name"]
         caller_ctx = _normalize_directive(s["directives"])
-        # Body lines (skip header line itself)
-        start_idx = s["header_line"]  # 1-based -> next line is index header_line
+        # Body lines (skip header line(s))
+        start_idx = _proc_body_start_idx(cleaned_lines, s["header_line"], s["end_line"])
         end_idx = min(len(cleaned_lines), s["end_line"])
         body_lines = cleaned_lines[start_idx:end_idx]
         body_text = "\n".join(body_lines)
@@ -1243,13 +1336,24 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
         # 2) Same-module bare calls: Method(...) & global/form platform method validation
         papi = _get_platform_api()
         global_sigs = papi.global_method_signatures() if papi.available else {}
-        is_form_module = rel.lower().endswith("/form/module.bsl")
         for m in RE_BARE_CALL.finditer(body_text):
             callee_name = m.group(1)
             callee_low = callee_name.lower()
             if callee_low in BSL_CONTROL_WORDS:
                 continue
             if callee_low not in local_procs:
+                if (
+                    non_ext_main_attr_id is not None
+                    and caller_ctx == "client"
+                    and callee_low in ("записать", "write")
+                ):
+                    lineno = offset_to_line(m.start())
+                    errors.append(
+                        f"ERROR L{lineno} [{caller_name}]: bare '{callee_name}()' fails 1C /CheckModules "
+                        f"in extension form with non-extension MainAttribute id={non_ext_main_attr_id} — "
+                        f"use 'ЭтотОбъект.{callee_name}()'"
+                    )
+                    continue
                 # Validate known Global context / ClientApplicationForm platform methods
                 sigs = global_sigs.get(callee_low)
                 if not sigs:
@@ -1340,6 +1444,56 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
 
             if caller_ctx == "client" and callee_ctx in ("server", "server_no_ctx"):
                 client_called_server.setdefault(callee_low, []).append((caller_name, lineno, argc))
+
+        # 2.4) Extension ObjectModule: direct read of unadopted base attributes fails 1C /CheckModules
+        if unadopted_obj_attrs:
+            declared_obj_vars = set(module_vars)
+            for p_raw in (s["params"] or "").split(","):
+                p_toks = p_raw.strip().split("=")[0].strip().split()
+                if p_toks:
+                    declared_obj_vars.add(p_toks[-1].lower())
+            for m_v in RE_VAR_DECL.finditer(body_text):
+                for part in m_v.group(1).split(","):
+                    toks = part.strip().split()
+                    if toks and RE_WORD.fullmatch(toks[0]):
+                        declared_obj_vars.add(toks[0].lower())
+            assigned_so_far: set[str] = set(declared_obj_vars)
+            for m_w in RE_WORD.finditer(body_text):
+                tok = m_w.group(0)
+                tok_lc = tok.lower()
+                pos_s = m_w.start()
+                pos_e = m_w.end()
+                if pos_s > 0 and body_text[pos_s - 1] == ".":
+                    continue
+                # Skip procedure/function calls
+                tail = body_text[pos_e:]
+                if re.match(r"\s*\(", tail):
+                    continue
+                if tok_lc in BSL_CONTROL_WORDS or tok_lc in known_common_modules:
+                    continue
+                # Detect statement-start LHS assignment (X = ...) or loop variable (Для X = / Для Каждого X Из)
+                line_start = body_text.rfind("\n", 0, pos_s) + 1
+                before_on_line = body_text[line_start:pos_s]
+                if re.search(r"(?:^|[;]|\b(?:Тогда|Иначе|Then|Else)\b)\s*$", before_on_line, re.IGNORECASE) and re.match(
+                    r"\s*=(?!=)", tail
+                ):
+                    assigned_so_far.add(tok_lc)
+                    continue
+                if re.search(r"\b(?:Для\s+Каждого|For\s+Each)\s+$", before_on_line, re.IGNORECASE) and re.match(
+                    r"\s+(?:Из|In)\b", tail, re.IGNORECASE
+                ):
+                    assigned_so_far.add(tok_lc)
+                    continue
+                if re.search(r"\b(?:Для|For)\s+$", before_on_line, re.IGNORECASE) and re.match(r"\s*=(?!=)", tail):
+                    assigned_so_far.add(tok_lc)
+                    continue
+                if tok_lc in unadopted_obj_attrs and tok_lc not in assigned_so_far:
+                    lineno = offset_to_line(pos_s)
+                    errors.append(
+                        f"ERROR L{lineno} [{caller_name}]: unadopted base attribute '{tok}' is undefined in "
+                        f"extension ObjectModule of {ext_obj_display} — access via 'ЭтотОбъект.{tok}' "
+                        f"(or pass 'ЭтотОбъект' as parameter) or adopt attribute in {ext_obj_display}.xml"
+                    )
 
         # 2.5) Client-side managed form mutation restrictions (FormCommand & form collections)
         if is_form_module and caller_ctx == "client":
