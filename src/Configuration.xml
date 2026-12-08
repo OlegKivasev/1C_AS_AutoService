@@ -408,6 +408,7 @@
 			<InformationRegister>АС_ОграниченияПокупателей</InformationRegister>
 			<InformationRegister>АС_СнятияОграниченийЗаказов</InformationRegister>
 			<InformationRegister>ОстаткиТоваров</InformationRegister>
+			<InformationRegister>ЦеныНоменклатуры</InformationRegister>
 			<InformationRegister>АС_ОчередьРемонтовАгрегатора</InformationRegister>
 			<InformationRegister>АС_СверкаКарточекАгрегатора</InformationRegister>
 			<InformationRegister>АС_ПервичнаяВыгрузкаАгрегатора</InformationRegister>

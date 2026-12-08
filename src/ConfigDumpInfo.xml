@@ -1073,6 +1073,8 @@
 			<Metadata name="InformationRegister.ОстаткиТоваров.Resource.Количество" id="ed4c1eb3-9039-4ec0-b90d-1f2a97ecd505"/>
 			<Metadata name="InformationRegister.ОстаткиТоваров.Dimension.Номенклатура" id="f26d4b42-d8d7-4c58-8178-41fdac231271"/>
 		</Metadata>
+		<Metadata name="InformationRegister.ЦеныНоменклатуры" id="4d636a23-2236-42b2-836f-f70a809eac9d" configVersion="0000000000000000000000000000000000000000"/>
+		<Metadata name="InformationRegister.ЦеныНоменклатуры.RecordSetModule" id="4d636a23-2236-42b2-836f-f70a809eac9d.1" configVersion="0000000000000000000000000000000000000000"/>
 		<Metadata name="Language.Русский" id="09810d24-da82-4031-bc78-ca43c6f5ebb0" configVersion="3fe0df945fa7493f30dbd55302591eda6848668b"/>
 		<Metadata name="Role.АС_ЗапретитьОтменуПроведения" id="f4e0d86a-03f0-4ef2-b577-a7514db2ad01" configVersion="64cd87604e16d1f771c67217bdb43ab4a8664141"/>
 		<Metadata name="Role.АС_ЗапретитьОтменуПроведения.Rights" id="f4e0d86a-03f0-4ef2-b577-a7514db2ad01.0" configVersion="e458b3d46ab5fc19f8047a94c5c718b7e893dffe"/>
