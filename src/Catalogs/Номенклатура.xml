@@ -1739,6 +1739,7 @@
 			</TabularSection>
 			<Form>ФормаЭлемента</Form>
 			<Form>ФормаСписка</Form>
+			<Form>ФормаЭлементаБыстрая</Form>
 		</ChildObjects>
 	</Catalog>
 </MetaDataObject>

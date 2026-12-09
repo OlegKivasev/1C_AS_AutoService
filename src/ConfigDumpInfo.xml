@@ -170,6 +170,8 @@
 		<Metadata name="Catalog.Номенклатура.Form.ФормаСписка.Form" id="c0082dc5-f9ad-4e52-b963-b838dbe7d6d7.0" configVersion="9c23844ab7d8c6e2448e41c602320bda4568d5ba"/>
 		<Metadata name="Catalog.Номенклатура.Form.ФормаЭлемента" id="b02b34a5-9d0f-4d7d-a299-5ac1c20f41fa" configVersion="7d3ee536e1d232b27a1baa204cd7c880f64c6ee7"/>
 		<Metadata name="Catalog.Номенклатура.Form.ФормаЭлемента.Form" id="b02b34a5-9d0f-4d7d-a299-5ac1c20f41fa.0" configVersion="5e1ac7436ce205937527643f2c36278e18638b1e00000000"/>
+		<Metadata name="Catalog.Номенклатура.Form.ФормаЭлементаБыстрая" id="6c3e9f41-8b2d-4c5a-9e17-4a7d2b8f3c19" configVersion="1111111111111111111111111111111111111111"/>
+		<Metadata name="Catalog.Номенклатура.Form.ФормаЭлементаБыстрая.Form" id="6c3e9f41-8b2d-4c5a-9e17-4a7d2b8f3c19.0" configVersion="222222222222222222222222222222222222222200000000"/>
 		<Metadata name="Catalog.Номенклатура.ManagerModule" id="7e9ebab6-6dfb-436e-bf1e-6814fc121680.3" configVersion="356f76580abf8e459ab04b21eaaaa4bc68e24812"/>
 		<Metadata name="Catalog.Номенклатура.ObjectModule" id="7e9ebab6-6dfb-436e-bf1e-6814fc121680.0" configVersion="0c3f07917e6371d028cae1367bd3fcb5a44ca1fd"/>
 		<Metadata name="Catalog.Организации" id="6b8b0979-172d-4da6-b303-50dd70b5327d" configVersion="599ec921547f5c10ff2f265b9f1b9c90904ca693"/>

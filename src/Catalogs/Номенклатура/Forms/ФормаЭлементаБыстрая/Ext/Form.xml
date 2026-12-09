@@ -1,0 +1,731 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Form xmlns="http://v8.1c.ru/8.3/xcf/logform" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:dcscor="http://v8.1c.ru/8.1/data-composition-system/core" xmlns:dcssch="http://v8.1c.ru/8.1/data-composition-system/schema" xmlns:dcsset="http://v8.1c.ru/8.1/data-composition-system/settings" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:pal="http://v8.1c.ru/8.1/data/ui/colors/palette" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.22">
+	<WindowOpeningMode>DontBlock</WindowOpeningMode>
+	<Group>Horizontal</Group>
+	<CommandBarLocation>None</CommandBarLocation>
+	<VerticalScroll>use</VerticalScroll>
+	<ShowCommandBar>false</ShowCommandBar>
+	<UseForFoldersAndItems>Items</UseForFoldersAndItems>
+	<AutoCommandBar name="ФормаКоманднаяПанель" id="-1">
+		<Autofill>false</Autofill>
+	</AutoCommandBar>
+	<ChildItems>
+		<UsualGroup name="ОсновныеРеквизиты" id="651" DisplayImportance="VeryHigh">
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Основные реквизиты</v8:content>
+				</v8:item>
+			</Title>
+			<Width>53</Width>
+			<Group>Vertical</Group>
+			<Behavior>Usual</Behavior>
+			<Representation>None</Representation>
+			<ShowTitle>false</ShowTitle>
+			<ExtendedTooltip name="ОсновныеРеквизитыРасширеннаяПодсказка" id="652"/>
+			<ChildItems>
+				<UsualGroup name="ГруппаКоманднаяПанель" id="1469">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Группа командная панель</v8:content>
+						</v8:item>
+					</Title>
+					<Group>AlwaysHorizontal</Group>
+					<Representation>None</Representation>
+					<ShowTitle>false</ShowTitle>
+					<ExtendedTooltip name="ГруппаКоманднаяПанельРасширеннаяПодсказка" id="1470"/>
+					<ChildItems>
+						<Button name="ФормаЗаписатьИЗакрыть" id="1462">
+							<Type>UsualButton</Type>
+							<DefaultButton>true</DefaultButton>
+							<CommandName>0</CommandName>
+							<ButtonImportance>Main</ButtonImportance>
+							<ExtendedTooltip name="ФормаЗаписатьИЗакрытьРасширеннаяПодсказка" id="1463"/>
+						</Button>
+						<Button name="ФормаЗаписать" id="1493">
+							<Type>UsualButton</Type>
+							<Width>9</Width>
+							<CommandName>0</CommandName>
+							<ExtendedTooltip name="ФормаЗаписатьРасширеннаяПодсказка" id="1494"/>
+						</Button>
+					</ChildItems>
+				</UsualGroup>
+				<UsualGroup name="ГруппаТипНоменклатуры" id="975">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Тип номенклатуры</v8:content>
+						</v8:item>
+					</Title>
+					<Group>HorizontalIfPossible</Group>
+					<Behavior>Usual</Behavior>
+					<Representation>None</Representation>
+					<United>false</United>
+					<ShowTitle>false</ShowTitle>
+					<ExtendedTooltip name="ГруппаТипНоменклатурыРасширеннаяПодсказка" id="976"/>
+					<ChildItems>
+						<LabelField name="ТипНоменклатуры" id="41">
+							<DataPath>Объект.ТипНоменклатуры</DataPath>
+							<SkipOnInput>true</SkipOnInput>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Тип</v8:content>
+								</v8:item>
+							</Title>
+							<TitleLocation>Left</TitleLocation>
+							<ToolTip>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Для редактирования нажмите кнопку "Разрешить редактирование" из меню "Еще"</v8:content>
+								</v8:item>
+							</ToolTip>
+							<ToolTipRepresentation>None</ToolTipRepresentation>
+							<EditMode>EnterOnInput</EditMode>
+							<AutoEditMode>true</AutoEditMode>
+							<ContextMenu name="ТипНоменклатурыКонтекстноеМеню" id="42"/>
+							<ExtendedTooltip name="ТипНоменклатурыРасширеннаяПодсказка" id="158">
+								<Title formatted="true">
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Определяет объем вводимой информации и возможные действия с номенклатурой.
+
+Например:
+&lt;fontsize 6&gt;●&lt;/&gt;  Тип Запас используется для товаров, материалов, продукции.
+&lt;fontsize 6&gt;●&lt;/&gt;  Тип Услуга используется для услуг, оказанных организации и др..
+
+Для редактирования нажмите кнопку "Разрешить редактирование" из меню "Еще".
+
+&lt;link e1cib/list/Справочник.КатегорииНоменклатуры&gt;По умолчанию заполняется из категории.&lt;/&gt;</v8:content>
+									</v8:item>
+								</Title>
+							</ExtendedTooltip>
+						</LabelField>
+					</ChildItems>
+				</UsualGroup>
+				<InputField name="КатегорияНоменклатуры" id="19">
+					<DataPath>Объект.КатегорияНоменклатуры</DataPath>
+					<ToolTipRepresentation>Button</ToolTipRepresentation>
+					<EditMode>EnterOnInput</EditMode>
+					<AutoEditMode>true</AutoEditMode>
+					<Wrap>false</Wrap>
+					<ChoiceParameterLinks>
+						<xr:Link>
+							<xr:Name>Отбор.ТипНоменклатурыПоУмолчанию</xr:Name>
+							<xr:DataPath xsi:type="xs:string">Объект.ТипНоменклатуры</xr:DataPath>
+							<xr:ValueChange>Clear</xr:ValueChange>
+						</xr:Link>
+					</ChoiceParameterLinks>
+					<DropListWidth>40</DropListWidth>
+					<ContextMenu name="КатегорияНоменклатурыКонтекстноеМеню" id="20"/>
+					<ExtendedTooltip name="КатегорияНоменклатурыРасширеннаяПодсказка" id="171">
+						<Title formatted="false">
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Используйте категории для систематизации номенклатуры.
+В ней можно задать значения по умолчанию для некоторых реквизитов и список дополнительных свойств номенклатуры и характеристик.
+Свойства появляются на форме после выбора категории.
+Категория номенклатуры может быть создана вручную или получена из каталога описаний товаров "1С:Номенклатура".</v8:content>
+							</v8:item>
+						</Title>
+					</ExtendedTooltip>
+				</InputField>
+				<InputField name="Наименование" id="3">
+					<DataPath>Объект.Description</DataPath>
+					<DefaultItem>true</DefaultItem>
+					<EditMode>EnterOnInput</EditMode>
+					<AutoEditMode>true</AutoEditMode>
+					<Wrap>false</Wrap>
+					<ChoiceButton>false</ChoiceButton>
+					<ChoiceButtonPicture>
+						<xr:Ref>CommonPicture.КнопкаВыпадающегоСписка</xr:Ref>
+						<xr:LoadTransparent>false</xr:LoadTransparent>
+					</ChoiceButtonPicture>
+					<ContextMenu name="НаименованиеКонтекстноеМеню" id="4"/>
+					<ExtendedTooltip name="НаименованиеРасширеннаяПодсказка" id="155"/>
+				</InputField>
+				<InputField name="НаименованиеПолное" id="1498">
+					<DataPath>Объект.НаименованиеПолное</DataPath>
+					<Visible>false</Visible>
+					<TitleLocation>Left</TitleLocation>
+					<Height>2</Height>
+					<VerticalStretch>false</VerticalStretch>
+					<MultiLine>true</MultiLine>
+					<ContextMenu name="НаименованиеПолноеКонтекстноеМеню" id="1499"/>
+					<ExtendedTooltip name="НаименованиеПолноеРасширеннаяПодсказка" id="1500"/>
+				</InputField>
+				<InputField name="Комментарий" id="1477">
+					<DataPath>Объект.Комментарий</DataPath>
+					<TitleLocation>Left</TitleLocation>
+					<Height>4</Height>
+					<AutoMaxHeight>false</AutoMaxHeight>
+					<VerticalStretch>false</VerticalStretch>
+					<MultiLine>true</MultiLine>
+					<ContextMenu name="КомментарийКонтекстноеМеню" id="1478"/>
+					<ExtendedTooltip name="КомментарийРасширеннаяПодсказка" id="1479"/>
+				</InputField>
+				<UsualGroup name="ГруппаАртикулКод" id="1480">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Единица измерения, артикул</v8:content>
+						</v8:item>
+					</Title>
+					<ToolTip>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Группа артикул код</v8:content>
+						</v8:item>
+					</ToolTip>
+					<Group>AlwaysHorizontal</Group>
+					<Behavior>Usual</Behavior>
+					<Representation>None</Representation>
+					<ShowTitle>false</ShowTitle>
+					<ThroughAlign>Use</ThroughAlign>
+					<ExtendedTooltip name="ГруппаАртикулКодРасширеннаяПодсказка" id="1481"/>
+					<ChildItems>
+						<InputField name="Артикул1" id="1482">
+							<DataPath>Объект.Артикул</DataPath>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Артикул</v8:content>
+								</v8:item>
+							</Title>
+							<EditMode>EnterOnInput</EditMode>
+							<AutoEditMode>true</AutoEditMode>
+							<AutoMaxWidth>false</AutoMaxWidth>
+							<MaxWidth>26</MaxWidth>
+							<Wrap>false</Wrap>
+							<ContextMenu name="Артикул1КонтекстноеМеню" id="1483"/>
+							<ExtendedTooltip name="Артикул1РасширеннаяПодсказка" id="1484"/>
+						</InputField>
+						<InputField name="Код" id="1485">
+							<DataPath>Объект.Code</DataPath>
+							<SkipOnInput>true</SkipOnInput>
+							<EditMode>EnterOnInput</EditMode>
+							<AutoEditMode>true</AutoEditMode>
+							<AutoMaxWidth>false</AutoMaxWidth>
+							<MaxWidth>9</MaxWidth>
+							<Wrap>false</Wrap>
+							<InputHint>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>&lt;Авто&gt;</v8:content>
+								</v8:item>
+							</InputHint>
+							<ContextMenu name="КодКонтекстноеМеню" id="1486"/>
+							<ExtendedTooltip name="КодРасширеннаяПодсказка" id="1487"/>
+						</InputField>
+					</ChildItems>
+				</UsualGroup>
+				<InputField name="Артикул" id="7">
+					<DataPath>Объект.Артикул</DataPath>
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Артикул</v8:content>
+						</v8:item>
+					</Title>
+					<EditMode>EnterOnInput</EditMode>
+					<AutoEditMode>true</AutoEditMode>
+					<MaxWidth>25</MaxWidth>
+					<Wrap>false</Wrap>
+					<ContextMenu name="АртикулКонтекстноеМеню" id="8"/>
+					<ExtendedTooltip name="АртикулРасширеннаяПодсказка" id="157"/>
+				</InputField>
+				<InputField name="Родитель" id="5">
+					<DataPath>Объект.Parent</DataPath>
+					<SkipOnInput>true</SkipOnInput>
+					<EditMode>EnterOnInput</EditMode>
+					<AutoEditMode>true</AutoEditMode>
+					<Wrap>false</Wrap>
+					<ContextMenu name="РодительКонтекстноеМеню" id="6"/>
+					<ExtendedTooltip name="РодительРасширеннаяПодсказка" id="153"/>
+				</InputField>
+				<UsualGroup name="ГруппаЕдиницыИзмерения" id="1138">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Единицы измерения</v8:content>
+						</v8:item>
+					</Title>
+					<Group>AlwaysHorizontal</Group>
+					<HorizontalSpacing>Half</HorizontalSpacing>
+					<Behavior>Usual</Behavior>
+					<Representation>None</Representation>
+					<ShowTitle>false</ShowTitle>
+					<ExtendedTooltip name="ГруппаЕдиницыИзмеренияРасширеннаяПодсказка" id="1139"/>
+					<ChildItems>
+						<InputField name="ЕдиницаИзмерения" id="9">
+							<DataPath>Объект.ЕдиницаИзмерения</DataPath>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Ед. изм.</v8:content>
+								</v8:item>
+							</Title>
+							<ToolTip>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Для редактирования нажмите кнопку "Разрешить редактирование" из меню "Еще"</v8:content>
+								</v8:item>
+							</ToolTip>
+							<EditMode>EnterOnInput</EditMode>
+							<AutoEditMode>true</AutoEditMode>
+							<AutoMaxWidth>false</AutoMaxWidth>
+							<MaxWidth>13</MaxWidth>
+							<Wrap>false</Wrap>
+							<OpenButton>false</OpenButton>
+							<QuickChoice>false</QuickChoice>
+							<ChoiceHistoryOnInput>DontUse</ChoiceHistoryOnInput>
+							<ContextMenu name="ЕдиницаИзмеренияКонтекстноеМеню" id="10"/>
+							<ExtendedTooltip name="ЕдиницаИзмеренияРасширеннаяПодсказка" id="170"/>
+						</InputField>
+						<InputField name="Цена" id="1495">
+							<DataPath>Цена</DataPath>
+							<AutoMaxWidth>false</AutoMaxWidth>
+							<MaxWidth>21</MaxWidth>
+							<HorizontalStretch>true</HorizontalStretch>
+							<ContextMenu name="ЦенаКонтекстноеМеню" id="1496"/>
+							<ExtendedTooltip name="ЦенаРасширеннаяПодсказка" id="1497"/>
+						</InputField>
+					</ChildItems>
+				</UsualGroup>
+				<LabelDecoration name="ДекорацияРазделитель" id="1474">
+					<ContextMenu name="ДекорацияРазделительКонтекстноеМеню" id="1475"/>
+					<ExtendedTooltip name="ДекорацияРазделительРасширеннаяПодсказка" id="1476"/>
+				</LabelDecoration>
+				<LabelDecoration name="ДекорацияПоказатьВсеРеквизиты" id="1471">
+					<Title formatted="false">
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Перейти ко всем реквизитам</v8:content>
+						</v8:item>
+					</Title>
+					<ToolTip>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Выключение использования простой формы создания номенклатуры доступно в настройках после перехода ко всем реквизитам.</v8:content>
+						</v8:item>
+					</ToolTip>
+					<ToolTipRepresentation>Button</ToolTipRepresentation>
+					<Hyperlink>true</Hyperlink>
+					<ContextMenu name="ДекорацияПоказатьВсеРеквизитыКонтекстноеМеню" id="1472"/>
+					<ExtendedTooltip name="ДекорацияПоказатьВсеРеквизитыРасширеннаяПодсказка" id="1473"/>
+				</LabelDecoration>
+			</ChildItems>
+		</UsualGroup>
+		<UsualGroup name="НедействительнаРастяжение" id="1488" DisplayImportance="VeryHigh">
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Недействительна</v8:content>
+				</v8:item>
+			</Title>
+			<HorizontalStretch>true</HorizontalStretch>
+			<VerticalStretch>true</VerticalStretch>
+			<GroupVerticalAlign>Bottom</GroupVerticalAlign>
+			<Group>Horizontal</Group>
+			<HorizontalAlign>Right</HorizontalAlign>
+			<VerticalAlign>Bottom</VerticalAlign>
+			<Behavior>Usual</Behavior>
+			<Representation>None</Representation>
+			<ShowTitle>false</ShowTitle>
+			<ExtendedTooltip name="НедействительнаРастяжениеРасширеннаяПодсказка" id="1489"/>
+			<ChildItems>
+				<CheckBoxField name="Недействительна" id="1490">
+					<DataPath>Объект.Недействителен</DataPath>
+					<TitleLocation>Right</TitleLocation>
+					<ToolTipRepresentation>Button</ToolTipRepresentation>
+					<ContextMenu name="НедействительнаКонтекстноеМеню" id="1491"/>
+					<ExtendedTooltip name="НедействительнаРасширеннаяПодсказка" id="1492">
+						<Title formatted="true">
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Номенклатура, отмеченная как недействительная, скрывается из всех списков программы, но сведения о ней остаются.
+Для отображения недействительной, следует в контекстном меню списка нажать &lt;b&gt;"Показать / скрыть недействительную&lt;/&gt;&lt;b&gt;"&lt;/&gt;.
+</v8:content>
+							</v8:item>
+						</Title>
+					</ExtendedTooltip>
+				</CheckBoxField>
+			</ChildItems>
+		</UsualGroup>
+	</ChildItems>
+		<Attributes>
+		<Attribute name="Объект" id="1">
+			<Type>
+				<v8:Type>cfg:CatalogObject.Номенклатура</v8:Type>
+			</Type>
+			<MainAttribute>true</MainAttribute>
+			<SavedData>true</SavedData>
+		</Attribute>
+	</Attributes>
+	<BaseForm version="2.22">
+		<WindowOpeningMode>DontBlock</WindowOpeningMode>
+		<Group>Horizontal</Group>
+		<CommandBarLocation>None</CommandBarLocation>
+		<VerticalScroll>use</VerticalScroll>
+		<ShowCommandBar>false</ShowCommandBar>
+		<UseForFoldersAndItems>Items</UseForFoldersAndItems>
+		<AutoCommandBar name="ФормаКоманднаяПанель" id="-1">
+			<Autofill>false</Autofill>
+		</AutoCommandBar>
+		<ChildItems>
+			<UsualGroup name="ОсновныеРеквизиты" id="651" DisplayImportance="VeryHigh">
+				<Title>
+					<v8:item>
+						<v8:lang>ru</v8:lang>
+						<v8:content>Основные реквизиты</v8:content>
+					</v8:item>
+				</Title>
+				<Width>53</Width>
+				<Group>Vertical</Group>
+				<Behavior>Usual</Behavior>
+				<Representation>None</Representation>
+				<ShowTitle>false</ShowTitle>
+				<ExtendedTooltip name="ОсновныеРеквизитыРасширеннаяПодсказка" id="652"/>
+				<ChildItems>
+					<UsualGroup name="ГруппаКоманднаяПанель" id="1469">
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Группа командная панель</v8:content>
+							</v8:item>
+						</Title>
+						<Group>AlwaysHorizontal</Group>
+						<Representation>None</Representation>
+						<ShowTitle>false</ShowTitle>
+						<ExtendedTooltip name="ГруппаКоманднаяПанельРасширеннаяПодсказка" id="1470"/>
+						<ChildItems>
+							<Button name="ФормаЗаписатьИЗакрыть" id="1462">
+								<Type>UsualButton</Type>
+								<DefaultButton>true</DefaultButton>
+								<CommandName>0</CommandName>
+								<ButtonImportance>Main</ButtonImportance>
+								<ExtendedTooltip name="ФормаЗаписатьИЗакрытьРасширеннаяПодсказка" id="1463"/>
+							</Button>
+							<Button name="ФормаЗаписать" id="1493">
+								<Type>UsualButton</Type>
+								<Width>9</Width>
+								<CommandName>0</CommandName>
+								<ExtendedTooltip name="ФормаЗаписатьРасширеннаяПодсказка" id="1494"/>
+							</Button>
+						</ChildItems>
+					</UsualGroup>
+					<UsualGroup name="ГруппаТипНоменклатуры" id="975">
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Тип номенклатуры</v8:content>
+							</v8:item>
+						</Title>
+						<Group>HorizontalIfPossible</Group>
+						<Behavior>Usual</Behavior>
+						<Representation>None</Representation>
+						<United>false</United>
+						<ShowTitle>false</ShowTitle>
+						<ExtendedTooltip name="ГруппаТипНоменклатурыРасширеннаяПодсказка" id="976"/>
+						<ChildItems>
+							<LabelField name="ТипНоменклатуры" id="41">
+								<DataPath>Объект.ТипНоменклатуры</DataPath>
+								<SkipOnInput>true</SkipOnInput>
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Тип</v8:content>
+									</v8:item>
+								</Title>
+								<TitleLocation>Left</TitleLocation>
+								<ToolTip>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Для редактирования нажмите кнопку "Разрешить редактирование" из меню "Еще"</v8:content>
+									</v8:item>
+								</ToolTip>
+								<ToolTipRepresentation>None</ToolTipRepresentation>
+								<EditMode>EnterOnInput</EditMode>
+								<AutoEditMode>true</AutoEditMode>
+								<ContextMenu name="ТипНоменклатурыКонтекстноеМеню" id="42"/>
+								<ExtendedTooltip name="ТипНоменклатурыРасширеннаяПодсказка" id="158">
+									<Title formatted="true">
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Определяет объем вводимой информации и возможные действия с номенклатурой.
+
+	Например:
+	&lt;fontsize 6&gt;●&lt;/&gt;  Тип Запас используется для товаров, материалов, продукции.
+	&lt;fontsize 6&gt;●&lt;/&gt;  Тип Услуга используется для услуг, оказанных организации и др..
+
+	Для редактирования нажмите кнопку "Разрешить редактирование" из меню "Еще".
+
+	&lt;link e1cib/list/Справочник.КатегорииНоменклатуры&gt;По умолчанию заполняется из категории.&lt;/&gt;</v8:content>
+										</v8:item>
+									</Title>
+								</ExtendedTooltip>
+							</LabelField>
+						</ChildItems>
+					</UsualGroup>
+					<InputField name="КатегорияНоменклатуры" id="19">
+						<DataPath>Объект.КатегорияНоменклатуры</DataPath>
+						<ToolTipRepresentation>Button</ToolTipRepresentation>
+						<EditMode>EnterOnInput</EditMode>
+						<AutoEditMode>true</AutoEditMode>
+						<Wrap>false</Wrap>
+						<ChoiceParameterLinks>
+							<xr:Link>
+								<xr:Name>Отбор.ТипНоменклатурыПоУмолчанию</xr:Name>
+								<xr:DataPath xsi:type="xs:string">Объект.ТипНоменклатуры</xr:DataPath>
+								<xr:ValueChange>Clear</xr:ValueChange>
+							</xr:Link>
+						</ChoiceParameterLinks>
+						<DropListWidth>40</DropListWidth>
+						<ContextMenu name="КатегорияНоменклатурыКонтекстноеМеню" id="20"/>
+						<ExtendedTooltip name="КатегорияНоменклатурыРасширеннаяПодсказка" id="171">
+							<Title formatted="false">
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Используйте категории для систематизации номенклатуры.
+	В ней можно задать значения по умолчанию для некоторых реквизитов и список дополнительных свойств номенклатуры и характеристик.
+	Свойства появляются на форме после выбора категории.
+	Категория номенклатуры может быть создана вручную или получена из каталога описаний товаров "1С:Номенклатура".</v8:content>
+								</v8:item>
+							</Title>
+						</ExtendedTooltip>
+					</InputField>
+					<InputField name="Наименование" id="3">
+						<DataPath>Объект.Description</DataPath>
+						<DefaultItem>true</DefaultItem>
+						<EditMode>EnterOnInput</EditMode>
+						<AutoEditMode>true</AutoEditMode>
+						<Wrap>false</Wrap>
+						<ChoiceButton>false</ChoiceButton>
+						<ChoiceButtonPicture>
+							<xr:Ref>CommonPicture.КнопкаВыпадающегоСписка</xr:Ref>
+							<xr:LoadTransparent>false</xr:LoadTransparent>
+						</ChoiceButtonPicture>
+						<ContextMenu name="НаименованиеКонтекстноеМеню" id="4"/>
+						<ExtendedTooltip name="НаименованиеРасширеннаяПодсказка" id="155"/>
+					</InputField>
+					<InputField name="НаименованиеПолное" id="1498">
+						<DataPath>Объект.НаименованиеПолное</DataPath>
+						<Visible>false</Visible>
+						<TitleLocation>Left</TitleLocation>
+						<Height>2</Height>
+						<VerticalStretch>false</VerticalStretch>
+						<MultiLine>true</MultiLine>
+						<ContextMenu name="НаименованиеПолноеКонтекстноеМеню" id="1499"/>
+						<ExtendedTooltip name="НаименованиеПолноеРасширеннаяПодсказка" id="1500"/>
+					</InputField>
+					<InputField name="Комментарий" id="1477">
+						<DataPath>Объект.Комментарий</DataPath>
+						<TitleLocation>Left</TitleLocation>
+						<Height>4</Height>
+						<AutoMaxHeight>false</AutoMaxHeight>
+						<VerticalStretch>false</VerticalStretch>
+						<MultiLine>true</MultiLine>
+						<ContextMenu name="КомментарийКонтекстноеМеню" id="1478"/>
+						<ExtendedTooltip name="КомментарийРасширеннаяПодсказка" id="1479"/>
+					</InputField>
+					<UsualGroup name="ГруппаАртикулКод" id="1480">
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Единица измерения, артикул</v8:content>
+							</v8:item>
+						</Title>
+						<ToolTip>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Группа артикул код</v8:content>
+							</v8:item>
+						</ToolTip>
+						<Group>AlwaysHorizontal</Group>
+						<Behavior>Usual</Behavior>
+						<Representation>None</Representation>
+						<ShowTitle>false</ShowTitle>
+						<ThroughAlign>Use</ThroughAlign>
+						<ExtendedTooltip name="ГруппаАртикулКодРасширеннаяПодсказка" id="1481"/>
+						<ChildItems>
+							<InputField name="Артикул1" id="1482">
+								<DataPath>Объект.Артикул</DataPath>
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Артикул</v8:content>
+									</v8:item>
+								</Title>
+								<EditMode>EnterOnInput</EditMode>
+								<AutoEditMode>true</AutoEditMode>
+								<AutoMaxWidth>false</AutoMaxWidth>
+								<MaxWidth>26</MaxWidth>
+								<Wrap>false</Wrap>
+								<ContextMenu name="Артикул1КонтекстноеМеню" id="1483"/>
+								<ExtendedTooltip name="Артикул1РасширеннаяПодсказка" id="1484"/>
+							</InputField>
+							<InputField name="Код" id="1485">
+								<DataPath>Объект.Code</DataPath>
+								<SkipOnInput>true</SkipOnInput>
+								<EditMode>EnterOnInput</EditMode>
+								<AutoEditMode>true</AutoEditMode>
+								<AutoMaxWidth>false</AutoMaxWidth>
+								<MaxWidth>9</MaxWidth>
+								<Wrap>false</Wrap>
+								<InputHint>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>&lt;Авто&gt;</v8:content>
+									</v8:item>
+								</InputHint>
+								<ContextMenu name="КодКонтекстноеМеню" id="1486"/>
+								<ExtendedTooltip name="КодРасширеннаяПодсказка" id="1487"/>
+							</InputField>
+						</ChildItems>
+					</UsualGroup>
+					<InputField name="Артикул" id="7">
+						<DataPath>Объект.Артикул</DataPath>
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Артикул</v8:content>
+							</v8:item>
+						</Title>
+						<EditMode>EnterOnInput</EditMode>
+						<AutoEditMode>true</AutoEditMode>
+						<MaxWidth>25</MaxWidth>
+						<Wrap>false</Wrap>
+						<ContextMenu name="АртикулКонтекстноеМеню" id="8"/>
+						<ExtendedTooltip name="АртикулРасширеннаяПодсказка" id="157"/>
+					</InputField>
+					<InputField name="Родитель" id="5">
+						<DataPath>Объект.Parent</DataPath>
+						<SkipOnInput>true</SkipOnInput>
+						<EditMode>EnterOnInput</EditMode>
+						<AutoEditMode>true</AutoEditMode>
+						<Wrap>false</Wrap>
+						<ContextMenu name="РодительКонтекстноеМеню" id="6"/>
+						<ExtendedTooltip name="РодительРасширеннаяПодсказка" id="153"/>
+					</InputField>
+					<UsualGroup name="ГруппаЕдиницыИзмерения" id="1138">
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Единицы измерения</v8:content>
+							</v8:item>
+						</Title>
+						<Group>AlwaysHorizontal</Group>
+						<HorizontalSpacing>Half</HorizontalSpacing>
+						<Behavior>Usual</Behavior>
+						<Representation>None</Representation>
+						<ShowTitle>false</ShowTitle>
+						<ExtendedTooltip name="ГруппаЕдиницыИзмеренияРасширеннаяПодсказка" id="1139"/>
+						<ChildItems>
+							<InputField name="ЕдиницаИзмерения" id="9">
+								<DataPath>Объект.ЕдиницаИзмерения</DataPath>
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Ед. изм.</v8:content>
+									</v8:item>
+								</Title>
+								<ToolTip>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Для редактирования нажмите кнопку "Разрешить редактирование" из меню "Еще"</v8:content>
+									</v8:item>
+								</ToolTip>
+								<EditMode>EnterOnInput</EditMode>
+								<AutoEditMode>true</AutoEditMode>
+								<AutoMaxWidth>false</AutoMaxWidth>
+								<MaxWidth>13</MaxWidth>
+								<Wrap>false</Wrap>
+								<OpenButton>false</OpenButton>
+								<QuickChoice>false</QuickChoice>
+								<ChoiceHistoryOnInput>DontUse</ChoiceHistoryOnInput>
+								<ContextMenu name="ЕдиницаИзмеренияКонтекстноеМеню" id="10"/>
+								<ExtendedTooltip name="ЕдиницаИзмеренияРасширеннаяПодсказка" id="170"/>
+							</InputField>
+							<InputField name="Цена" id="1495">
+								<DataPath>Цена</DataPath>
+								<AutoMaxWidth>false</AutoMaxWidth>
+								<MaxWidth>21</MaxWidth>
+								<HorizontalStretch>true</HorizontalStretch>
+								<ContextMenu name="ЦенаКонтекстноеМеню" id="1496"/>
+								<ExtendedTooltip name="ЦенаРасширеннаяПодсказка" id="1497"/>
+							</InputField>
+						</ChildItems>
+					</UsualGroup>
+					<LabelDecoration name="ДекорацияРазделитель" id="1474">
+						<ContextMenu name="ДекорацияРазделительКонтекстноеМеню" id="1475"/>
+						<ExtendedTooltip name="ДекорацияРазделительРасширеннаяПодсказка" id="1476"/>
+					</LabelDecoration>
+					<LabelDecoration name="ДекорацияПоказатьВсеРеквизиты" id="1471">
+						<Title formatted="false">
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Перейти ко всем реквизитам</v8:content>
+							</v8:item>
+						</Title>
+						<ToolTip>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Выключение использования простой формы создания номенклатуры доступно в настройках после перехода ко всем реквизитам.</v8:content>
+							</v8:item>
+						</ToolTip>
+						<ToolTipRepresentation>Button</ToolTipRepresentation>
+						<Hyperlink>true</Hyperlink>
+						<ContextMenu name="ДекорацияПоказатьВсеРеквизитыКонтекстноеМеню" id="1472"/>
+						<ExtendedTooltip name="ДекорацияПоказатьВсеРеквизитыРасширеннаяПодсказка" id="1473"/>
+					</LabelDecoration>
+				</ChildItems>
+			</UsualGroup>
+			<UsualGroup name="НедействительнаРастяжение" id="1488" DisplayImportance="VeryHigh">
+				<Title>
+					<v8:item>
+						<v8:lang>ru</v8:lang>
+						<v8:content>Недействительна</v8:content>
+					</v8:item>
+				</Title>
+				<HorizontalStretch>true</HorizontalStretch>
+				<VerticalStretch>true</VerticalStretch>
+				<GroupVerticalAlign>Bottom</GroupVerticalAlign>
+				<Group>Horizontal</Group>
+				<HorizontalAlign>Right</HorizontalAlign>
+				<VerticalAlign>Bottom</VerticalAlign>
+				<Behavior>Usual</Behavior>
+				<Representation>None</Representation>
+				<ShowTitle>false</ShowTitle>
+				<ExtendedTooltip name="НедействительнаРастяжениеРасширеннаяПодсказка" id="1489"/>
+				<ChildItems>
+					<CheckBoxField name="Недействительна" id="1490">
+						<DataPath>Объект.Недействителен</DataPath>
+						<TitleLocation>Right</TitleLocation>
+						<ToolTipRepresentation>Button</ToolTipRepresentation>
+						<ContextMenu name="НедействительнаКонтекстноеМеню" id="1491"/>
+						<ExtendedTooltip name="НедействительнаРасширеннаяПодсказка" id="1492">
+							<Title formatted="true">
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Номенклатура, отмеченная как недействительная, скрывается из всех списков программы, но сведения о ней остаются.
+	Для отображения недействительной, следует в контекстном меню списка нажать &lt;b&gt;"Показать / скрыть недействительную&lt;/&gt;&lt;b&gt;"&lt;/&gt;.
+	</v8:content>
+								</v8:item>
+							</Title>
+						</ExtendedTooltip>
+					</CheckBoxField>
+				</ChildItems>
+			</UsualGroup>
+		</ChildItems>
+				<Attributes>
+			<Attribute name="Объект" id="1">
+				<Type>
+					<v8:Type>cfg:CatalogObject.Номенклатура</v8:Type>
+				</Type>
+				<MainAttribute>true</MainAttribute>
+				<SavedData>true</SavedData>
+			</Attribute>
+		</Attributes>
+	</BaseForm>
+</Form>

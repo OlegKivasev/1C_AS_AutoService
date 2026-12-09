@@ -5386,6 +5386,7 @@
 						<ExtendedTooltip name="АС_ВзаимозаменяемыеТоварыУправлениеПоискомРасширеннаяПодсказка" id="1000394"/>
 					</SearchControlAddition>
 					<Events>
+						<Event name="BeforeDeleteRow" callType="Before">АС_ВзаимозаменяемыеТоварыПередУдалением</Event>
 						<Event name="AfterDeleteRow" callType="Before">АС_ВзаимозаменяемыеТоварыПослеУдаления</Event>
 					</Events>
 					<ChildItems>
