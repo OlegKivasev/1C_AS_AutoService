@@ -255,6 +255,7 @@
 			<CommonModule>АС_ЦенообразованиеСервер</CommonModule>
 			<CommonModule>АС_ПереносВыручкиРМКСервер</CommonModule>
 			<CommonModule>АС_СинонимыПоискаСервер</CommonModule>
+			<CommonModule>АС_СинонимыПоискаПовтИсп</CommonModule>
 			<CommonModule>АС_ИндикацияОстатковСервер</CommonModule>
 			<CommonModule>АС_ПлатежиЗаказовКлиент</CommonModule>
 			<CommonModule>АС_БезопасноеОбновлениеКлиент</CommonModule>
@@ -407,6 +408,7 @@
 			<InformationRegister>АС_ОграниченияПокупателей</InformationRegister>
 			<InformationRegister>АС_СнятияОграниченийЗаказов</InformationRegister>
 			<InformationRegister>ОстаткиТоваров</InformationRegister>
+			<InformationRegister>ЦеныНоменклатуры</InformationRegister>
 			<InformationRegister>АС_ОчередьРемонтовАгрегатора</InformationRegister>
 			<InformationRegister>АС_СверкаКарточекАгрегатора</InformationRegister>
 			<InformationRegister>АС_ПервичнаяВыгрузкаАгрегатора</InformationRegister>
