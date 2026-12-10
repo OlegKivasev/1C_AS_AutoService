@@ -67,7 +67,7 @@
 				<xr:Item xsi:type="xr:MDObjectRef">Role.АС_ОсновнаяРоль</xr:Item>
 			</DefaultRoles>
 			<Vendor/>
-			<Version>1.31.1</Version>
+			<Version>1.32.0</Version>
 			<Caption/>
 			<ShortCaption/>
 			<DefaultLanguage>Language.Русский</DefaultLanguage>
@@ -360,6 +360,7 @@
 			<Document>ЗаказПокупателя</Document>
 			<Document>ЗаказПоставщику</Document>
 			<Document>ПриходнаяНакладная</Document>
+			<Document>РасходнаяНакладная</Document>
 			<Document>ИнвентаризацияЗапасов</Document>
 			<Document>ОприходованиеЗапасов</Document>
 			<Document>УстановкаЦенНоменклатуры</Document>

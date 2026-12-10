@@ -2086,24 +2086,6 @@
 																	<ContextMenu name="ЗапасыЭтоРазделительКонтекстноеМеню" id="2353"/>
 																	<ExtendedTooltip name="ЗапасыЭтоРазделительРасширеннаяПодсказка" id="2354"/>
 																</PictureField>
-																<InputField name="АС_ЗапасыДатаДобавления" id="950001">
-																	<DataPath>Объект.Запасы.АС_ДатаДобавления</DataPath>
-																	<Visible>false</Visible>
-																	<Title>
-																		<v8:item>
-																			<v8:lang>ru</v8:lang>
-																			<v8:content>Дата добавления</v8:content>
-																		</v8:item>
-																	</Title>
-																	<ToolTip>
-																		<v8:item>
-																			<v8:lang>ru</v8:lang>
-																			<v8:content>Первая дата позиции. Для архивного количества её можно уточнить до первого сохранения после обновления.</v8:content>
-																		</v8:item>
-																	</ToolTip>
-																	<ContextMenu name="АС_ЗапасыДатаДобавленияКонтекстноеМеню" id="950002"/>
-																	<ExtendedTooltip name="АС_ЗапасыДатаДобавленияПодсказка" id="950003"/>
-																</InputField>
 																<InputField name="АС_ЗапасыИдентификаторСтрокиПродажи" id="950007">
 																	<DataPath>Объект.Запасы.АС_ИдентификаторСтрокиПродажи</DataPath>
 																	<Visible>false</Visible>
@@ -2688,6 +2670,34 @@
 															<TextEdit>false</TextEdit>
 															<ContextMenu name="ЗапасыАС_ПродавецКонтекстноеМеню" id="5005"/>
 															<ExtendedTooltip name="ЗапасыАС_ПродавецРасширеннаяПодсказка" id="5006"/>
+														</InputField>
+														<InputField name="АС_ЗапасыДатаДобавления" id="950001">
+															<DataPath>Объект.Запасы.АС_ДатаДобавления</DataPath>
+															<ReadOnly>true</ReadOnly>
+															<Title>
+																<v8:item>
+																	<v8:lang>ru</v8:lang>
+																	<v8:content>Дата</v8:content>
+																</v8:item>
+															</Title>
+															<ToolTip>
+																<v8:item>
+																	<v8:lang>ru</v8:lang>
+																	<v8:content>Дата и время добавления позиции</v8:content>
+																</v8:item>
+															</ToolTip>
+															<Width>16</Width>
+															<AutoMaxWidth>false</AutoMaxWidth>
+															<Format>
+																<v8:item>
+																	<v8:lang>ru</v8:lang>
+																	<v8:content>ДФ='dd.MM.yyyy HH:mm'</v8:content>
+																</v8:item>
+															</Format>
+															<ChoiceButton>false</ChoiceButton>
+															<TextEdit>false</TextEdit>
+															<ContextMenu name="АС_ЗапасыДатаДобавленияКонтекстноеМеню" id="950002"/>
+															<ExtendedTooltip name="АС_ЗапасыДатаДобавленияПодсказка" id="950003"/>
 														</InputField>
 														<ColumnGroup name="ЗапасыГруппаКПоступлению" id="2671">
 															<Title>

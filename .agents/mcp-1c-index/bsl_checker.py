@@ -723,8 +723,7 @@ _MD_STD_FIELDS: dict[str, frozenset[str]] = {
     }),
     "catalog": frozenset({
         "ссылка", "ref", "версияданных", "dataversion", "пометкаудаления", "deletionmark",
-        "код", "code", "наименование", "description", "родитель", "parent", "владелец", "owner",
-        "этогруппа", "isfolder", "предопределенный", "predefined",
+        "код", "code", "наименование", "description", "предопределенный", "predefined",
         "имяпредопределенныхданных", "predefineddataname", "представление", "presentation",
     }),
     "inforeg": frozenset({
@@ -733,7 +732,7 @@ _MD_STD_FIELDS: dict[str, frozenset[str]] = {
     }),
     "coct": frozenset({
         "ссылка", "ref", "версияданных", "dataversion", "пометкаудаления", "deletionmark",
-        "код", "code", "наименование", "description", "родитель", "parent", "этогруппа", "isfolder",
+        "код", "code", "наименование", "description",
         "типзначения", "valuetype", "предопределенный", "predefined",
         "имяпредопределенныхданных", "predefineddataname", "представление", "presentation",
     }),
@@ -760,7 +759,12 @@ def _local_xml_tag(tag: str) -> str:
     return tag.rsplit("}", 1)[-1] if "}" in tag else tag
 
 
-def _parse_md_fields_from_xml(xml_path: Path, obj_fields: set[str], ts_fields: dict[str, set[str]]) -> None:
+def _parse_md_fields_from_xml(
+    xml_path: Path,
+    obj_fields: set[str],
+    ts_fields: dict[str, set[str]],
+    kind: str = "",
+) -> None:
     try:
         tree = ET.parse(xml_path)
     except Exception:
@@ -769,11 +773,35 @@ def _parse_md_fields_from_xml(xml_path: Path, obj_fields: set[str], ts_fields: d
     if len(root) == 0:
         return
     obj_elem = root[0]
+    props_elem = None
     child_objs = None
     for ch in obj_elem:
-        if _local_xml_tag(ch.tag) == "ChildObjects":
+        tag = _local_xml_tag(ch.tag)
+        if tag == "Properties":
+            props_elem = ch
+        elif tag == "ChildObjects":
             child_objs = ch
-            break
+    if props_elem is not None and kind in ("catalog", "coct"):
+        hierarchical = None
+        hierarchy_type = None
+        has_owners = False
+        for prop in props_elem:
+            ptag = _local_xml_tag(prop.tag)
+            if ptag == "Hierarchical" and prop.text:
+                hierarchical = prop.text.strip().lower() == "true"
+            elif ptag == "HierarchyType" and prop.text:
+                hierarchy_type = prop.text.strip()
+            elif ptag == "Owners" and len(prop) > 0:
+                has_owners = True
+        if hierarchical:
+            obj_fields.add("родитель")
+            obj_fields.add("parent")
+            if kind == "coct" or hierarchy_type != "HierarchyOfItems":
+                obj_fields.add("этогруппа")
+                obj_fields.add("isfolder")
+        if kind == "catalog" and has_owners:
+            obj_fields.add("владелец")
+            obj_fields.add("owner")
     if child_objs is None:
         return
     for item in child_objs:
@@ -835,9 +863,9 @@ def _get_query_table_fields(idx: OneCIndex | None, prefix: str, obj_name: str, s
         obj_fields = set(_MD_STD_FIELDS[kind])
         ts_fields: dict[str, set[str]] = {}
         if base_mt >= 0:
-            _parse_md_fields_from_xml(base_path, obj_fields, ts_fields)
+            _parse_md_fields_from_xml(base_path, obj_fields, ts_fields, kind)
         if ext_mt >= 0:
-            _parse_md_fields_from_xml(ext_path, obj_fields, ts_fields)
+            _parse_md_fields_from_xml(ext_path, obj_fields, ts_fields, kind)
         _MD_FIELDS_CACHE[cache_key] = (sig, obj_fields, ts_fields)
 
     if sub_name:
@@ -1272,6 +1300,14 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
         _get_unadopted_object_module_attrs(idx, rel) if scope == "ext" else ("", set())
     )
     is_form_module = rel.lower().endswith("/form/module.bsl")
+    if is_form_module:
+        for fxml in (path.parent.parent / "Form.xml", idx.root_for_scope("base") / rel[:-len("/Form/Module.bsl")] / "Form.xml"):
+            if fxml.is_file():
+                try:
+                    for m_fa in re.finditer(r'<Attribute\s+name="([^"]+)"', read_text_smart(fxml)):
+                        module_vars.add(m_fa.group(1).lower())
+                except Exception:
+                    pass
     non_ext_main_attr_id = (
         _form_non_extension_main_attr_id(path.parent.parent / "Form.xml")
         if (scope == "ext" and is_form_module)
