@@ -787,8 +787,8 @@ def _parse_md_fields_from_xml(
     xml_path: Path,
     obj_fields: set[str],
     ts_fields: dict[str, set[str]],
-    obj_unlimited: set[str],
-    ts_unlimited: dict[str, set[str]],
+    obj_unlimited: set[str] | None = None,
+    ts_unlimited: dict[str, set[str]] | None = None,
     kind: str = "",
 ) -> None:
     try:
@@ -842,7 +842,7 @@ def _parse_md_fields_from_xml(
                             break
                     if fname:
                         obj_fields.add(fname)
-                        if _is_unlimited_string_props(p):
+                        if obj_unlimited is not None and _is_unlimited_string_props(p):
                             obj_unlimited.add(fname)
                     break
         elif itag == "TabularSection":
@@ -868,13 +868,13 @@ def _parse_md_fields_from_xml(
                                             break
                                     if cname:
                                         ts_cols.add(cname)
-                                        if _is_unlimited_string_props(cp):
+                                        if ts_unlimited is not None and _is_unlimited_string_props(cp):
                                             ts_unlim_cols.add(cname)
                                     break
             if ts_name:
                 obj_fields.add(ts_name)
                 ts_fields.setdefault(ts_name, set(_MD_STD_FIELDS["tabular"])).update(ts_cols)
-                if ts_unlim_cols:
+                if ts_unlimited is not None and ts_unlim_cols:
                     ts_unlimited.setdefault(ts_name, set()).update(ts_unlim_cols)
 
 
@@ -1367,12 +1367,23 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
         _get_unadopted_object_module_attrs(idx, rel) if scope == "ext" else ("", set())
     )
     is_form_module = rel.lower().endswith("/form/module.bsl")
+    static_form_attrs: set[str] = set()
+    on_read_handlers: set[str] = set()
     if is_form_module:
         for fxml in (path.parent.parent / "Form.xml", idx.root_for_scope("base") / rel[:-len("/Form/Module.bsl")] / "Form.xml"):
             if fxml.is_file():
                 try:
-                    for m_fa in re.finditer(r'<Attribute\s+name="([^"]+)"', read_text_smart(fxml)):
-                        module_vars.add(m_fa.group(1).lower())
+                    fxml_text = read_text_smart(fxml)
+                    for m_fa in re.finditer(r'<Attribute\s+name="([^"]+)"', fxml_text):
+                        fa_low = m_fa.group(1).lower()
+                        module_vars.add(fa_low)
+                        static_form_attrs.add(fa_low)
+                    for m_ev in re.finditer(
+                        r'<Event\s+name="OnReadAtServer"[^>]*>\s*([^<\s]+)\s*</Event>',
+                        fxml_text,
+                        re.IGNORECASE,
+                    ):
+                        on_read_handlers.add(m_ev.group(1).lower())
                 except Exception:
                     pass
     non_ext_main_attr_id = (
@@ -1385,6 +1396,8 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
     calls_checked = 0
     # Track server procs called from client: target_lower -> list of (caller_name, lineno, argc)
     client_called_server: dict[str, list[tuple[str, int, int | None]]] = {}
+    # Track local call graph for form lifecycle checks: caller_low -> list of (callee_low, lineno)
+    local_call_graph: dict[str, list[tuple[str, int]]] = {}
     for s in syms:
         caller_name = s["name"]
         caller_ctx = _normalize_directive(s["directives"])
@@ -1547,6 +1560,9 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
 
             if caller_ctx == "client" and callee_ctx in ("server", "server_no_ctx"):
                 client_called_server.setdefault(callee_low, []).append((caller_name, lineno, argc))
+
+            if is_form_module:
+                local_call_graph.setdefault(caller_name.lower(), []).append((callee_low, lineno))
 
         # 2.4) Extension ObjectModule: direct read of unadopted base attributes fails 1C /CheckModules
         if unadopted_obj_attrs:
@@ -1850,6 +1866,137 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
                 errors.append(
                     f"ERROR L{lineno} [{proc_name}]: returns server-only value to client — causes XDTO serialization error"
                 )
+
+    # 5) Form lifecycle check: OnReadAtServer runs BEFORE OnCreateAtServer when opening an existing object.
+    # Dynamic form attributes added via ИзменитьРеквизиты() (typically in ПриСозданииНаСервере) do not exist yet
+    # during ПриЧтенииНаСервере; unconditional ЗначениеВРеквизитФормы/РеквизитФормыВЗначение/ЭтаФорма["Attr"] crashes.
+    if is_form_module:
+        for s in syms:
+            sname_low = s["name"].lower()
+            etarget_low = (s.get("ext_target") or "").lower()
+            if sname_low in ("причтениинасервере", "onreadatserver") or etarget_low in (
+                "причтениинасервере",
+                "onreadatserver",
+            ):
+                on_read_handlers.add(sname_low)
+
+        re_new_form_attr = re.compile(
+            r'(?:Новый\s+РеквизитФормы|New\s+FormAttribute)\s*\(\s*"([^"]+)"(?:\s*,\s*[^,)]+(?:\s*,\s*"([^"]*)")?)?',
+            re.IGNORECASE,
+        )
+        re_change_attrs = re.compile(r"\b(?:ИзменитьРеквизиты|ChangeAttributes)\s*\(", re.IGNORECASE)
+        re_val_to_attr = re.compile(
+            r'\b(ЗначениеВРеквизитФормы|ValueToFormAttribute)\s*\([^,;\n]+,\s*"([^"]+)"',
+            re.IGNORECASE,
+        )
+        re_attr_to_val = re.compile(
+            r'\b(РеквизитФормыВЗначение|FormAttributeToValue)\s*\(\s*"([^"]+)"',
+            re.IGNORECASE,
+        )
+        re_form_bracket_attr = re.compile(
+            r'\b(ЭтаФорма|ЭтотОбъект|ThisForm|ThisObject)\s*\[\s*"([^"]+)"\s*\]',
+            re.IGNORECASE,
+        )
+        re_guard_check = re.compile(
+            r"\b(?:Элементы\s*\.\s*Найти|Items\s*\.\s*Find|ПолучитьРеквизиты|GetAttributes|ИзменитьРеквизиты|ChangeAttributes)\s*\(",
+            re.IGNORECASE,
+        )
+
+        # Find all top-level dynamic attributes created via Новый РеквизитФормы("Name", ..., "") + ИзменитьРеквизиты
+        dynamic_form_attrs: dict[str, str] = {}
+        procs_calling_change_attrs: set[str] = set()
+        if on_read_handlers:
+            for s in syms:
+                s_idx = _proc_body_start_idx(cleaned_lines, s["header_line"], s["end_line"])
+                e_idx = min(len(raw_lines), s["end_line"])
+                raw_b = "\n".join(raw_lines[s_idx:e_idx])
+                if re_change_attrs.search(raw_b):
+                    procs_calling_change_attrs.add(s["name"].lower())
+                for m_na in re_new_form_attr.finditer(raw_b):
+                    attr_name = m_na.group(1)
+                    attr_path = (m_na.group(2) or "").strip()
+                    if not attr_path and attr_name.lower() not in static_form_attrs:
+                        dynamic_form_attrs.setdefault(attr_name.lower(), attr_name)
+
+        if on_read_handlers and dynamic_form_attrs:
+            # BFS from OnReadAtServer handlers without crossing a procedure that calls ИзменитьРеквизиты()
+            reachable_from_on_read: dict[str, list[str]] = {}
+            queue: list[tuple[str, list[str]]] = []
+            for h_low in sorted(on_read_handlers):
+                if h_low in local_procs:
+                    h_name = local_procs[h_low]["name"]
+                    reachable_from_on_read[h_low] = [h_name]
+                    queue.append((h_low, [h_name]))
+            while queue:
+                cur_low, chain = queue.pop(0)
+                if cur_low in procs_calling_change_attrs:
+                    continue
+                for callee_low, _ in local_call_graph.get(cur_low, ()):
+                    if callee_low not in reachable_from_on_read and callee_low in local_procs:
+                        new_chain = chain + [local_procs[callee_low]["name"]]
+                        reachable_from_on_read[callee_low] = new_chain
+                        queue.append((callee_low, new_chain))
+
+            for proc_low, chain in reachable_from_on_read.items():
+                s = local_procs[proc_low]
+                proc_name = s["name"]
+                s_idx = _proc_body_start_idx(cleaned_lines, s["header_line"], s["end_line"])
+                e_idx = min(len(raw_lines), s["end_line"])
+                raw_b_lines = raw_lines[s_idx:e_idx]
+                clean_b_lines = cleaned_lines[s_idx:e_idx]
+                raw_b = "\n".join(raw_b_lines)
+
+                raw_offsets: list[int] = []
+                rpos = 0
+                for rl in raw_b_lines:
+                    raw_offsets.append(rpos)
+                    rpos += len(rl) + 1
+
+                def _raw_off_to_idx(off: int) -> int:
+                    lo, hi = 0, len(raw_offsets) - 1
+                    while lo <= hi:
+                        mid = (lo + hi) // 2
+                        if raw_offsets[mid] <= off:
+                            lo = mid + 1
+                        else:
+                            hi = mid - 1
+                    return hi
+
+                # Collect candidate dynamic attribute accesses inside this procedure
+                accesses: list[tuple[int, str, str]] = []
+                for m_acc in re_val_to_attr.finditer(raw_b):
+                    accesses.append((m_acc.start(), f'{m_acc.group(1)}(..., "{m_acc.group(2)}")', m_acc.group(2)))
+                for m_acc in re_attr_to_val.finditer(raw_b):
+                    accesses.append((m_acc.start(), f'{m_acc.group(1)}("{m_acc.group(2)}")', m_acc.group(2)))
+                for m_acc in re_form_bracket_attr.finditer(raw_b):
+                    accesses.append((m_acc.start(), f'{m_acc.group(1)}["{m_acc.group(2)}"]', m_acc.group(2)))
+
+                for off, desc, raw_attr in accesses:
+                    top_attr_low = raw_attr.split(".", 1)[0].lower()
+                    if top_attr_low not in dynamic_form_attrs:
+                        continue
+                    rel_idx = _raw_off_to_idx(off)
+                    # Skip commented-out lines
+                    if 0 <= rel_idx < len(clean_b_lines) and not clean_b_lines[rel_idx].strip():
+                        continue
+                    prefix_clean = "\n".join(clean_b_lines[:rel_idx])
+                    # Guarded if existence check or ИзменитьРеквизиты appears earlier in this procedure
+                    if re_guard_check.search(prefix_clean):
+                        continue
+                    # Or if wrapped inside an active Попытка...Исключение block
+                    try_depth = len(re.findall(r"\b(?:Попытка|Try)\b", prefix_clean, re.IGNORECASE)) - len(
+                        re.findall(r"\b(?:КонецПопытки|EndTry)\b", prefix_clean, re.IGNORECASE)
+                    )
+                    if try_depth > 0:
+                        continue
+                    lineno = s_idx + rel_idx + 1
+                    chain_str = " -> ".join(chain)
+                    errors.append(
+                        f"ERROR L{lineno} [{proc_name}]: {desc} accesses dynamic form attribute '{raw_attr}' "
+                        f"(created via ИзменитьРеквизиты) on path reachable from ПриЧтенииНаСервере ({chain_str}) — "
+                        f"ПриЧтенииНаСервере runs BEFORE ПриСозданииНаСервере when opening an existing object; "
+                        f"guard with Элементы.Найти(...)/ПолучитьРеквизиты() check before accessing it"
+                    )
 
     header = f"# check_bsl: {rel} ({scope}) | {len(errors)} errors, {len(warnings)} warnings ({len(syms)} procs, {calls_checked} calls checked)"
     if not errors and not warnings:

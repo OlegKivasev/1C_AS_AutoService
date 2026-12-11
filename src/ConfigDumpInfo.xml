@@ -260,6 +260,8 @@
 		<Metadata name="CommonModule.АС_ИндексOEMСервер.Module" id="97037c37-168a-413d-8fec-dd9fc41b6e62.0" configVersion="b596a3424964d5680f7c5675fd2f616398f757eb"/>
 		<Metadata name="CommonModule.АС_ИндексДопусковМаслаСервер" id="520a8f98-0a19-4209-b405-4c7e1c41aedb" configVersion="0000000000000000000000000000000000000000"/>
 		<Metadata name="CommonModule.АС_ИндексДопусковМаслаСервер.Module" id="520a8f98-0a19-4209-b405-4c7e1c41aedb.0" configVersion="0000000000000000000000000000000000000000"/>
+		<Metadata name="CommonModule.АС_РедактированиеЗаказовСервер" id="6a9e2b47-8c3d-4f15-9e28-4d7a1b5c3e89" configVersion="0000000000000000000000000000000000000000"/>
+		<Metadata name="CommonModule.АС_РедактированиеЗаказовСервер.Module" id="6a9e2b47-8c3d-4f15-9e28-4d7a1b5c3e89.0" configVersion="0000000000000000000000000000000000000000"/>
 		<Metadata name="CommonModule.АС_ИндикацияОстатковСервер" id="cad70711-d468-45db-bf7d-a29ffb013da7" configVersion="e9e42582ac239be0ea6eebaa48e94c547c231d8d"/>
 		<Metadata name="CommonModule.АС_ИндикацияОстатковСервер.Module" id="cad70711-d468-45db-bf7d-a29ffb013da7.0" configVersion="4668916157188b397a78be585edb6ac935a48a60"/>
 		<Metadata name="CommonModule.АС_КонтактыКонтрагентовСервер" id="0413f018-10e0-47cb-99a8-9777ea887161" configVersion="64615b34a5f21690f6df94aa5de32b3b318170d3"/>
@@ -1049,6 +1051,21 @@
 			<Metadata name="InformationRegister.АС_ИндексДопусковМасла.Resource.ТолькоСоответствие" id="189cb3e7-078c-440c-96d7-f94a3173e540"/>
 			<Metadata name="InformationRegister.АС_ИндексДопусковМасла.Dimension.КлючДопуска" id="fd2ac8c4-9c76-4d08-b9a6-2980027d37ab"/>
 			<Metadata name="InformationRegister.АС_ИндексДопусковМасла.Dimension.Номенклатура" id="657ab68c-a995-45a2-b02f-875830910f70"/>
+		</Metadata>
+		<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов" id="4d8a2c91-6e3f-4b72-a159-7c3e9d2b5f41" configVersion="0000000000000000000000000000000000000000">
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.ВидПозиции" id="71ca04cf-193f-4b52-87fe-26adf4bfbc21"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.Номенклатура" id="82db15da-2a40-4c63-980f-37be05cacd22"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.Наименование" id="93ec26eb-3b51-4d74-a910-48cf16dbde23"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.Артикул" id="a4fd37fc-4c62-4e85-ba21-59da27ecef24"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.Количество" id="b5ae480d-5d73-4f96-8b32-6aeb38fdfa25"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.Цена" id="c6bf591e-6e84-40a7-9c43-7bfc490eab26"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.Исполнитель" id="d7c06a2f-7f95-41b8-ad54-8c0d5a1fbc27"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.АвторЧерновика" id="e8d17b30-80a6-42c9-be65-9d1e6b2acd28"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.ПользовательАвтораИд" id="f9e28c41-91b7-43da-8f76-ae2f7c3bde29"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.ДатаДобавления" id="0af39d52-a2c8-44eb-9087-bf3a8d4cef30"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.Комментарий" id="1ba4ae63-b3d9-45fc-a198-c04b9e5dfa31"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Dimension.Документ" id="2cb5bf74-c4ea-460d-b2a9-d15caf6eab32"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Dimension.ИдентификаторСтроки" id="3dc6c085-d5fb-471e-83ba-e26db07fbc33"/>
 		</Metadata>
 		<Metadata name="InformationRegister.АС_ОграниченияПокупателей" id="363d0bf6-ebef-44c9-a3d5-412d424da0c0" configVersion="7a2ba14d285aa6a493e1418a326e9bc8f7e7d227">
 			<Metadata name="InformationRegister.АС_ОграниченияПокупателей.Resource.ГруппаОграничений" id="e5b80bc6-71cf-4e95-b064-acbd5f81ce55"/>

@@ -276,6 +276,7 @@
 			<CommonModule>АС_ГотовностьТоваровАгрегатора</CommonModule>
 			<CommonModule>АС_ПерсоналСервер</CommonModule>
 			<CommonModule>АС_ПокупателиСервер</CommonModule>
+			<CommonModule>АС_РедактированиеЗаказовСервер</CommonModule>
 			<CommonModule>АС_ПодарочныеСертификатыКлиентСервер</CommonModule>
 			<CommonModule>АС_ПодарочныеСертификатыСервер</CommonModule>
 			<EventSubscription>АС_ДатыДобавленияНоменклатурыПередЗаписью</EventSubscription>
@@ -419,6 +420,7 @@
 			<InformationRegister>АС_ПервичнаяВыгрузкаАгрегатора</InformationRegister>
 			<InformationRegister>АС_ИсторияБалансаСертификатов</InformationRegister>
 			<InformationRegister>АС_ИспользованияСертификатов</InformationRegister>
+			<InformationRegister>АС_ЧерновикиПозицийЗаказов</InformationRegister>
 			<ChartOfAccounts>Управленческий</ChartOfAccounts>
 		</ChildObjects>
 	</Configuration>
