@@ -1353,7 +1353,7 @@
 														<Title formatted="false">
 															<v8:item>
 																<v8:lang>ru</v8:lang>
-																<v8:content>Введите SAE, API, ACEA, ILSAC, JASO или допуски OEM через пробел, запятую или точку с запятой.</v8:content>
+																<v8:content>Введите SAE, API, ACEA, ILSAC, JASO или допуски OEM через пробел, запятую или точку с запятой. Знак &lt; после класса (например SP&lt;, GF-5&lt;, CH-4&lt;) подбирает этот класс и выше.</v8:content>
 															</v8:item>
 														</Title>
 													</ExtendedTooltip>
