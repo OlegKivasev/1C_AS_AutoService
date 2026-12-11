@@ -248,6 +248,7 @@
 			<CommonModule>АС_ДоступностьТоваровСервер</CommonModule>
 			<CommonModule>АС_ОграниченияПокупателейСервер</CommonModule>
 			<CommonModule>АС_ИндексOEMСервер</CommonModule>
+			<CommonModule>АС_ИндексДопусковМаслаСервер</CommonModule>
 			<CommonModule>АС_НоменклатураСервер</CommonModule>
 			<CommonModule>АС_ПравилаКатегорийСервер</CommonModule>
 			<CommonModule>АС_ПродажиНоменклатурыСервер</CommonModule>
@@ -300,6 +301,7 @@
 			<CommonCommand>АС_ПодарочныеСертификаты</CommonCommand>
 			<Constant>АС_ОсновнойВидЦенБезналичногоРасчета</Constant>
 			<Constant>АС_ИндексOEMИнициализирован</Constant>
+			<Constant>АС_ИндексДопусковМаслаИнициализирован</Constant>
 			<Constant>АС_НастройкиАгрегатора</Constant>
 			<Constant>АС_ПравилаКатегорийНоменклатуры</Constant>
 			<CommonForm>АС_OEMАналоги</CommonForm>
@@ -405,6 +407,7 @@
 			<InformationRegister>АС_СчетчикВнутреннихАртикулов</InformationRegister>
 			<InformationRegister>АС_ПереносыВыручкиРМК</InformationRegister>
 			<InformationRegister>АС_ИндексOEMНоменклатуры</InformationRegister>
+			<InformationRegister>АС_ИндексДопусковМасла</InformationRegister>
 			<InformationRegister>АС_ВзаимозаменяемыеТовары</InformationRegister>
 			<InformationRegister>АС_ВидыЦенКонтрагентов</InformationRegister>
 			<InformationRegister>АС_ОграниченияПокупателей</InformationRegister>

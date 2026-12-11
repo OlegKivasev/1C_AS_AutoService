@@ -160,6 +160,13 @@
 			<Metadata name="Catalog.Номенклатура.Attribute.ИмпортнаяАлкогольнаяПродукция" id="ecd0dbcc-1d79-4ad8-b484-83d82e523cad"/>
 			<Metadata name="Catalog.Номенклатура.Attribute.Вес" id="f057094d-1574-4315-aa9f-14813507c5d7"/>
 			<Metadata name="Catalog.Номенклатура.Attribute.АС_OEM" id="f4b86d53-ed6e-45d1-bcf0-dbea7f114179"/>
+			<Metadata name="Catalog.Номенклатура.Attribute.АС_ВязкостьSAE" id="53396ff9-9408-4ebf-bc50-ddc02e8b10f4"/>
+			<Metadata name="Catalog.Номенклатура.Attribute.АС_ДопускAPI" id="333d4163-18e9-4eea-bff4-8997a905b7ec"/>
+			<Metadata name="Catalog.Номенклатура.Attribute.АС_ДопускACEA" id="c883409d-5f32-43bc-9452-70d3f6364716"/>
+			<Metadata name="Catalog.Номенклатура.Attribute.АС_ДопускILSAC" id="f5f99d5d-6fc0-4892-a851-981262975a3b"/>
+			<Metadata name="Catalog.Номенклатура.Attribute.АС_ДопускJASO" id="2cdbae43-151e-4c5e-b0f7-a14212926f19"/>
+			<Metadata name="Catalog.Номенклатура.Attribute.АС_ДопускиOEM" id="0d818ab0-1db4-40e5-bb23-e7963e786ec8"/>
+			<Metadata name="Catalog.Номенклатура.Attribute.АС_СоответствияOEM" id="54883f4f-0a4a-4282-884e-bfa7e08fb3b0"/>
 			<Metadata name="Catalog.Номенклатура.Attribute.АС_БрендФильтра" id="f6fc9d0a-2b9a-4f4e-a570-7f7e4d26a4d1"/>
 			<Metadata name="Catalog.Номенклатура.Attribute.ПроизводительИмпортерАлкогольнойПродукции" id="f91523fd-7e31-4bd3-bbb6-f81afb7297ea"/>
 			<Metadata name="Catalog.Номенклатура.Attribute.ИспользоватьСерииНоменклатуры" id="f9cc6fbb-5e5c-4f85-9878-a86d5ffe06f6"/>
@@ -251,6 +258,8 @@
 		<Metadata name="CommonModule.АС_ДоступностьТоваровСервер.Module" id="cd83447a-0340-45fd-87b1-9f9183ae5883.0" configVersion="eae88a01de55eb66c86059a0447248e4e6c606a3"/>
 		<Metadata name="CommonModule.АС_ИндексOEMСервер" id="97037c37-168a-413d-8fec-dd9fc41b6e62" configVersion="1fa7b9bb34d71831a0befe63edd06699e8d7d4b3"/>
 		<Metadata name="CommonModule.АС_ИндексOEMСервер.Module" id="97037c37-168a-413d-8fec-dd9fc41b6e62.0" configVersion="b596a3424964d5680f7c5675fd2f616398f757eb"/>
+		<Metadata name="CommonModule.АС_ИндексДопусковМаслаСервер" id="520a8f98-0a19-4209-b405-4c7e1c41aedb" configVersion="0000000000000000000000000000000000000000"/>
+		<Metadata name="CommonModule.АС_ИндексДопусковМаслаСервер.Module" id="520a8f98-0a19-4209-b405-4c7e1c41aedb.0" configVersion="0000000000000000000000000000000000000000"/>
 		<Metadata name="CommonModule.АС_ИндикацияОстатковСервер" id="cad70711-d468-45db-bf7d-a29ffb013da7" configVersion="e9e42582ac239be0ea6eebaa48e94c547c231d8d"/>
 		<Metadata name="CommonModule.АС_ИндикацияОстатковСервер.Module" id="cad70711-d468-45db-bf7d-a29ffb013da7.0" configVersion="4668916157188b397a78be585edb6ac935a48a60"/>
 		<Metadata name="CommonModule.АС_КонтактыКонтрагентовСервер" id="0413f018-10e0-47cb-99a8-9777ea887161" configVersion="64615b34a5f21690f6df94aa5de32b3b318170d3"/>
@@ -415,6 +424,7 @@
 		<Metadata name="Configuration.АС_Автосервис" id="3fa482b0-9812-4d5e-86f0-bf90240dfa01" configVersion="e6d2415ca49e46fbc29876edf0438b95a54e177d"/>
 		<Metadata name="Configuration.АС_Автосервис.ManagedApplicationModule" id="a0e863ee-1d45-4464-82da-7957703b2382.6" configVersion="f93757f5a0e97a639526cef283ed4e5347aa783e"/>
 		<Metadata name="Constant.АС_ИндексOEMИнициализирован" id="970ddc4b-fea6-4d5e-9795-8929be797e92" configVersion="a0a926996318bdbfd7e8781a2f5091aca16e9779"/>
+		<Metadata name="Constant.АС_ИндексДопусковМаслаИнициализирован" id="bb92e714-4194-4cc6-a6c8-867da21f58d3" configVersion="0000000000000000000000000000000000000000"/>
 		<Metadata name="Constant.АС_НастройкиАгрегатора" id="953e1eef-8a05-586d-9392-477391049e4c" configVersion="1988981e8cf51640620cd9069d935b9ce1deb57e"/>
 		<Metadata name="Constant.АС_ПравилаКатегорийНоменклатуры" id="b8a8a67f-ccd0-5d12-9634-f0d4d0394a8b" configVersion="9af5acf9ee0464f7153ecd37e6efb4b8dcd527c000000000"/>
 		<Metadata name="Constant.АС_ОсновнойВидЦенБезналичногоРасчета" id="b7f5137b-f625-4ead-8e3f-003902096423" configVersion="5d485d31b0e4e93567c24203a9c419cf0eefb6f5"/>
@@ -1034,6 +1044,11 @@
 		<Metadata name="InformationRegister.АС_ИндексOEMНоменклатуры" id="2dda2ac3-b737-441b-880a-441a046aac73" configVersion="add443ed171627bc584e3f58ac094a26ac18bf39">
 			<Metadata name="InformationRegister.АС_ИндексOEMНоменклатуры.Dimension.КлючOEM" id="4f197ff9-d598-4de5-a38c-3ac03cad646c"/>
 			<Metadata name="InformationRegister.АС_ИндексOEMНоменклатуры.Dimension.Номенклатура" id="853a718f-611e-402a-8836-850fcb62c1b6"/>
+		</Metadata>
+		<Metadata name="InformationRegister.АС_ИндексДопусковМасла" id="55ff46a4-a3bb-4cd8-904f-c4a4880e105b" configVersion="0000000000000000000000000000000000000000">
+			<Metadata name="InformationRegister.АС_ИндексДопусковМасла.Resource.ТолькоСоответствие" id="189cb3e7-078c-440c-96d7-f94a3173e540"/>
+			<Metadata name="InformationRegister.АС_ИндексДопусковМасла.Dimension.КлючДопуска" id="fd2ac8c4-9c76-4d08-b9a6-2980027d37ab"/>
+			<Metadata name="InformationRegister.АС_ИндексДопусковМасла.Dimension.Номенклатура" id="657ab68c-a995-45a2-b02f-875830910f70"/>
 		</Metadata>
 		<Metadata name="InformationRegister.АС_ОграниченияПокупателей" id="363d0bf6-ebef-44c9-a3d5-412d424da0c0" configVersion="7a2ba14d285aa6a493e1418a326e9bc8f7e7d227">
 			<Metadata name="InformationRegister.АС_ОграниченияПокупателей.Resource.ГруппаОграничений" id="e5b80bc6-71cf-4e95-b064-acbd5f81ce55"/>

@@ -752,17 +752,43 @@ _MD_INFOREG_VIRTUAL = frozenset({
 })
 
 # Cache: (folder, obj_name_lc) -> (mtimes_sig, obj_fields_set, {ts_name_lc: ts_fields_set})
-_MD_FIELDS_CACHE: dict[tuple[str, str], tuple[tuple[float, float], set[str], dict[str, set[str]]]] = {}
+# Cache for parsed metadata fields: (folder, obj_name_lower) -> (mtime_sig, obj_fields, ts_fields, obj_unlimited, ts_unlimited)
+_MD_FIELDS_CACHE: dict[
+    tuple[str, str],
+    tuple[tuple[float, float], set[str], dict[str, set[str]], set[str], dict[str, set[str]]],
+] = {}
 
 
 def _local_xml_tag(tag: str) -> str:
     return tag.rsplit("}", 1)[-1] if "}" in tag else tag
 
 
+def _is_unlimited_string_props(props_elem: ET.Element) -> bool:
+    """Return True if a metadata field's <Properties> defines an unlimited-length string (xs:string with Length=0)."""
+    for prop in props_elem:
+        if _local_xml_tag(prop.tag) != "Type":
+            continue
+        has_string = False
+        is_zero_len = False
+        for ch in prop:
+            ctag = _local_xml_tag(ch.tag)
+            if ctag == "Type" and ch.text and ch.text.strip() == "xs:string":
+                has_string = True
+            elif ctag == "StringQualifiers":
+                for sq in ch:
+                    if _local_xml_tag(sq.tag) == "Length" and sq.text and sq.text.strip() == "0":
+                        is_zero_len = True
+        if has_string and is_zero_len:
+            return True
+    return False
+
+
 def _parse_md_fields_from_xml(
     xml_path: Path,
     obj_fields: set[str],
     ts_fields: dict[str, set[str]],
+    obj_unlimited: set[str],
+    ts_unlimited: dict[str, set[str]],
     kind: str = "",
 ) -> None:
     try:
@@ -809,14 +835,20 @@ def _parse_md_fields_from_xml(
         if itag in ("Attribute", "Dimension", "Resource"):
             for p in item:
                 if _local_xml_tag(p.tag) == "Properties":
+                    fname = ""
                     for prop in p:
                         if _local_xml_tag(prop.tag) == "Name" and prop.text:
-                            obj_fields.add(prop.text.strip().lower())
+                            fname = prop.text.strip().lower()
                             break
+                    if fname:
+                        obj_fields.add(fname)
+                        if _is_unlimited_string_props(p):
+                            obj_unlimited.add(fname)
                     break
         elif itag == "TabularSection":
             ts_name = ""
             ts_cols: set[str] = set()
+            ts_unlim_cols: set[str] = set()
             for p in item:
                 ptag = _local_xml_tag(p.tag)
                 if ptag == "Properties":
@@ -829,22 +861,31 @@ def _parse_md_fields_from_xml(
                         if _local_xml_tag(col.tag) == "Attribute":
                             for cp in col:
                                 if _local_xml_tag(cp.tag) == "Properties":
+                                    cname = ""
                                     for cprop in cp:
                                         if _local_xml_tag(cprop.tag) == "Name" and cprop.text:
-                                            ts_cols.add(cprop.text.strip().lower())
+                                            cname = cprop.text.strip().lower()
                                             break
+                                    if cname:
+                                        ts_cols.add(cname)
+                                        if _is_unlimited_string_props(cp):
+                                            ts_unlim_cols.add(cname)
                                     break
             if ts_name:
                 obj_fields.add(ts_name)
                 ts_fields.setdefault(ts_name, set(_MD_STD_FIELDS["tabular"])).update(ts_cols)
+                if ts_unlim_cols:
+                    ts_unlimited.setdefault(ts_name, set()).update(ts_unlim_cols)
 
 
-def _get_query_table_fields(idx: OneCIndex | None, prefix: str, obj_name: str, sub_name: str | None) -> set[str] | None:
+def _get_query_table_schema(
+    idx: OneCIndex | None, prefix: str, obj_name: str, sub_name: str | None
+) -> tuple[set[str] | None, set[str]]:
     if idx is None:
-        return None
+        return None, set()
     mapped = _MD_QUERY_PREFIX_MAP.get(prefix.lower())
     if not mapped:
-        return None
+        return None, set()
     folder, kind = mapped
     cache_key = (folder, obj_name.lower())
 
@@ -853,27 +894,34 @@ def _get_query_table_fields(idx: OneCIndex | None, prefix: str, obj_name: str, s
     base_mt = base_path.stat().st_mtime if base_path.is_file() else -1.0
     ext_mt = ext_path.stat().st_mtime if ext_path.is_file() else -1.0
     if base_mt < 0 and ext_mt < 0:
-        return None
+        return None, set()
 
     sig = (base_mt, ext_mt)
     cached = _MD_FIELDS_CACHE.get(cache_key)
     if cached is not None and cached[0] == sig:
-        _, obj_fields, ts_fields = cached
+        _, obj_fields, ts_fields, obj_unlimited, ts_unlimited = cached
     else:
         obj_fields = set(_MD_STD_FIELDS[kind])
         ts_fields: dict[str, set[str]] = {}
+        obj_unlimited: set[str] = set()
+        ts_unlimited: dict[str, set[str]] = {}
         if base_mt >= 0:
-            _parse_md_fields_from_xml(base_path, obj_fields, ts_fields, kind)
+            _parse_md_fields_from_xml(base_path, obj_fields, ts_fields, obj_unlimited, ts_unlimited, kind)
         if ext_mt >= 0:
-            _parse_md_fields_from_xml(ext_path, obj_fields, ts_fields, kind)
-        _MD_FIELDS_CACHE[cache_key] = (sig, obj_fields, ts_fields)
+            _parse_md_fields_from_xml(ext_path, obj_fields, ts_fields, obj_unlimited, ts_unlimited, kind)
+        _MD_FIELDS_CACHE[cache_key] = (sig, obj_fields, ts_fields, obj_unlimited, ts_unlimited)
 
     if sub_name:
         sub_lc = sub_name.lower()
         if kind == "inforeg" and sub_lc in _MD_INFOREG_VIRTUAL:
-            return obj_fields
-        return ts_fields.get(sub_lc)
-    return obj_fields
+            return obj_fields, obj_unlimited
+        return ts_fields.get(sub_lc), ts_unlimited.get(sub_lc, set())
+    return obj_fields, obj_unlimited
+
+
+def _get_query_table_fields(idx: OneCIndex | None, prefix: str, obj_name: str, sub_name: str | None) -> set[str] | None:
+    fields, _ = _get_query_table_schema(idx, prefix, obj_name, sub_name)
+    return fields
 
 
 RE_QUERY_SELECT_START = re.compile(r"^\s*(?:ВЫБРАТЬ|SELECT)\b", re.IGNORECASE)
@@ -982,14 +1030,14 @@ def _check_query_scope_metadata(
         flags=re.IGNORECASE,
     )
 
-    # Parse sources: alias_lc -> (orig_alias, table_display, fields_set | None)
-    sources: dict[str, tuple[str, str, set[str] | None]] = {}
+    # Parse sources: alias_lc -> (orig_alias, table_display, fields_set | None, unlimited_fields_set)
+    sources: dict[str, tuple[str, str, set[str] | None, set[str]]] = {}
     for m_src in RE_QUERY_TABLE_SOURCE.finditer(from_clean):
         sub_alias = m_src.group(1)
         table_path = m_src.group(2)
         explicit_alias = m_src.group(3)
         if sub_alias:
-            sources[sub_alias.lower()] = (sub_alias, "(subquery)", None)
+            sources[sub_alias.lower()] = (sub_alias, "(subquery)", None, set())
             continue
         if not table_path:
             continue
@@ -1000,10 +1048,11 @@ def _check_query_scope_metadata(
         if alias.lower() in RE_QUERY_NON_SOURCE_KW:
             continue
         fields: set[str] | None = None
+        unlimited_fields: set[str] = set()
         if len(parts) >= 2 and parts[0].lower() in _MD_QUERY_PREFIX_MAP:
             sub = parts[2] if len(parts) >= 3 else None
-            fields = _get_query_table_fields(idx, parts[0], parts[1], sub)
-        sources[alias.lower()] = (alias, table_path, fields)
+            fields, unlimited_fields = _get_query_table_schema(idx, parts[0], parts[1], sub)
+        sources[alias.lower()] = (alias, table_path, fields, unlimited_fields)
 
     if not sources:
         return
@@ -1011,7 +1060,7 @@ def _check_query_scope_metadata(
     # Map ambiguous aliases: alias_lc -> colliding other table display name
     ambiguous_aliases: dict[str, str] = {}
     for alias_lc in sources:
-        for other_lc, (_, other_tbl, other_fields) in sources.items():
+        for other_lc, (_, other_tbl, other_fields, _) in sources.items():
             if other_lc == alias_lc or not other_fields:
                 continue
             if alias_lc in other_fields:
@@ -1041,11 +1090,29 @@ def _check_query_scope_metadata(
                 f"(rename alias '{alias}')"
             )
 
-        _, tbl_display, valid_fields = sources[alias_lc]
-        if valid_fields is not None and field.lower() not in valid_fields:
+        _, tbl_display, valid_fields, unlimited_fields = sources[alias_lc]
+        field_lc = field.lower()
+        if valid_fields is not None and field_lc not in valid_fields:
             errors.append(
                 f"ERROR L{ln}: 1C Query field '{alias}.{field}' does not exist in {tbl_display}"
             )
+            continue
+
+        # Check forbidden direct comparisons of unlimited-length string fields (xs:string Length=0)
+        if field_lc in unlimited_fields:
+            before_ctx = scope_sql[max(0, m_f.start() - 32) : m_f.start()]
+            # If wrapped in ПОДСТРОКА()/SUBSTRING()/ВЫРАЗИТЬ()/CAST(), comparison operates on bounded result
+            if not re.search(r"\b(?:ПОДСТРОКА|SUBSTRING|ВЫРАЗИТЬ|CAST)\s*\(\s*$", before_ctx, re.IGNORECASE):
+                after_ctx = scope_sql[m_f.end() : min(len(scope_sql), m_f.end() + 24)]
+                m_rhs = re.match(r"\s*(<>|!=|<=|>=|=|<|>|\b(?:В|IN|МЕЖДУ|BETWEEN)\b)", after_ctx, re.IGNORECASE)
+                m_lhs = re.search(r"(<>|!=|<=|>=|=|<|>)\s*$", before_ctx)
+                bad_op = m_rhs.group(1) if m_rhs else (m_lhs.group(1) if m_lhs else "")
+                if bad_op:
+                    errors.append(
+                        f"ERROR L{ln}: 1C Query forbids comparing unlimited-length string field "
+                        f"'{alias}.{field}' (String(0) in {tbl_display}) with '{bad_op}' — "
+                        f"use ПОДСТРОКА({alias}.{field}, 1, N) or ВЫРАЗИТЬ({alias}.{field} КАК СТРОКА(N))"
+                    )
 
 
 def _check_1c_queries(
@@ -1609,28 +1676,54 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
                         f"ERROR L{lineno} [{caller_name}]: '{m.group(1)}.{prop}' — property '{prop}' does not exist on {base_type}{ext_info}"
                     )
 
+            # Check assignments to read-only 1C global context properties (e.g. Задачи = ..., Справочники = ...)
+            readonly_globals = {
+                "справочники", "catalogs", "документы", "documents", "перечисления", "enums",
+                "отчеты", "reports", "обработки", "dataprocessors", "константы", "constants",
+                "планыобмена", "exchangeplans", "планысчетов", "chartsofaccounts",
+                "планывидовхарактеристик", "chartsofcharacteristictypes",
+                "планывидоврасчета", "chartsofcalculationtypes",
+                "регистрысведений", "informationregisters", "регистрынакопления", "accumulationregisters",
+                "регистрыбухгалтерии", "accountingregisters", "регистрырасчета", "calculationregisters",
+                "бизнеспроцессы", "businessprocesses", "задачи", "tasks",
+                "журналыдокументов", "documentjournals", "критерииотбора", "filtercriteria",
+                "последовательности", "sequences", "метаданные", "metadata",
+                "параметрысеанса", "sessionparameters", "регламентныезадания", "scheduledjobs",
+                "фоновыезадания", "backgroundjobs", "хранилищесистемныхнастроек", "systemsettingsstorage",
+                "внешниеобработки", "externaldataprocessors", "внешниеотчеты", "externalreports",
+            }
+            explicit_vars = set(module_vars)
+            for m_v in RE_VAR_DECL.finditer(body_text):
+                for part in m_v.group(1).split(","):
+                    tokens = part.strip().split()
+                    if tokens and RE_WORD.fullmatch(tokens[0]):
+                        explicit_vars.add(tokens[0].lower())
+            param_names = {
+                p.strip().split("=")[0].strip().split()[-1].lower()
+                for p in (s["params"] or "").split(",")
+                if p.strip()
+            }
+            for m_a in RE_LOCAL_ASSIGN.finditer(body_text):
+                lhs_raw = m_a.group(1)
+                lhs_lc = lhs_raw.lower()
+                if lhs_lc in readonly_globals and lhs_lc not in explicit_vars and lhs_lc not in param_names:
+                    lineno = offset_to_line(m_a.start(1))
+                    errors.append(
+                        f"ERROR L{lineno} [{caller_name}]: '{lhs_raw} = ...' — read-only 1C global context property (Поле объекта недоступно для записи); rename the local variable"
+                    )
+
             # Check system enums on RHS (EnumName.ValueName)
             known_enums = papi.enum_names() - {
                 "цветастиля", "stylecolors", "шрифтыстиля", "stylefonts",
                 "общиекартинки", "commonpictures",
             }
-            local_assigned = set(module_vars)
+            local_assigned = set(explicit_vars)
             for m_a in RE_LOCAL_ASSIGN.finditer(body_text):
                 local_assigned.add(m_a.group(1).lower())
             for m_fe in RE_FOR_EACH_VAR.finditer(body_text):
                 local_assigned.add(m_fe.group(1).lower())
             for m_f in RE_FOR_VAR.finditer(body_text):
                 local_assigned.add(m_f.group(1).lower())
-            for m_v in RE_VAR_DECL.finditer(body_text):
-                for part in m_v.group(1).split(","):
-                    tokens = part.strip().split()
-                    if tokens and RE_WORD.fullmatch(tokens[0]):
-                        local_assigned.add(tokens[0].lower())
-            param_names = {
-                p.strip().split("=")[0].strip().split()[-1].lower()
-                for p in (s["params"] or "").split(",")
-                if p.strip()
-            }
             checked_enum_pos: set[tuple[int, str, str]] = set()
             for m in RE_ANY_ENUM_ACCESS.finditer(body_text):
                 enum_name = m.group(1)

@@ -1321,6 +1321,66 @@
 												</InputField>
 											</ChildItems>
 										</UsualGroup>
+										<UsualGroup name="АС_ДопускиМаслаОтбор" id="1001100">
+											<Group>AlwaysHorizontal</Group>
+											<Behavior>Usual</Behavior>
+											<Representation>None</Representation>
+											<ShowTitle>false</ShowTitle>
+											<ExtendedTooltip name="АС_ДопускиМаслаОтборРасширеннаяПодсказка" id="1001101"/>
+											<ChildItems>
+												<InputField name="АС_ОтборДопускиМасла" id="1001102">
+													<DataPath>АС_ОтборДопускиМасла</DataPath>
+													<Title>
+														<v8:item>
+															<v8:lang>ru</v8:lang>
+															<v8:content>Допуски масла</v8:content>
+														</v8:item>
+													</Title>
+													<TitleLocation>Left</TitleLocation>
+													<Width>30</Width>
+													<HorizontalStretch>false</HorizontalStretch>
+													<ChoiceButton>false</ChoiceButton>
+													<ClearButton>true</ClearButton>
+													<EditTextUpdate>DontUse</EditTextUpdate>
+													<InputHint>
+														<v8:item>
+															<v8:lang>ru</v8:lang>
+															<v8:content>5W-30 C3 MB 229.51</v8:content>
+														</v8:item>
+													</InputHint>
+													<ContextMenu name="АС_ОтборДопускиМаслаКонтекстноеМеню" id="1001103"/>
+													<ExtendedTooltip name="АС_ОтборДопускиМаслаРасширеннаяПодсказка" id="1001104">
+														<Title formatted="false">
+															<v8:item>
+																<v8:lang>ru</v8:lang>
+																<v8:content>Введите SAE, API, ACEA, ILSAC, JASO или допуски OEM через пробел, запятую или точку с запятой.</v8:content>
+															</v8:item>
+														</Title>
+													</ExtendedTooltip>
+													<Events>
+														<Event name="OnChange" callType="Before">АС_ОтборДопускиМаслаПриИзменении</Event>
+														<Event name="EditTextChange" callType="Before">АС_ОтборДопускиМаслаИзменениеТекстаРедактирования</Event>
+														<Event name="Clearing" callType="Before">АС_ОтборДопускиМаслаОчистка</Event>
+													</Events>
+												</InputField>
+												<CheckBoxField name="АС_ОтборТолькоОфициальныеДопуски" id="1001105">
+													<DataPath>АС_ОтборТолькоОфициальныеДопуски</DataPath>
+													<Title>
+														<v8:item>
+															<v8:lang>ru</v8:lang>
+															<v8:content>Только Approved</v8:content>
+														</v8:item>
+													</Title>
+													<TitleLocation>Right</TitleLocation>
+													<CheckBoxType>Auto</CheckBoxType>
+													<ContextMenu name="АС_ОтборТолькоОфициальныеДопускиКонтекстноеМеню" id="1001106"/>
+													<ExtendedTooltip name="АС_ОтборТолькоОфициальныеДопускиРасширеннаяПодсказка" id="1001107"/>
+													<Events>
+														<Event name="OnChange" callType="Before">АС_ОтборТолькоОфициальныеДопускиПриИзменении</Event>
+													</Events>
+												</CheckBoxField>
+											</ChildItems>
+										</UsualGroup>
 										<UsualGroup name="АС_ПоступленияОтбор" id="1000052">
 											<Group>AlwaysHorizontal</Group>
 											<Behavior>Usual</Behavior>
@@ -8086,6 +8146,47 @@
 					<v8:Length>300</v8:Length>
 					<v8:AllowedLength>Variable</v8:AllowedLength>
 				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="АС_ОтборДопускиМасла" id="1001108">
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Допуски масла</v8:content>
+				</v8:item>
+			</Title>
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>300</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="АС_ПримененныйОтборДопускиМасла" id="1001109">
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Примененный отбор допусков масла</v8:content>
+				</v8:item>
+			</Title>
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>300</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="АС_ОтборТолькоОфициальныеДопуски" id="1001110">
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Только официальные допуски (Approved)</v8:content>
+				</v8:item>
+			</Title>
+			<Type>
+				<v8:Type>xs:boolean</v8:Type>
 			</Type>
 		</Attribute>
 		<Attribute name="АС_ОтборOEMМарка" id="1000119">

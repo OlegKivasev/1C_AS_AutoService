@@ -183,6 +183,21 @@
 		</right>
 	</object>
 	<object>
+		<name>InformationRegister.АС_ИндексДопусковМасла</name>
+		<right>
+			<name>Read</name>
+			<value>true</value>
+		</right>
+		<right>
+			<name>Update</name>
+			<value>true</value>
+		</right>
+		<right>
+			<name>View</name>
+			<value>true</value>
+		</right>
+	</object>
+	<object>
 		<name>InformationRegister.АС_ОграниченияПокупателей</name>
 		<right>
 			<name>Read</name>
@@ -356,6 +371,21 @@
 	</object>
 	<object>
 		<name>Constant.АС_ИндексOEMИнициализирован</name>
+		<right>
+			<name>Read</name>
+			<value>true</value>
+		</right>
+		<right>
+			<name>Update</name>
+			<value>true</value>
+		</right>
+		<right>
+			<name>View</name>
+			<value>true</value>
+		</right>
+	</object>
+	<object>
+		<name>Constant.АС_ИндексДопусковМаслаИнициализирован</name>
 		<right>
 			<name>Read</name>
 			<value>true</value>

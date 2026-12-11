@@ -5125,6 +5125,170 @@
 				</UsualGroup>
 			</ChildItems>
 		</UsualGroup>
+		<UsualGroup name="АС_ГруппаДопускиМасла" id="1000700">
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Классификации и допуски масла</v8:content>
+				</v8:item>
+			</Title>
+			<Group>Vertical</Group>
+			<Behavior>Usual</Behavior>
+			<Representation>WeakSeparation</Representation>
+			<ShowLeftMargin>false</ShowLeftMargin>
+			<ExtendedTooltip name="АС_ГруппаДопускиМаслаРасширеннаяПодсказка" id="1000701"/>
+			<ChildItems>
+				<UsualGroup name="АС_ГруппаДопускиМаслаОсновные" id="1000702">
+					<Group>AlwaysHorizontal</Group>
+					<Behavior>Usual</Behavior>
+					<Representation>None</Representation>
+					<ShowTitle>false</ShowTitle>
+					<ExtendedTooltip name="АС_ГруппаДопускиМаслаОсновныеРасширеннаяПодсказка" id="1000703"/>
+					<ChildItems>
+						<InputField name="АС_ВязкостьSAE" id="1000704">
+							<DataPath>Объект.АС_ВязкостьSAE</DataPath>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Вязкость SAE</v8:content>
+								</v8:item>
+							</Title>
+							<Width>14</Width>
+							<HorizontalStretch>false</HorizontalStretch>
+							<InputHint>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>5W-30</v8:content>
+								</v8:item>
+							</InputHint>
+							<ContextMenu name="АС_ВязкостьSAEКонтекстноеМеню" id="1000705"/>
+							<ExtendedTooltip name="АС_ВязкостьSAEРасширеннаяПодсказка" id="1000706"/>
+						</InputField>
+						<InputField name="АС_ДопускAPI" id="1000707">
+							<DataPath>Объект.АС_ДопускAPI</DataPath>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>API</v8:content>
+								</v8:item>
+							</Title>
+							<Width>24</Width>
+							<InputHint>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>SP, SN Plus, CF</v8:content>
+								</v8:item>
+							</InputHint>
+							<ContextMenu name="АС_ДопускAPIКонтекстноеМеню" id="1000708"/>
+							<ExtendedTooltip name="АС_ДопускAPIРасширеннаяПодсказка" id="1000709"/>
+						</InputField>
+						<InputField name="АС_ДопускACEA" id="1000710">
+							<DataPath>Объект.АС_ДопускACEA</DataPath>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>ACEA</v8:content>
+								</v8:item>
+							</Title>
+							<Width>24</Width>
+							<InputHint>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>A3/B4, C3</v8:content>
+								</v8:item>
+							</InputHint>
+							<ContextMenu name="АС_ДопускACEAКонтекстноеМеню" id="1000711"/>
+							<ExtendedTooltip name="АС_ДопускACEAРасширеннаяПодсказка" id="1000712"/>
+						</InputField>
+					</ChildItems>
+				</UsualGroup>
+				<UsualGroup name="АС_ГруппаДопускиМаслаДополнительные" id="1000713">
+					<Group>AlwaysHorizontal</Group>
+					<Behavior>Usual</Behavior>
+					<Representation>None</Representation>
+					<ShowTitle>false</ShowTitle>
+					<ExtendedTooltip name="АС_ГруппаДопускиМаслаДополнительныеРасширеннаяПодсказка" id="1000714"/>
+					<ChildItems>
+						<InputField name="АС_ДопускILSAC" id="1000715">
+							<DataPath>Объект.АС_ДопускILSAC</DataPath>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>ILSAC</v8:content>
+								</v8:item>
+							</Title>
+							<Width>22</Width>
+							<InputHint>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>GF-6A, GF-5</v8:content>
+								</v8:item>
+							</InputHint>
+							<ContextMenu name="АС_ДопускILSACКонтекстноеМеню" id="1000716"/>
+							<ExtendedTooltip name="АС_ДопускILSACРасширеннаяПодсказка" id="1000717"/>
+						</InputField>
+						<InputField name="АС_ДопускJASO" id="1000718">
+							<DataPath>Объект.АС_ДопускJASO</DataPath>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>JASO</v8:content>
+								</v8:item>
+							</Title>
+							<Width>22</Width>
+							<InputHint>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>MA2, DL-1, DH-2</v8:content>
+								</v8:item>
+							</InputHint>
+							<ContextMenu name="АС_ДопускJASOКонтекстноеМеню" id="1000719"/>
+							<ExtendedTooltip name="АС_ДопускJASOРасширеннаяПодсказка" id="1000720"/>
+						</InputField>
+					</ChildItems>
+				</UsualGroup>
+				<InputField name="АС_ДопускиOEM" id="1000721">
+					<DataPath>Объект.АС_ДопускиOEM</DataPath>
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Допуски OEM (Approved)</v8:content>
+						</v8:item>
+					</Title>
+					<Width>75</Width>
+					<Height>2</Height>
+					<MultiLine>true</MultiLine>
+					<InputHint>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>VW 504.00/507.00, MB 229.51, BMW Longlife-04</v8:content>
+						</v8:item>
+					</InputHint>
+					<ContextMenu name="АС_ДопускиOEMКонтекстноеМеню" id="1000722"/>
+					<ExtendedTooltip name="АС_ДопускиOEMРасширеннаяПодсказка" id="1000723"/>
+				</InputField>
+				<InputField name="АС_СоответствияOEM" id="1000724">
+					<DataPath>Объект.АС_СоответствияOEM</DataPath>
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Соответствия OEM (Meets / Recommended)</v8:content>
+						</v8:item>
+					</Title>
+					<Width>75</Width>
+					<Height>2</Height>
+					<MultiLine>true</MultiLine>
+					<InputHint>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>GM dexos2, Renault RN0700/RN0710</v8:content>
+						</v8:item>
+					</InputHint>
+					<ContextMenu name="АС_СоответствияOEMКонтекстноеМеню" id="1000725"/>
+					<ExtendedTooltip name="АС_СоответствияOEMРасширеннаяПодсказка" id="1000726"/>
+				</InputField>
+			</ChildItems>
+		</UsualGroup>
 		<UsualGroup name="АС_ГруппаПрименяемость" id="910067">
 			<Title>
 				<v8:item>
