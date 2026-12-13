@@ -616,6 +616,34 @@ RE_QUERY_DROP_TT = re.compile(
     r"\b(?:УНИЧТОЖИТЬ|DROP)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)",
     re.IGNORECASE,
 )
+RE_QUERY_ALIAS = re.compile(
+    r"\b(?:КАК|AS)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\b",
+    re.IGNORECASE,
+)
+RE_QUERY_SELECT_ALLOWED = re.compile(
+    r"\b(?:ВЫБРАТЬ|SELECT)\s+(?:РАЗРЕШЕННЫЕ|ALLOWED)\b",
+    re.IGNORECASE,
+)
+# 1C Query Language reserved keywords that cannot be used as table or field aliases after КАК/AS
+# (causes runtime parse error: "Ожидается имя ... КАК <<?>>В")
+QUERY_RESERVED_ALIAS_KW = frozenset({
+    "в", "in", "и", "and", "или", "or", "не", "not",
+    "между", "between", "подобно", "like", "есть", "is",
+    "null", "истина", "true", "ложь", "false", "неопределено", "undefined",
+    "выбрать", "select", "из", "from", "где", "where", "как", "as", "по", "on",
+    "сгруппировать", "group", "имеющие", "having", "упорядочить", "order",
+    "объединить", "union", "поместить", "into",
+    "уничтожить", "drop", "индексировать", "index",
+    "выбор", "case", "когда", "when", "тогда", "then", "иначе", "else", "конец", "end",
+    "соединение", "join", "левое", "left", "правое", "right",
+    "внутреннее", "inner", "полное", "full", "внешнее", "outer",
+    "первые", "top", "различные", "distinct", "разрешенные", "allowed",
+    "все", "all", "возр", "asc", "убыв", "desc",
+    "автоупорядочивание", "autoorder", "для", "for",
+    "общие", "overall", "только", "only", "иерархия", "hierarchy", "иерархии",
+    "периодами", "periods", "значение", "value", "тип", "type",
+    "выразить", "cast", "естьnull", "isnull", "спецсимвол", "escape",
+})
 
 
 def _extract_bsl_string_literals(raw_lines: list[str]) -> list[tuple[int, str]]:
@@ -1140,6 +1168,27 @@ def _check_1c_queries(
         for stmt_line, stmt in stmts:
             if not stmt.strip():
                 continue
+
+            # Check reserved 1C Query keywords used as table/column aliases (e.g. КАК В -> Ожидается имя)
+            for m_al in RE_QUERY_ALIAS.finditer(stmt):
+                alias_raw = m_al.group(1)
+                if alias_raw.lower() in QUERY_RESERVED_ALIAS_KW:
+                    ln = stmt_line + stmt[: m_al.start(1)].count("\n")
+                    errors.append(
+                        f"ERROR L{ln}: 1C Query alias 'КАК {alias_raw}' uses reserved 1C Query keyword "
+                        f"'{alias_raw}' (Ожидается имя); rename the alias"
+                    )
+
+            # Check РАЗРЕШЕННЫЕ/ALLOWED in non-first SELECT of a statement (UNION / subquery -> runtime error)
+            first_select = RE_QUERY_SELECT.search(stmt)
+            first_select_pos = first_select.start() if first_select else -1
+            for m_all in RE_QUERY_SELECT_ALLOWED.finditer(stmt):
+                if m_all.start() != first_select_pos:
+                    ln = stmt_line + stmt[: m_all.start()].count("\n")
+                    errors.append(
+                        f"ERROR L{ln}: 1C Query keyword 'РАЗРЕШЕННЫЕ/ALLOWED' is only allowed in the first "
+                        f"ВЫБРАТЬ/SELECT of a query statement (forbidden in ОБЪЕДИНИТЬ/UNION and subqueries)"
+                    )
 
             # Track duplicate temp tables in the same batch literal
             for m_drop in RE_QUERY_DROP_TT.finditer(stmt):
@@ -1692,7 +1741,8 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
                         f"ERROR L{lineno} [{caller_name}]: '{m.group(1)}.{prop}' — property '{prop}' does not exist on {base_type}{ext_info}"
                     )
 
-            # Check assignments to read-only 1C global context properties (e.g. Задачи = ..., Справочники = ...)
+            # Check assignments to read-only 1C global context properties & system enums
+            # (e.g. Задачи = ..., Справочники = ..., НаправлениеСортировки = ... -> Поле объекта недоступно для записи)
             readonly_globals = {
                 "справочники", "catalogs", "документы", "documents", "перечисления", "enums",
                 "отчеты", "reports", "обработки", "dataprocessors", "константы", "constants",
@@ -1707,7 +1757,10 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
                 "параметрысеанса", "sessionparameters", "регламентныезадания", "scheduledjobs",
                 "фоновыезадания", "backgroundjobs", "хранилищесистемныхнастроек", "systemsettingsstorage",
                 "внешниеобработки", "externaldataprocessors", "внешниеотчеты", "externalreports",
+                "символы", "chars",
             }
+            if papi.available:
+                readonly_globals |= papi.global_enum_names()
             explicit_vars = set(module_vars)
             for m_v in RE_VAR_DECL.finditer(body_text):
                 for part in m_v.group(1).split(","):

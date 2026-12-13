@@ -418,6 +418,7 @@ class PlatformApiIndex:
         self.db_path = db_path
         self._conn: sqlite3.Connection | None = None
         self._enum_names: set[str] | None = None
+        self._global_enum_names: set[str] | None = None
         self._type_members_cache: dict[str, dict[str, set[str]]] = {}
         self._has_msig_table: bool | None = None
         self._global_sigs_cache: dict[str, list[dict[str, Any]]] | None = None
@@ -444,6 +445,24 @@ class PlatformApiIndex:
                         s.add(en)
                 self._enum_names = s
         return self._enum_names
+
+    def global_enum_names(self) -> set[str]:
+        """System enums and system value sets exposed directly as read-only Global Context properties.
+        Excludes objects/catalog2/catalog370/* (MetadataObjectEnumeratedProperties, accessed via Метаданные.*)."""
+        if self._global_enum_names is None:
+            if not self.available:
+                self._global_enum_names = set()
+            else:
+                cur = self._connect().execute(
+                    "SELECT name_ru_lc, name_en_lc FROM types WHERE kind='enum' AND source_path NOT LIKE 'objects/catalog2/catalog370/%'"
+                )
+                s: set[str] = set()
+                for ru, en in cur:
+                    s.add(ru)
+                    if en:
+                        s.add(en)
+                self._global_enum_names = s
+        return self._global_enum_names
 
     def get_type_members(self, type_name: str, extra_types: list[str] | None = None) -> dict[str, set[str]]:
         key = type_name.lower() + "|" + ",".join(sorted(t.lower() for t in (extra_types or [])))

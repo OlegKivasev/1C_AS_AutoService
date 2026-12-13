@@ -262,6 +262,8 @@
 		<Metadata name="CommonModule.АС_ИндексДопусковМаслаСервер.Module" id="520a8f98-0a19-4209-b405-4c7e1c41aedb.0" configVersion="6909f6561b5b5be04fe8b43fec945893d9f19488"/>
 		<Metadata name="CommonModule.АС_РедактированиеЗаказовСервер" id="6a9e2b47-8c3d-4f15-9e28-4d7a1b5c3e89" configVersion="0000000000000000000000000000000000000000"/>
 		<Metadata name="CommonModule.АС_РедактированиеЗаказовСервер.Module" id="6a9e2b47-8c3d-4f15-9e28-4d7a1b5c3e89.0" configVersion="8f3d5d1cef250a96aa7adea9e44893bd4883d698"/>
+		<Metadata name="CommonModule.АС_ИнвентаризацияСервер" id="7b4f9c21-3e8a-4d62-b190-5c8e2a7f4d13" configVersion="0000000000000000000000000000000000000000"/>
+		<Metadata name="CommonModule.АС_ИнвентаризацияСервер.Module" id="7b4f9c21-3e8a-4d62-b190-5c8e2a7f4d13.0" configVersion="0000000000000000000000000000000000000000"/>
 		<Metadata name="CommonModule.АС_ИндикацияОстатковСервер" id="cad70711-d468-45db-bf7d-a29ffb013da7" configVersion="e9e42582ac239be0ea6eebaa48e94c547c231d8d"/>
 		<Metadata name="CommonModule.АС_ИндикацияОстатковСервер.Module" id="cad70711-d468-45db-bf7d-a29ffb013da7.0" configVersion="a405c3472d034a4a261803e108fd5bcfd0e9fde0"/>
 		<Metadata name="CommonModule.АС_КонтактыКонтрагентовСервер" id="0413f018-10e0-47cb-99a8-9777ea887161" configVersion="64615b34a5f21690f6df94aa5de32b3b318170d3"/>
