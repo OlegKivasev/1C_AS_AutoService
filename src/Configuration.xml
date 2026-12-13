@@ -278,6 +278,8 @@
 			<CommonModule>АС_ПокупателиСервер</CommonModule>
 			<CommonModule>АС_РедактированиеЗаказовСервер</CommonModule>
 			<CommonModule>АС_ИнвентаризацияСервер</CommonModule>
+			<CommonModule>АС_РМКСервер</CommonModule>
+			<CommonModule>АС_БлокировкаДокументовСервер</CommonModule>
 			<CommonModule>АС_ПодарочныеСертификатыКлиентСервер</CommonModule>
 			<CommonModule>АС_ПодарочныеСертификатыСервер</CommonModule>
 			<EventSubscription>АС_ДатыДобавленияНоменклатурыПередЗаписью</EventSubscription>
