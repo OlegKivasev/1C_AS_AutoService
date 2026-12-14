@@ -27,7 +27,7 @@
 			<Metadata name="Catalog.АС_ГруппыСинонимовПоиска.TabularSection.Синонимы.Attribute.Синоним" id="a06b23ba-7ec7-4ecb-b3e4-7550676419eb"/>
 		</Metadata>
 		<Metadata name="Catalog.АС_ГруппыСинонимовПоиска.ObjectModule" id="29f1682f-fd6a-4983-8e67-e176a74fe547.0" configVersion="2236c5b445689381a7758cf723cb169bd2b71609"/>
-		<Metadata name="Catalog.АС_ГруппыОграниченийПокупателей" id="a1f4c7e2-3d8b-4a51-9c20-6e7f1b4d8a11" configVersion="68e567e133c46e09b9090824b5939d342af89342">
+		<Metadata name="Catalog.АС_ГруппыОграниченийПокупателей" id="a1f4c7e2-3d8b-4a51-9c20-6e7f1b4d8a11" configVersion="cdb77d54ffec5010c7c4b6305f2ff0a3ed909064">
 			<Metadata name="Catalog.АС_ГруппыОграниченийПокупателей.Attribute.ЗапретПоследнейЗапчасти" id="b2e5d8f3-4e9c-4b62-8d31-7f8a2c5e9b22"/>
 			<Metadata name="Catalog.АС_ГруппыОграниченийПокупателей.Attribute.ЗапретПриНеоплаченномДолге" id="c3f6e9a4-5fad-4c73-9e42-8a9b3d6fac33"/>
 			<Metadata name="Catalog.АС_ГруппыОграниченийПокупателей.Attribute.НеУчитыватьВВаловойПрибыли" id="e7b91dc4-82cf-4e95-b164-0cae5f82df77"/>
@@ -222,9 +222,9 @@
 		<Metadata name="CommonForm.АС_ПравилаКатегорийНоменклатуры" id="14bee888-d3cd-58ec-955f-89c76bdaa45f" configVersion="773475fe9ebdb958173bfdbfef504e448c4cc8fc00000000"/>
 		<Metadata name="CommonForm.АС_ПравилаКатегорийНоменклатуры.Form" id="14bee888-d3cd-58ec-955f-89c76bdaa45f.0" configVersion="f8b25ae619dc84745508f304d2f4a4ddedb10da900000000"/>
 		<Metadata name="CommonForm.АС_ОграниченияПокупателей" id="6fd70e90-5dd4-454b-8514-4468da2d0064" configVersion="d14dbe5aaa3b18cbfc9546371689c4a417958b4d"/>
-		<Metadata name="CommonForm.АС_ОграниченияПокупателей.Form" id="6fd70e90-5dd4-454b-8514-4468da2d0064.0" configVersion="6b40bca1d3c02e2cb3036491e5c2b3cc73dc67c0"/>
+		<Metadata name="CommonForm.АС_ОграниченияПокупателей.Form" id="6fd70e90-5dd4-454b-8514-4468da2d0064.0" configVersion="f6645b14cfb7febae48b724b70430cde2caf05ef"/>
 		<Metadata name="CommonForm.АС_СнятиеОграниченияДолга" id="b285d839-4e9c-4b62-8d31-798a2c5e9b22" configVersion="3231d03486c73c61984df511fca7fc8a7a26d2b3"/>
-		<Metadata name="CommonForm.АС_СнятиеОграниченияДолга.Form" id="b285d839-4e9c-4b62-8d31-798a2c5e9b22.0" configVersion="636bd7174699986213048abd9c3b5efe279269ca"/>
+		<Metadata name="CommonForm.АС_СнятиеОграниченияДолга.Form" id="b285d839-4e9c-4b62-8d31-798a2c5e9b22.0" configVersion="d9207477cd9b53eaacdecc941862b748e85ddeea"/>
 		<Metadata name="CommonForm.АС_ОстаткиПослеПродажиРМК" id="bca4a921-6ef9-4d30-a725-4a1f39ea5c41" configVersion="561f7b6de304ba27a64286ca0986105319e78eb1"/>
 		<Metadata name="CommonForm.АС_ОстаткиПослеПродажиРМК.Form" id="bca4a921-6ef9-4d30-a725-4a1f39ea5c41.0" configVersion="9e5a4b456d2bc292a393e76562b6b869f8afc601"/>
 		<Metadata name="CommonForm.АС_ПодтверждениеСписанияЗаказанныхТоваров" id="7b48afef-1848-4338-811a-eb562f98fddf" configVersion="f2a3e9c353df8628b71c58770459a602c9abe4de"/>
@@ -281,7 +281,7 @@
 		<Metadata name="CommonModule.АС_СписаниеЗапасовСервер" id="7f321338-3506-46a8-b6e5-ac61e40f2658" configVersion="fe8d64b58655be8996affad76f62c2a37cfcffaf"/>
 		<Metadata name="CommonModule.АС_СписаниеЗапасовСервер.Module" id="7f321338-3506-46a8-b6e5-ac61e40f2658.0" configVersion="b585b7d148f33b8623e6f65a4780efae114645cf"/>
 		<Metadata name="CommonModule.АС_ОграниченияПокупателейСервер" id="8efd222e-5b49-4e18-abcf-552eb0e216f4" configVersion="f74d62b5892e32ccdeda449daf0a61d0bbb827a4"/>
-		<Metadata name="CommonModule.АС_ОграниченияПокупателейСервер.Module" id="8efd222e-5b49-4e18-abcf-552eb0e216f4.0" configVersion="d9ee94b9e53cb408d7fecd7b6eceada87884f1ea"/>
+		<Metadata name="CommonModule.АС_ОграниченияПокупателейСервер.Module" id="8efd222e-5b49-4e18-abcf-552eb0e216f4.0" configVersion="717d476aac1757ca8db548c5d290fc2b672fe0a0"/>
 		<Metadata name="CommonModule.АС_ПереносВыручкиРМКСервер" id="99dbdffa-31de-4dff-8926-771f450be5f6" configVersion="29d28aa2574a1b91edb4c65cc732ed4cadc25a30"/>
 		<Metadata name="CommonModule.АС_ПереносВыручкиРМКСервер.Module" id="99dbdffa-31de-4dff-8926-771f450be5f6.0" configVersion="58b9c24772f1d9af9883b18061b226e9f331daa2"/>
 		<Metadata name="CommonModule.АС_ПечатьЭтикетокКлиент" id="f4155407-f4cc-40ed-9af8-814dd502ed88" configVersion="39cc277fef7af4c2edc298193ebd4b86b40d1022"/>
