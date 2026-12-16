@@ -1066,6 +1066,8 @@
 			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.ПользовательАвтораИд" id="f9e28c41-91b7-43da-8f76-ae2f7c3bde29"/>
 			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.ДатаДобавления" id="0af39d52-a2c8-44eb-9087-bf3a8d4cef30"/>
 			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.Комментарий" id="1ba4ae63-b3d9-45fc-a198-c04b9e5dfa31"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.НеСписывать" id="f73a87bf-2c7d-4cef-8d1d-b34c401cac56"/>
+			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Resource.НеУчитывать" id="6272a841-f925-4f10-bbf5-7cdfc93c7af1"/>
 			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Dimension.Документ" id="2cb5bf74-c4ea-460d-b2a9-d15caf6eab32"/>
 			<Metadata name="InformationRegister.АС_ЧерновикиПозицийЗаказов.Dimension.ИдентификаторСтроки" id="3dc6c085-d5fb-471e-83ba-e26db07fbc33"/>
 		</Metadata>
