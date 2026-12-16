@@ -74,6 +74,15 @@
 				<xr:Item xsi:type="xr:MDObjectRef">CommonForm.АС_ПодарочныеСертификаты</xr:Item>
 				<xr:Item xsi:type="xr:MDObjectRef">CommonForm.АС_РедактированиеПодарочногоСертификата</xr:Item>
 				<xr:Item xsi:type="xr:MDObjectRef">CommonForm.АС_ПрименениеПодарочныхСертификатов</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">Catalog.АС_СерийныеНомераАКБ</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">InformationRegister.АС_СерийныеНомераДокументов</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonModule.АС_СерийныеНомераАКБСервер</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">EventSubscription.АС_СерийныеНомераАКБПередЗаписью</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">EventSubscription.АС_СерийныеНомераАКБПриЗаписи</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonCommand.АС_СерийныеНомераНоменклатуры</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonCommand.АС_Аккумуляторы</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonForm.АС_СерийныеНомераАКБ</xr:Item>
+				<xr:Item xsi:type="xr:MDObjectRef">CommonForm.АС_РедактированиеСерийногоНомераАКБ</xr:Item>
 			</Content>
 		</Properties>
 		<ChildObjects/>

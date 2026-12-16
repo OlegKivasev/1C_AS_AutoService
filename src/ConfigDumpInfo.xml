@@ -249,7 +249,7 @@
 		<Metadata name="CommonForm.НастройкиРабочегоМестаКассира" id="b7e3947d-8d73-4e17-ae98-3a3ddfba4c18" configVersion="201f86074625af7c93fc736a0b5e44579cc34903"/>
 		<Metadata name="CommonForm.НастройкиРабочегоМестаКассира.Form" id="b7e3947d-8d73-4e17-ae98-3a3ddfba4c18.0" configVersion="b62515c153ed8408dd0f517464a92e6c5fedcb9c"/>
 		<Metadata name="CommonModule.АС_АгрегаторСервер" id="1ecdcc6e-d4fe-5a39-8774-4642fa30e9a5" configVersion="a5ba68824febd6f1246918048e3680cf708cba7f"/>
-        <Metadata name="CommonModule.АС_АгрегаторСервер.Module" id="1ecdcc6e-d4fe-5a39-8774-4642fa30e9a5.0" configVersion="0574f0998e97c516f69e048a9c740426d4ec6552"/>
+        <Metadata name="CommonModule.АС_АгрегаторСервер.Module" id="1ecdcc6e-d4fe-5a39-8774-4642fa30e9a5.0" configVersion="b68ab17573d7140abdae1678562b3975cc5346c1"/>
 		<Metadata name="CommonModule.АС_БезопасноеОбновлениеКлиент" id="45b6b664-698f-4072-9402-6d4a789ce56a" configVersion="1a9c46f565ca48dacf4034a5248ef77ccd4084a2"/>
 		<Metadata name="CommonModule.АС_БезопасноеОбновлениеКлиент.Module" id="45b6b664-698f-4072-9402-6d4a789ce56a.0" configVersion="dc104c082561bf02a9277dd72e30ecdb97c6af34"/>
 		<Metadata name="CommonModule.АС_ГотовностьТоваровАгрегатора" id="0a5c9ac1-1ce6-5961-b332-5fe687722322" configVersion="4e60092dbdfbf462c50b58815985c8c888b1236c"/>
@@ -261,7 +261,7 @@
 		<Metadata name="CommonModule.АС_ИндексДопусковМаслаСервер" id="520a8f98-0a19-4209-b405-4c7e1c41aedb" configVersion="0000000000000000000000000000000000000000"/>
 		<Metadata name="CommonModule.АС_ИндексДопусковМаслаСервер.Module" id="520a8f98-0a19-4209-b405-4c7e1c41aedb.0" configVersion="6909f6561b5b5be04fe8b43fec945893d9f19488"/>
 		<Metadata name="CommonModule.АС_РедактированиеЗаказовСервер" id="6a9e2b47-8c3d-4f15-9e28-4d7a1b5c3e89" configVersion="0000000000000000000000000000000000000000"/>
-		<Metadata name="CommonModule.АС_РедактированиеЗаказовСервер.Module" id="6a9e2b47-8c3d-4f15-9e28-4d7a1b5c3e89.0" configVersion="8f3d5d1cef250a96aa7adea9e44893bd4883d698"/>
+		<Metadata name="CommonModule.АС_РедактированиеЗаказовСервер.Module" id="6a9e2b47-8c3d-4f15-9e28-4d7a1b5c3e89.0" configVersion="d0f0722d932298eb041d305a1453510949228785"/>
 		<Metadata name="CommonModule.АС_ИнвентаризацияСервер" id="7b4f9c21-3e8a-4d62-b190-5c8e2a7f4d13" configVersion="0000000000000000000000000000000000000000"/>
 		<Metadata name="CommonModule.АС_ИнвентаризацияСервер.Module" id="7b4f9c21-3e8a-4d62-b190-5c8e2a7f4d13.0" configVersion="0000000000000000000000000000000000000000"/>
 		<Metadata name="CommonModule.АС_ИндикацияОстатковСервер" id="cad70711-d468-45db-bf7d-a29ffb013da7" configVersion="e9e42582ac239be0ea6eebaa48e94c547c231d8d"/>
@@ -269,7 +269,7 @@
 		<Metadata name="CommonModule.АС_КонтактыКонтрагентовСервер" id="0413f018-10e0-47cb-99a8-9777ea887161" configVersion="64615b34a5f21690f6df94aa5de32b3b318170d3"/>
 		<Metadata name="CommonModule.АС_КонтактыКонтрагентовСервер.Module" id="0413f018-10e0-47cb-99a8-9777ea887161.0" configVersion="6ec082b1563ae1e2454b0b00d8c1a6319cfc5cc8"/>
 		<Metadata name="CommonModule.АС_НоменклатураАгрегатора" id="a7a8a00a-052a-47f3-9908-aad56b46fb91" configVersion="49c61ed7d34f55b647671e6809a70aba2985d612"/>
-        <Metadata name="CommonModule.АС_НоменклатураАгрегатора.Module" id="a7a8a00a-052a-47f3-9908-aad56b46fb91.0" configVersion="e6d51bc6c3e582b362ce62df91fdd503da74d6d7"/>
+        <Metadata name="CommonModule.АС_НоменклатураАгрегатора.Module" id="a7a8a00a-052a-47f3-9908-aad56b46fb91.0" configVersion="cf0ae58bc064de4f1fb53bddef783051a2dc7c71"/>
 		<Metadata name="CommonModule.АС_ЗаказыПоставщикамАгрегатора" id="8f312e92-ed85-4efd-984a-70665e076338" configVersion="4d0a7686a9dd7d3c854a660f55a41c4ac7dadecb"/>
         <Metadata name="CommonModule.АС_ЗаказыПоставщикамАгрегатора.Module" id="8f312e92-ed85-4efd-984a-70665e076338.0" configVersion="b3f1e40bcc63b3502649470bb77b5267b60a83d6"/>
 		<Metadata name="CommonModule.АС_НоменклатураСервер" id="d188f317-c532-41f0-92bc-3d86083eb745" configVersion="212c652be1853900f233b627018052e6b3f51084"/>
@@ -313,7 +313,7 @@
 		<Metadata name="CommonModule.ОбщегоНазначенияРМККлиент" id="b3a5dc7a-f342-4198-aa50-940068002e75" configVersion="de25c10f55d348073f72431d5b78b30b879a9bf8"/>
 		<Metadata name="CommonModule.ОбщегоНазначенияРМККлиент.Module" id="b3a5dc7a-f342-4198-aa50-940068002e75.0" configVersion="12fbbe17253df14deaa55967b0d6cc02c70a6f94"/>
 		<Metadata name="CommonModule.ОбщегоНазначенияРМКУНФ" id="ae2c1c6b-2c72-41af-93b5-b5c0c5ca698a" configVersion="99c30ad4091eba80c74e29b8cadcc5678e8e8799"/>
-		<Metadata name="CommonModule.ОбщегоНазначенияРМКУНФ.Module" id="ae2c1c6b-2c72-41af-93b5-b5c0c5ca698a.0" configVersion="313f7133af18f33d3f089539265086add6a1105d"/>
+		<Metadata name="CommonModule.ОбщегоНазначенияРМКУНФ.Module" id="ae2c1c6b-2c72-41af-93b5-b5c0c5ca698a.0" configVersion="a79988221c8fc4f4c02a0d830fd6d5c5c31ca799"/>
 		<Metadata name="CommonModule.ПодключаемыеКоманды" id="1aea923c-d26e-487b-a179-ccc7129fe6aa" configVersion="9265cd636dd722e614c47309c899390e150909f1"/>
 		<Metadata name="CommonModule.ПодключаемыеКоманды.Module" id="1aea923c-d26e-487b-a179-ccc7129fe6aa.0" configVersion="01cba539c39b93a8b5b65407c897e55f472693c6"/>
 		<Metadata name="CommonModule.ПодключаемыеКомандыПереопределяемый" id="772db59c-e149-4fdd-8782-a8d7c7ea67a8" configVersion="ca0b727cd59afd469dd0efc6395daf42ca4be275"/>
@@ -425,7 +425,7 @@
 		<Metadata name="CommonPicture.ТоварУслугаСписок" id="5478beb2-fb89-46ff-950d-273ee428b9e1" configVersion="356178371fb74f3b933e1899634073dc729ca068"/>
 		<Metadata name="CommonPicture.УстановитьСвязь" id="7068a67c-1907-43ca-9644-11145cfdddab" configVersion="b73a3c2562ad21632387fad9b87b8f760d8f0453"/>
 		<Metadata name="CommonPicture.ЭмблемаСервиса1СЭДО" id="2810f94f-0c29-41ae-8dc6-623f1c451ae2" configVersion="fb656e1e74fc525a1a0e0c4aa7f6f7c082468923"/>
-		<Metadata name="Configuration.АС_Автосервис" id="3fa482b0-9812-4d5e-86f0-bf90240dfa01" configVersion="e37b2116c11dc6b26b4393f747a9fdd95e85838d"/>
+		<Metadata name="Configuration.АС_Автосервис" id="3fa482b0-9812-4d5e-86f0-bf90240dfa01" configVersion="991df88478e0553e723eb11c4f5aba773ce4b6b7"/>
 		<Metadata name="Configuration.АС_Автосервис.ManagedApplicationModule" id="a0e863ee-1d45-4464-82da-7957703b2382.6" configVersion="f93757f5a0e97a639526cef283ed4e5347aa783e"/>
 		<Metadata name="Constant.АС_ИндексOEMИнициализирован" id="970ddc4b-fea6-4d5e-9795-8929be797e92" configVersion="a0a926996318bdbfd7e8781a2f5091aca16e9779"/>
 		<Metadata name="Constant.АС_ИндексДопусковМаслаИнициализирован" id="bb92e714-4194-4cc6-a6c8-867da21f58d3" configVersion="0000000000000000000000000000000000000000"/>
@@ -1131,7 +1131,7 @@
 		<Metadata name="Role.АС_ЗапретитьРедактированиеСписаний" id="8d098598-d042-4c99-9a97-fdf897a1a5de" configVersion="31460cd5332202f3bf53acbb49da3fdb23e70ec6"/>
 		<Metadata name="Role.АС_ЗапретитьРедактированиеСписаний.Rights" id="8d098598-d042-4c99-9a97-fdf897a1a5de.0" configVersion="e458b3d46ab5fc19f8047a94c5c718b7e893dffe"/>
 		<Metadata name="Role.АС_ОсновнаяРоль" id="309ae3dc-90ed-496b-a576-3c43ced6f569" configVersion="defc42381a04c9d6e8cd9c9907baad8846e277d7"/>
-		<Metadata name="Role.АС_ОсновнаяРоль.Rights" id="309ae3dc-90ed-496b-a576-3c43ced6f569.0" configVersion="532abe62b07bdc1bf4fd002b4be584f772cce99b"/>
+		<Metadata name="Role.АС_ОсновнаяРоль.Rights" id="309ae3dc-90ed-496b-a576-3c43ced6f569.0" configVersion="a102ea99f7ad0a82aeea33dd1ca6611e66645715"/>
 		<Metadata name="Role.АС_ПросмотрТоваровИУслуг" id="16ebdf5c-cb42-4284-ac5e-6f79eea4ce86" configVersion="c1427df5dd3eebe4f97d89fa333eaaaeb9d1f495"/>
 		<Metadata name="Role.АС_ПросмотрТоваровИУслуг.Rights" id="16ebdf5c-cb42-4284-ac5e-6f79eea4ce86.0" configVersion="0fd0ac79fbd95801a318f632f61215e1b1ae2427"/>
 		<Metadata name="Role.АС_РазрешитьИзменятьЦенуНаВременныеТовары" id="86524a35-e742-4fbc-a9de-8d9bdf8e2612" configVersion="0907d2a6d02508c7741ab83f86501b7171bbfde4"/>
@@ -1196,13 +1196,13 @@
 		<Metadata name="StyleItem.ШрифтПолужирныйУНФ" id="98b465e6-94a7-4fa4-ad87-3b985301238a" configVersion="39c58a232962c6265e25c81c364c8d3a891b7bfe"/>
 		<Metadata name="StyleItem.ШрифтПоляВводаРМК" id="25a7d2f8-850e-4da0-99d3-ae0808425c43" configVersion="c14e6ba8efec3592e06e8f466b5a01bf25666eba"/>
 		<Metadata name="StyleItem.ШрифтПоляВводаРМК18" id="7f74ae60-e5da-4e47-abcc-46d1614cc766" configVersion="4fa05fba4f06bb37a738f4597c08da25c6cd5c05"/>
-		<Metadata name="Subsystem.АС_Автосервис" id="9f3b0c69-8b06-4a5d-9c86-0a1bb4e8d2f7" configVersion="0ac345876d7c446ddcb07185c091c27ec28aba79"/>
+		<Metadata name="Subsystem.АС_Автосервис" id="9f3b0c69-8b06-4a5d-9c86-0a1bb4e8d2f7" configVersion="3662d48d5a6f79622be1b547e058c6754a670cc0"/>
 		<Metadata name="Subsystem.Персонал" id="ebd87917-19de-4c7c-b571-32b6dd5b555b" configVersion="4ec1ee448eb8ed6e1657ac5f5b5685b9926d4b4e"/>
 		<Metadata name="Subsystem.Персонал.Subsystem.Персонал" id="0e40d5a7-d55b-47bb-b63d-486eae835c97" configVersion="59ddfc6d300e34980aebc2ade2f10e84cdc564dd"/>
 		<Metadata name="Subsystem.Персонал.Subsystem.Персонал.CommandInterface" id="0e40d5a7-d55b-47bb-b63d-486eae835c97.1" configVersion="b6a746aaf53a8524348862716c4f24862b143f9d"/>
 		<Metadata name="Subsystem.Продажи" id="65f151ec-ed39-40bf-9c4c-bfd3be0e3ec9" configVersion="595d7166f238cb037d573b00f3152bdadeb03d80"/>
-		<Metadata name="Subsystem.Продажи.Subsystem.Продажи" id="aa3fd2a9-87c9-4c4d-b656-1152fb24161d" configVersion="57327d5d13000de0178b1e89eca40b279d4b5fe0"/>
-		<Metadata name="Subsystem.Продажи.Subsystem.Продажи.CommandInterface" id="aa3fd2a9-87c9-4c4d-b656-1152fb24161d.1" configVersion="f5e8c4c1b00f52694c153037186d05157964e238"/>
+		<Metadata name="Subsystem.Продажи.Subsystem.Продажи" id="aa3fd2a9-87c9-4c4d-b656-1152fb24161d" configVersion="6c09fb8de23519ac7791811f1b5ea96d1c0d6d32"/>
+		<Metadata name="Subsystem.Продажи.Subsystem.Продажи.CommandInterface" id="aa3fd2a9-87c9-4c4d-b656-1152fb24161d.1" configVersion="411172de44edf11a2601acd15154da35e68c9567"/>
 		<Metadata name="Catalog.АС_ПодарочныеСертификаты" id="5f8c31a2-7c4d-4b20-9a11-2e6d8f0c3a01" configVersion="14df35e26ba0b834e3df0aa1f68877c29d043de1">
 			<Metadata name="Catalog.АС_ПодарочныеСертификаты.Attribute.КодСертификата" id="5f8c31a2-7c4d-4b20-9a11-2e6d8f0c3b01"/>
 			<Metadata name="Catalog.АС_ПодарочныеСертификаты.Attribute.КлючКода" id="5f8c31a2-7c4d-4b20-9a11-2e6d8f0c3b02"/>
@@ -1256,5 +1256,46 @@
 		<Metadata name="CommonForm.АС_ПрименениеПодарочныхСертификатов" id="d164b92a-f4c5-43a8-9299-a6e50784b203" configVersion="2e2e57e5283e96d3b8ef7584d55b887c85cde90d"/>
 		<Metadata name="CommonForm.АС_ПрименениеПодарочныхСертификатов.Form" id="d164b92a-f4c5-43a8-9299-a6e50784b203.0" configVersion="22a1956c1f1cf5bbc8b20e46236a7f3ba2314fc2"/>
 		<Metadata name="CommonForm.АС_ПрименениеПодарочныхСертификатов.Form.Module" id="d164b92a-f4c5-43a8-9299-a6e50784b203.1" configVersion="c777a7f8edc14de351ca01317d855c5e9886c919"/>
+		<Metadata name="Catalog.АС_СерийныеНомераАКБ" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405001" configVersion="e175be7e9875536cdf08e9d9a5ef3b01d633c0f6">
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.КлючСерийногоНомера" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050b1"/>
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.Номенклатура" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050b2"/>
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.Статус" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050b3"/>
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.ДатаПроизводства" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050b4"/>
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.ДокументПоступления" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050b5"/>
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.ДатаПоступления" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050b6"/>
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.Поставщик" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050be"/>
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.ДокументРезерва" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050b7"/>
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.ДокументПродажи" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050b8"/>
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.ДатаПродажи" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050b9"/>
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.Контрагент" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050ba"/>
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.Комментарий" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050bb"/>
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.Автор" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050bc"/>
+			<Metadata name="Catalog.АС_СерийныеНомераАКБ.Attribute.ДатаСоздания" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304050bd"/>
+		</Metadata>
+		<Metadata name="InformationRegister.АС_СерийныеНомераДокументов" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405101" configVersion="8a82d0ba0c62f7a464ee5b16741ec6e766f98d50">
+			<Metadata name="InformationRegister.АС_СерийныеНомераДокументов.Resource.СерийныйНомер" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304051d1"/>
+			<Metadata name="InformationRegister.АС_СерийныеНомераДокументов.Resource.ТекстСерийногоНомера" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304051d2"/>
+			<Metadata name="InformationRegister.АС_СерийныеНомераДокументов.Resource.ДатаПроизводства" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304051d3"/>
+			<Metadata name="InformationRegister.АС_СерийныеНомераДокументов.Resource.БезСерийногоНомера" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304051d4"/>
+			<Metadata name="InformationRegister.АС_СерийныеНомераДокументов.Resource.ТипОперации" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304051d5"/>
+			<Metadata name="InformationRegister.АС_СерийныеНомераДокументов.Resource.ДатаОперации" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304051d6"/>
+			<Metadata name="InformationRegister.АС_СерийныеНомераДокументов.Dimension.Документ" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304051e1"/>
+			<Metadata name="InformationRegister.АС_СерийныеНомераДокументов.Dimension.Номенклатура" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304051e2"/>
+			<Metadata name="InformationRegister.АС_СерийныеНомераДокументов.Dimension.НомерСлота" id="a1b2c3d4-5e6f-4a7b-8c9d-1020304051e3"/>
+		</Metadata>
+		<Metadata name="CommonModule.АС_СерийныеНомераАКБСервер" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405201" configVersion="ab66edb826168fe6d1a8cccb064afe2aec1c882c"/>
+		<Metadata name="CommonModule.АС_СерийныеНомераАКБСервер.Module" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405201.0" configVersion="439642625a61662bbf49e805e760db8d9d21e588"/>
+		<Metadata name="EventSubscription.АС_СерийныеНомераАКБПередЗаписью" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405501" configVersion="6cad3cef4c78df89a0d61876cc546d9fca43ce55"/>
+		<Metadata name="EventSubscription.АС_СерийныеНомераАКБПриЗаписи" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405502" configVersion="8b029c5b78a3944b1ed8856b74a15c7dd9660e36"/>
+		<Metadata name="CommonCommand.АС_СерийныеНомераНоменклатуры" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405301" configVersion="187eb01a4794228507763c15d3f73e959477271e"/>
+		<Metadata name="CommonCommand.АС_СерийныеНомераНоменклатуры.CommandModule" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405301.2" configVersion="095258d4b6051932ece8876b10e397926f823aa9"/>
+		<Metadata name="CommonCommand.АС_Аккумуляторы" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405302" configVersion="9c0d902cfe50789fb584972fcaff45850d6bc21b"/>
+		<Metadata name="CommonCommand.АС_Аккумуляторы.CommandModule" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405302.2" configVersion="4b2daba3aa6b69f0775652561b7c6b46a498a7f3"/>
+		<Metadata name="CommonForm.АС_СерийныеНомераАКБ" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405401" configVersion="c8fd694a8df59b0fa4456b28050646366b310f60"/>
+		<Metadata name="CommonForm.АС_СерийныеНомераАКБ.Form" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405401.0" configVersion="34d0d357f301cd74474f88c41dfc13c31f197e11"/>
+		<Metadata name="CommonForm.АС_СерийныеНомераАКБ.Form.Module" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405401.1" configVersion="52e9cbbfb1c9e076ecdb6954bac32b0432f9fc6e"/>
+		<Metadata name="CommonForm.АС_РедактированиеСерийногоНомераАКБ" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405402" configVersion="7786fcd0081d3dc9e975239cd8040db23002e283"/>
+		<Metadata name="CommonForm.АС_РедактированиеСерийногоНомераАКБ.Form" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405402.0" configVersion="72e6eed937ae1d09dd08a349112bfe7d98f28ac1"/>
+		<Metadata name="CommonForm.АС_РедактированиеСерийногоНомераАКБ.Form.Module" id="a1b2c3d4-5e6f-4a7b-8c9d-102030405402.1" configVersion="af330e78cd25251ab39cd2b6b17d7ff1d4fec561"/>
 	</ConfigVersions>
 </ConfigDumpInfo>

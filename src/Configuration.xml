@@ -67,7 +67,7 @@
 				<xr:Item xsi:type="xr:MDObjectRef">Role.АС_ОсновнаяРоль</xr:Item>
 			</DefaultRoles>
 			<Vendor/>
-			<Version>1.33.0</Version>
+			<Version>1.34.0</Version>
 			<Caption/>
 			<ShortCaption/>
 			<DefaultLanguage>Language.Русский</DefaultLanguage>
@@ -282,6 +282,7 @@
 			<CommonModule>АС_БлокировкаДокументовСервер</CommonModule>
 			<CommonModule>АС_ПодарочныеСертификатыКлиентСервер</CommonModule>
 			<CommonModule>АС_ПодарочныеСертификатыСервер</CommonModule>
+			<CommonModule>АС_СерийныеНомераАКБСервер</CommonModule>
 			<EventSubscription>АС_ДатыДобавленияНоменклатурыПередЗаписью</EventSubscription>
 			<EventSubscription>АС_ОграниченияДокументовПередЗаписью</EventSubscription>
 			<EventSubscription>АС_ЗапретРедактированияПоступленийПередЗаписью</EventSubscription>
@@ -289,6 +290,8 @@
 			<EventSubscription>АС_РемонтАгрегатораПриЗаписи</EventSubscription>
 			<EventSubscription>АС_ПодарочныеСертификатыПередЗаписью</EventSubscription>
 			<EventSubscription>АС_ПодарочныеСертификатыПриЗаписи</EventSubscription>
+			<EventSubscription>АС_СерийныеНомераАКБПередЗаписью</EventSubscription>
+			<EventSubscription>АС_СерийныеНомераАКБПриЗаписи</EventSubscription>
 			<ScheduledJob>АС_ПоискНоменклатурыАгрегатора</ScheduledJob>
 			<ScheduledJob>АС_ОбновлениеЗаказНарядовАгрегатора</ScheduledJob>
 			<ScheduledJob>АС_ОтправкаЗаказНарядовАгрегатора</ScheduledJob>
@@ -303,6 +306,8 @@
 			<CommonCommand>АС_ОграниченияПокупателей</CommonCommand>
 			<CommonCommand>АС_ВаловаяПрибыльПерсонала</CommonCommand>
 			<CommonCommand>АС_ПодарочныеСертификаты</CommonCommand>
+			<CommonCommand>АС_СерийныеНомераНоменклатуры</CommonCommand>
+			<CommonCommand>АС_Аккумуляторы</CommonCommand>
 			<Constant>АС_ОсновнойВидЦенБезналичногоРасчета</Constant>
 			<Constant>АС_ИндексOEMИнициализирован</Constant>
 			<Constant>АС_ИндексДопусковМаслаИнициализирован</Constant>
@@ -333,11 +338,14 @@
 			<CommonForm>АС_ПодарочныеСертификаты</CommonForm>
 			<CommonForm>АС_РедактированиеПодарочногоСертификата</CommonForm>
 			<CommonForm>АС_ПрименениеПодарочныхСертификатов</CommonForm>
+			<CommonForm>АС_СерийныеНомераАКБ</CommonForm>
+			<CommonForm>АС_РедактированиеСерийногоНомераАКБ</CommonForm>
 			<Catalog>АС_Автомобили</Catalog>
 			<Catalog>АС_БрендыТоваров</Catalog>
 			<Catalog>АС_ГруппыСинонимовПоиска</Catalog>
 			<Catalog>АС_ГруппыОграниченийПокупателей</Catalog>
 			<Catalog>АС_ПодарочныеСертификаты</Catalog>
+			<Catalog>АС_СерийныеНомераАКБ</Catalog>
 			<Catalog>АС_НастройкиИндикацииОстатков</Catalog>
 			<Catalog>АС_ОПФ</Catalog>
 			<Catalog>АС_ТипыФильтров</Catalog>
@@ -424,6 +432,7 @@
 			<InformationRegister>АС_ИсторияБалансаСертификатов</InformationRegister>
 			<InformationRegister>АС_ИспользованияСертификатов</InformationRegister>
 			<InformationRegister>АС_ЧерновикиПозицийЗаказов</InformationRegister>
+			<InformationRegister>АС_СерийныеНомераДокументов</InformationRegister>
 			<ChartOfAccounts>Управленческий</ChartOfAccounts>
 		</ChildObjects>
 	</Configuration>
