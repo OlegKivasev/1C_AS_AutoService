@@ -1,0 +1,1951 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Form xmlns="http://v8.1c.ru/8.3/xcf/logform" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:dcscor="http://v8.1c.ru/8.1/data-composition-system/core" xmlns:dcssch="http://v8.1c.ru/8.1/data-composition-system/schema" xmlns:dcsset="http://v8.1c.ru/8.1/data-composition-system/settings" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:pal="http://v8.1c.ru/8.1/data/ui/colors/palette" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.22">
+	<WindowOpeningMode>DontBlock</WindowOpeningMode>
+	<AutoURL>false</AutoURL>
+	<Group>Vertical</Group>
+	<CommandBarLocation>Top</CommandBarLocation>
+	<ShowCommandBar>true</ShowCommandBar>
+	<AutoCommandBar name="ФормаКоманднаяПанель" id="-1">
+		<Autofill>false</Autofill>
+	</AutoCommandBar>
+	<ChildItems>
+		<CommandBar name="КомандыФормы" id="150">
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Команды формы</v8:content>
+				</v8:item>
+			</Title>
+			<CommandSource>Form</CommandSource>
+			<ExtendedTooltip name="КомандыФормыРасширеннаяПодсказка" id="151" />
+			<ChildItems>
+				<Button name="СписокРасширенийДобавить" id="58">
+					<Type>CommandBarButton</Type>
+					<CommandName>0</CommandName>
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Добавить из файла...</v8:content>
+						</v8:item>
+					</Title>
+					<ExtendedTooltip name="СписокРасширенийДобавитьРасширеннаяПодсказка" id="59">
+						<Title formatted="false">
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Добавить из файла на компьютере...</v8:content>
+							</v8:item>
+						</Title>
+					</ExtendedTooltip>
+				</Button>
+				<Button name="СписокРасширенийУдалить" id="60">
+					<Type>CommandBarButton</Type>
+					<CommandName>0</CommandName>
+					<LocationInCommandBar>InCommandBarAndInAdditionalSubmenu</LocationInCommandBar>
+					<ExtendedTooltip name="СписокРасширенийУдалитьРасширеннаяПодсказка" id="61" />
+				</Button>
+				<ButtonGroup name="КнопкиСписка" id="56">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Кнопки списка</v8:content>
+						</v8:item>
+					</Title>
+					<CommandSource>Item.СписокРасширений</CommandSource>
+					<ExtendedTooltip name="КнопкиСпискаРасширеннаяПодсказка" id="57" />
+					<ChildItems>
+						<ButtonGroup name="СписокРасширенийОбновитьИСохранить" id="96">
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Расширений обновить и сохранить</v8:content>
+								</v8:item>
+							</Title>
+							<ExtendedTooltip name="СписокРасширенийОбновитьИСохранитьРасширеннаяПодсказка" id="97" />
+							<ChildItems>
+								<Button name="СписокРасширенийОбновитьИзФайла" id="92">
+									<Type>CommandBarButton</Type>
+									<CommandName>0</CommandName>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Обновить из файла...</v8:content>
+										</v8:item>
+									</Title>
+									<ExtendedTooltip name="СписокРасширенийОбновитьИзФайлаРасширеннаяПодсказка" id="93" />
+								</Button>
+								<Button name="СписокРасширенийСохранитьКак" id="94">
+									<Type>CommandBarButton</Type>
+									<CommandName>0</CommandName>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Сохранить как...</v8:content>
+										</v8:item>
+									</Title>
+									<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
+									<ExtendedTooltip name="СписокРасширенийСохранитьКакРасширеннаяПодсказка" id="95" />
+								</Button>
+							</ChildItems>
+						</ButtonGroup>
+						<Button name="СписокРасширенийОбновить" id="68">
+							<Type>CommandBarButton</Type>
+							<Representation>Text</Representation>
+							<CommandName>0</CommandName>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Обновить</v8:content>
+								</v8:item>
+							</Title>
+							<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
+							<ExtendedTooltip name="СписокРасширенийОбновитьРасширеннаяПодсказка" id="69" />
+						</Button>
+					</ChildItems>
+				</ButtonGroup>
+				<Popup name="ПодменюВключитьРасширения" id="242">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Включить/выключить расширения</v8:content>
+						</v8:item>
+					</Title>
+					<ToolTip>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Включить/выключить выделенные расширения</v8:content>
+						</v8:item>
+					</ToolTip>
+					<Representation>Picture</Representation>
+					<ExtendedTooltip name="ПодменюВключитьРасширенияРасширеннаяПодсказка" id="243" />
+					<ChildItems>
+						<Button name="ВключитьРасширения" id="246">
+							<Type>CommandBarButton</Type>
+							<CommandName>0</CommandName>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Включить расширения</v8:content>
+								</v8:item>
+							</Title>
+							<ExtendedTooltip name="ВключитьРасширенияРасширеннаяПодсказка" id="247" />
+						</Button>
+						<Button name="ВыключитьРасширения" id="244">
+							<Type>CommandBarButton</Type>
+							<CommandName>0</CommandName>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Выключить расширения</v8:content>
+								</v8:item>
+							</Title>
+							<ExtendedTooltip name="ВыключитьРасширенияРасширеннаяПодсказка" id="245" />
+						</Button>
+					</ChildItems>
+				</Popup>
+				<Popup name="ПодменюПередаватьВПодчиненныеУзлыРИБ" id="236">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Передавать в подчиненные узлы РИБ</v8:content>
+						</v8:item>
+					</Title>
+					<ToolTip>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Включить/выключить передачу в подчиненные узлы РИБ для выделенных расширений</v8:content>
+						</v8:item>
+					</ToolTip>
+					<Representation>Picture</Representation>
+					<ExtendedTooltip name="ПодменюПередаватьВПодчиненныеУзлыРИБРасширеннаяПодсказка" id="237" />
+					<ChildItems>
+						<Button name="ВключитьПередачуВПодчиненныеУзлыРИБ" id="238">
+							<Type>CommandBarButton</Type>
+							<CommandName>0</CommandName>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Включить передачу в подчиненные узлы РИБ</v8:content>
+								</v8:item>
+							</Title>
+							<ExtendedTooltip name="ВключитьПередачуВПодчиненныеУзлыРИБРасширеннаяПодсказка" id="239" />
+						</Button>
+						<Button name="ВыключитьПередачуВПодчиненныеУзлыРИБ" id="240">
+							<Type>CommandBarButton</Type>
+							<CommandName>0</CommandName>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Выключить передачу в подчиненные узлы РИБ</v8:content>
+								</v8:item>
+							</Title>
+							<ExtendedTooltip name="ВыключитьПередачуВПодчиненныеУзлыРИБРасширеннаяПодсказка" id="241" />
+						</Button>
+					</ChildItems>
+				</Popup>
+				<Popup name="ПодменюБезопасныйРежим" id="230">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Безопасный режим</v8:content>
+						</v8:item>
+					</Title>
+					<ToolTip>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Включить/выключить безопасный режим для выделенных расширений</v8:content>
+						</v8:item>
+					</ToolTip>
+					<Representation>Picture</Representation>
+					<ExtendedTooltip name="ПодменюБезопасныйРежимРасширеннаяПодсказка" id="231" />
+					<ChildItems>
+						<Button name="ВключитьБезопасныйРежим" id="232">
+							<Type>CommandBarButton</Type>
+							<CommandName>0</CommandName>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Включить безопасный режим</v8:content>
+								</v8:item>
+							</Title>
+							<ExtendedTooltip name="ВключитьБезопасныйРежимРасширеннаяПодсказка" id="233" />
+						</Button>
+						<Button name="ВыключитьБезопасныйРежим" id="234">
+							<Type>CommandBarButton</Type>
+							<CommandName>0</CommandName>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Выключить безопасный режим</v8:content>
+								</v8:item>
+							</Title>
+							<ExtendedTooltip name="ВыключитьБезопасныйРежимРасширеннаяПодсказка" id="235" />
+						</Button>
+					</ChildItems>
+				</Popup>
+				<Button name="УстановитьОтветственного" id="262">
+					<Type>CommandBarButton</Type>
+					<Representation>Picture</Representation>
+					<CommandName>0</CommandName>
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Установить ответственного</v8:content>
+						</v8:item>
+					</Title>
+					<LocationInCommandBar>InCommandBarAndInAdditionalSubmenu</LocationInCommandBar>
+					<ExtendedTooltip name="УстановитьОтветственногоРасширеннаяПодсказка" id="263" />
+				</Button>
+				<Button name="ПроверитьВозможностьПримененияВсехРасширений" id="228">
+					<Type>CommandBarButton</Type>
+					<CommandName>0</CommandName>
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Проверить возможность применения всех расширений</v8:content>
+						</v8:item>
+					</Title>
+					<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
+					<ExtendedTooltip name="ПроверитьВозможностьПримененияВсехРасширенийРасширеннаяПодсказка" id="229" />
+				</Button>
+				<Button name="ФормаУстановленныеПатчи" id="177">
+					<Type>CommandBarButton</Type>
+					<CommandName>0</CommandName>
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Установленные исправления (патчи)</v8:content>
+						</v8:item>
+					</Title>
+					<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
+					<ExtendedTooltip name="ФормаУстановленныеПатчиРасширеннаяПодсказка" id="178" />
+				</Button>
+				<Button name="ЗапуститьОбновлениеПараметровРаботыРасширенийВФоне" id="159">
+					<Type>CommandBarButton</Type>
+					<UserVisible>
+						<xr:Common>false</xr:Common>
+					</UserVisible>
+					<CommandName>0</CommandName>
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Запустить обновление параметров работы расширений в фоне</v8:content>
+						</v8:item>
+					</Title>
+					<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
+					<ExtendedTooltip name="ЗапуститьОбновлениеПараметровРаботыРасширенийВФонеРасширеннаяПодсказка" id="160" />
+				</Button>
+				<Button name="ПоказатьОшибкиФоновогоОбновленияПараметровРаботыРасширений" id="220">
+					<Type>CommandBarButton</Type>
+					<UserVisible>
+						<xr:Common>false</xr:Common>
+					</UserVisible>
+					<CommandName>0</CommandName>
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Показать события фонового обновления параметров работы расширений</v8:content>
+						</v8:item>
+					</Title>
+					<ExtendedTooltip name="ПоказатьОшибкиФоновогоОбновленияПараметровРаботыРасширенийРасширеннаяПодсказка" id="221" />
+				</Button>
+				<Button name="УдалитьУстаревшиеПараметрыРаботыРасширений" id="131">
+					<Type>CommandBarButton</Type>
+					<UserVisible>
+						<xr:Common>false</xr:Common>
+					</UserVisible>
+					<CommandName>0</CommandName>
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Удалить устаревшие параметры работы расширений</v8:content>
+						</v8:item>
+					</Title>
+					<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
+					<ExtendedTooltip name="УдалитьУстаревшиеПараметрыРаботыРасширенийРасширеннаяПодсказка" id="132" />
+				</Button>
+				<SearchStringAddition name="СтрокаПоиск" id="225">
+					<AdditionSource>
+						<Item>СписокРасширений</Item>
+						<Type>SearchStringRepresentation</Type>
+					</AdditionSource>
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Поиск</v8:content>
+						</v8:item>
+					</Title>
+					<ContextMenu name="СтрокаПоискКонтекстноеМеню" id="226" />
+					<ExtendedTooltip name="СтрокаПоискРасширеннаяПодсказка" id="227" />
+				</SearchStringAddition>
+			</ChildItems>
+		</CommandBar>
+		<Pages name="СтраницыОбновление" id="101">
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Страницы обновление</v8:content>
+				</v8:item>
+			</Title>
+			<PagesRepresentation>None</PagesRepresentation>
+			<ExtendedTooltip name="СтраницыОбновлениеРасширеннаяПодсказка" id="102" />
+			<ChildItems>
+				<Page name="СтраницаСписокРасширений" id="108">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Страница список расширений</v8:content>
+						</v8:item>
+					</Title>
+					<Group>Vertical</Group>
+					<ScrollOnCompress>false</ScrollOnCompress>
+					<ExtendedTooltip name="СтраницаСписокРасширенийРасширеннаяПодсказка" id="109" />
+					<ChildItems>
+						<UsualGroup name="ГруппаПредупреждение" id="78">
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Предупреждение</v8:content>
+								</v8:item>
+							</Title>
+							<Group>HorizontalIfPossible</Group>
+							<VerticalAlign>Center</VerticalAlign>
+							<Behavior>Usual</Behavior>
+							<Representation>None</Representation>
+							<ShowTitle>false</ShowTitle>
+							<ExtendedTooltip name="ГруппаПредупреждениеРасширеннаяПодсказка" id="79" />
+							<ChildItems>
+								<PictureDecoration name="ПредупреждениеКартинка" id="80">
+									<Title formatted="false">
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Предупреждение картинка</v8:content>
+										</v8:item>
+									</Title>
+									<FileDragMode>AsFile</FileDragMode>
+									<ContextMenu name="ПредупреждениеКартинкаКонтекстноеМеню" id="81" />
+									<ExtendedTooltip name="ПредупреждениеКартинкаРасширеннаяПодсказка" id="82" />
+								</PictureDecoration>
+								<LabelDecoration name="ПредупреждениеОписание" id="83">
+									<AutoMaxWidth>false</AutoMaxWidth>
+									<HorizontalStretch>true</HorizontalStretch>
+									<Title formatted="true">
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Чтобы продолжить работу с учетом сделанных изменений, необходимо &lt;link 1&gt;перезапустить&lt;/&gt; приложение.</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ПредупреждениеОписаниеКонтекстноеМеню" id="84" />
+									<ExtendedTooltip name="ПредупреждениеОписаниеРасширеннаяПодсказка" id="85" />
+								</LabelDecoration>
+								<LabelDecoration name="ПредупреждениеОписание2" id="222">
+									<Visible>false</Visible>
+									<AutoMaxWidth>false</AutoMaxWidth>
+									<HorizontalStretch>true</HorizontalStretch>
+									<Title formatted="false">
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Чтобы использовать расширения области данных, требуется запустить сеанс с разделителями.
+Изменения расширений для пользователей области данных вступят в силу при их следующем входе в приложение.</v8:content>
+										</v8:item>
+									</Title>
+									<ContextMenu name="ПредупреждениеОписание2КонтекстноеМеню" id="223" />
+									<ExtendedTooltip name="ПредупреждениеОписание2РасширеннаяПодсказка" id="224" />
+								</LabelDecoration>
+							</ChildItems>
+						</UsualGroup>
+						<Table name="СписокРасширений" id="19">
+							<Representation>List</Representation>
+							<CommandBarLocation>None</CommandBarLocation>
+							<RowSelectionMode>Cell</RowSelectionMode>
+							<AutoInsertNewRow>true</AutoInsertNewRow>
+							<FileDragMode>AsFile</FileDragMode>
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Расширения</v8:content>
+								</v8:item>
+							</Title>
+							<RowFilter xsi:nil="true" />
+							<ContextMenu name="СписокРасширенийКонтекстноеМеню" id="20">
+								<Autofill>false</Autofill>
+								<ChildItems>
+									<Button name="СписокРасширенийКонтекстноеМенюДобавить" id="113">
+										<Type>CommandBarButton</Type>
+										<CommandName>0</CommandName>
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Добавить из файла...</v8:content>
+											</v8:item>
+										</Title>
+										<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюДобавитьРасширеннаяПодсказка" id="114" />
+									</Button>
+									<Button name="СписокРасширенийКонтекстноеМенюУдалить" id="115">
+										<Type>CommandBarButton</Type>
+										<CommandName>0</CommandName>
+										<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюУдалитьРасширеннаяПодсказка" id="116" />
+									</Button>
+									<Button name="СписокРасширенийКонтекстноеМенюОбновитьИзФайла" id="64">
+										<Type>CommandBarButton</Type>
+										<CommandName>0</CommandName>
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Обновить из файла...</v8:content>
+											</v8:item>
+										</Title>
+										<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюОбновитьИзФайлаРасширеннаяПодсказка" id="65" />
+									</Button>
+									<Button name="СписокРасширенийКонтекстноеМенюОбновить" id="138">
+										<Type>CommandBarButton</Type>
+										<CommandName>0</CommandName>
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Обновить</v8:content>
+											</v8:item>
+										</Title>
+										<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюОбновитьРасширеннаяПодсказка" id="139" />
+									</Button>
+									<ButtonGroup name="СписокРасширенийКонтекстноеМенюГруппа" id="119">
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Расширений контекстное меню группа</v8:content>
+											</v8:item>
+										</Title>
+										<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюГруппаРасширеннаяПодсказка" id="120" />
+										<ChildItems>
+											<Button name="СписокРасширенийКонтекстноеМенюВыделитьВсе" id="117">
+												<Type>CommandBarButton</Type>
+												<CommandName>0</CommandName>
+												<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюВыделитьВсеРасширеннаяПодсказка" id="118" />
+											</Button>
+										</ChildItems>
+									</ButtonGroup>
+									<Button name="СписокРасширенийКонтекстноеМенюСохранитьКак" id="66">
+										<Type>CommandBarButton</Type>
+										<CommandName>0</CommandName>
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Сохранить как...</v8:content>
+											</v8:item>
+										</Title>
+										<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюСохранитьКакРасширеннаяПодсказка" id="67" />
+									</Button>
+								</ChildItems>
+							</ContextMenu>
+							<AutoCommandBar name="СписокРасширенийКоманднаяПанель" id="21" />
+							<ExtendedTooltip name="СписокРасширенийРасширеннаяПодсказка" id="22" />
+							<SearchStringAddition name="СписокРасширенийСтрокаПоиска" id="23">
+								<AdditionSource>
+									<Item>СписокРасширений</Item>
+									<Type>SearchStringRepresentation</Type>
+								</AdditionSource>
+								<ContextMenu name="СписокРасширенийСтрокаПоискаКонтекстноеМеню" id="24" />
+								<ExtendedTooltip name="СписокРасширенийСтрокаПоискаРасширеннаяПодсказка" id="25" />
+							</SearchStringAddition>
+							<ViewStatusAddition name="СписокРасширенийСостояниеПросмотра" id="26">
+								<AdditionSource>
+									<Item>СписокРасширений</Item>
+									<Type>ViewStatusRepresentation</Type>
+								</AdditionSource>
+								<ContextMenu name="СписокРасширенийСостояниеПросмотраКонтекстноеМеню" id="27" />
+								<ExtendedTooltip name="СписокРасширенийСостояниеПросмотраРасширеннаяПодсказка" id="28" />
+							</ViewStatusAddition>
+							<SearchControlAddition name="СписокРасширенийУправлениеПоиском" id="29">
+								<AdditionSource>
+									<Item>СписокРасширений</Item>
+									<Type>SearchControl</Type>
+								</AdditionSource>
+								<ContextMenu name="СписокРасширенийУправлениеПоискомКонтекстноеМеню" id="30" />
+								<ExtendedTooltip name="СписокРасширенийУправлениеПоискомРасширеннаяПодсказка" id="31" />
+							</SearchControlAddition>
+							<ChildItems>
+								<CheckBoxField name="СписокРасширенийОбщее" id="168">
+									<ReadOnly>true</ReadOnly>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Общее</v8:content>
+										</v8:item>
+									</Title>
+									<ToolTip>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Общие расширения доступны во всех областях</v8:content>
+										</v8:item>
+									</ToolTip>
+									<EditMode>EnterOnInput</EditMode>
+									<AutoEditMode>true</AutoEditMode>
+									<ContextMenu name="СписокРасширенийОбщееКонтекстноеМеню" id="169" />
+									<ExtendedTooltip name="СписокРасширенийОбщееРасширеннаяПодсказка" id="170" />
+								</CheckBoxField>
+								<CheckBoxField name="СписокРасширенийПолученоИзГлавногоУзлаРИБ" id="171">
+									<ReadOnly>true</ReadOnly>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Получено из главного узла РИБ</v8:content>
+										</v8:item>
+									</Title>
+									<TitleLocation>None</TitleLocation>
+									<ToolTip>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Автоматически получено из главного узла РИБ</v8:content>
+										</v8:item>
+									</ToolTip>
+									<EditMode>EnterOnInput</EditMode>
+									<AutoEditMode>true</AutoEditMode>
+									<ContextMenu name="СписокРасширенийПолученоИзГлавногоУзлаРИБКонтекстноеМеню" id="172" />
+									<ExtendedTooltip name="СписокРасширенийПолученоИзГлавногоУзлаРИБРасширеннаяПодсказка" id="173" />
+								</CheckBoxField>
+								<CheckBoxField name="СписокРасширенийПодключать" id="174">
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Подключать</v8:content>
+										</v8:item>
+									</Title>
+									<TitleLocation>None</TitleLocation>
+									<ToolTip>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Подключать расширение при входе в приложение</v8:content>
+										</v8:item>
+									</ToolTip>
+									<EditMode>EnterOnInput</EditMode>
+									<AutoEditMode>true</AutoEditMode>
+									<ContextMenu name="СписокРасширенийПодключатьКонтекстноеМеню" id="175" />
+									<ExtendedTooltip name="СписокРасширенийПодключатьРасширеннаяПодсказка" id="176" />
+								</CheckBoxField>
+								<ColumnGroup name="СписокРасширенийНаименование" id="140">
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Расширений наименование</v8:content>
+										</v8:item>
+									</Title>
+									<Group>InCell</Group>
+									<ExtendedTooltip name="СписокРасширенийНаименованиеРасширеннаяПодсказка" id="141" />
+									<ChildItems>
+										<PictureField name="СписокРасширенийПодключено" id="142">
+											<Title>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>Подключено</v8:content>
+												</v8:item>
+											</Title>
+											<TitleLocation>None</TitleLocation>
+											<EditMode>EnterOnInput</EditMode>
+											<AutoEditMode>true</AutoEditMode>
+											<FileDragMode>AsFile</FileDragMode>
+											<ContextMenu name="СписокРасширенийПодключеноКонтекстноеМеню" id="143" />
+											<ExtendedTooltip name="СписокРасширенийПодключеноРасширеннаяПодсказка" id="144" />
+										</PictureField>
+										<InputField name="СписокРасширенийСиноним" id="53">
+											<ReadOnly>true</ReadOnly>
+											<Title>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>Наименование</v8:content>
+												</v8:item>
+											</Title>
+											<EditMode>EnterOnInput</EditMode>
+											<AutoEditMode>true</AutoEditMode>
+											<Width>42</Width>
+											<ContextMenu name="СписокРасширенийСинонимКонтекстноеМеню" id="54" />
+											<ExtendedTooltip name="СписокРасширенийСинонимРасширеннаяПодсказка" id="55" />
+										</InputField>
+									</ChildItems>
+								</ColumnGroup>
+								<InputField name="СписокРасширенийВерсия" id="38">
+									<ReadOnly>true</ReadOnly>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Версия</v8:content>
+										</v8:item>
+									</Title>
+									<EditMode>EnterOnInput</EditMode>
+									<AutoEditMode>true</AutoEditMode>
+									<Width>10</Width>
+									<ContextMenu name="СписокРасширенийВерсияКонтекстноеМеню" id="39" />
+									<ExtendedTooltip name="СписокРасширенийВерсияРасширеннаяПодсказка" id="40" />
+								</InputField>
+								<InputField name="СписокРасширенийНазначение" id="156">
+									<ReadOnly>true</ReadOnly>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Назначение</v8:content>
+										</v8:item>
+									</Title>
+									<ToolTip>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Определяет порядок применения расширения в порядке: Исправление, Дополнение, Адаптация.</v8:content>
+										</v8:item>
+									</ToolTip>
+									<EditMode>EnterOnInput</EditMode>
+									<AutoEditMode>true</AutoEditMode>
+									<ContextMenu name="СписокРасширенийНазначениеКонтекстноеМеню" id="157" />
+									<ExtendedTooltip name="СписокРасширенийНазначениеРасширеннаяПодсказка" id="158" />
+								</InputField>
+								<CheckBoxField name="СписокРасширенийПередаватьВПодчиненныеУзлыРИБ" id="165">
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Передавать в подчиненные узлы РИБ</v8:content>
+										</v8:item>
+									</Title>
+									<TitleLocation>None</TitleLocation>
+									<ToolTip>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Передавать в подчиненные узлы РИБ</v8:content>
+										</v8:item>
+									</ToolTip>
+									<EditMode>EnterOnInput</EditMode>
+									<AutoEditMode>true</AutoEditMode>
+									<ContextMenu name="СписокРасширенийПередаватьВПодчиненныеУзлыРИБКонтекстноеМеню" id="166" />
+									<ExtendedTooltip name="СписокРасширенийПередаватьВПодчиненныеУзлыРИБРасширеннаяПодсказка" id="167" />
+								</CheckBoxField>
+								<ColumnGroup name="СписокРасширенийГруппаБезопасныйРежим" id="136">
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Расширений группа безопасный режим</v8:content>
+										</v8:item>
+									</Title>
+									<Width>10</Width>
+									<Group>InCell</Group>
+									<ExtendedTooltip name="СписокРасширенийГруппаБезопасныйРежимРасширеннаяПодсказка" id="137" />
+									<ChildItems>
+										<CheckBoxField name="СписокРасширенийБезопасныйРежимФлаг" id="50">
+											<Title>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>Безопасный режим</v8:content>
+												</v8:item>
+											</Title>
+											<TitleLocation>None</TitleLocation>
+											<ToolTip>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>Безопасный режим</v8:content>
+												</v8:item>
+											</ToolTip>
+											<EditMode>EnterOnInput</EditMode>
+											<AutoEditMode>true</AutoEditMode>
+											<ContextMenu name="СписокРасширенийБезопасныйРежимФлагКонтекстноеМеню" id="51" />
+											<ExtendedTooltip name="СписокРасширенийБезопасныйРежимФлагРасширеннаяПодсказка" id="52" />
+										</CheckBoxField>
+										<InputField name="СписокРасширенийБезопасныйРежим" id="133">
+											<UserVisible>
+												<xr:Common>false</xr:Common>
+											</UserVisible>
+											<ReadOnly>true</ReadOnly>
+											<Title>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>Безопасный режим</v8:content>
+												</v8:item>
+											</Title>
+											<TitleLocation>None</TitleLocation>
+											<EditMode>EnterOnInput</EditMode>
+											<AutoEditMode>true</AutoEditMode>
+											<Width>7</Width>
+											<Format>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>БЛ=; БИ=</v8:content>
+												</v8:item>
+											</Format>
+											<EditFormat>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>БЛ=; БИ=</v8:content>
+												</v8:item>
+											</EditFormat>
+											<ContextMenu name="СписокРасширенийБезопасныйРежимКонтекстноеМеню" id="134" />
+											<ExtendedTooltip name="СписокРасширенийБезопасныйРежимРасширеннаяПодсказка" id="135" />
+										</InputField>
+									</ChildItems>
+								</ColumnGroup>
+								<InputField name="СписокРасширенийСостояниеПодключения" id="194">
+									<UserVisible>
+										<xr:Common>false</xr:Common>
+									</UserVisible>
+									<ReadOnly>true</ReadOnly>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Состояние подключения</v8:content>
+										</v8:item>
+									</Title>
+									<EditMode>EnterOnInput</EditMode>
+									<AutoEditMode>true</AutoEditMode>
+									<ContextMenu name="СписокРасширенийСостояниеПодключенияКонтекстноеМеню" id="195" />
+									<ExtendedTooltip name="СписокРасширенийСостояниеПодключенияРасширеннаяПодсказка" id="196" />
+								</InputField>
+								<InputField name="СписокРасширенийКонтрольнаяСумма" id="98">
+									<UserVisible>
+										<xr:Common>false</xr:Common>
+									</UserVisible>
+									<ReadOnly>true</ReadOnly>
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Контрольная сумма</v8:content>
+										</v8:item>
+									</Title>
+									<EditMode>EnterOnInput</EditMode>
+									<AutoEditMode>true</AutoEditMode>
+									<ContextMenu name="СписокРасширенийКонтрольнаяСуммаКонтекстноеМеню" id="99" />
+									<ExtendedTooltip name="СписокРасширенийКонтрольнаяСуммаРасширеннаяПодсказка" id="100" />
+								</InputField>
+								<InputField name="СписокРасширенийОтветственный" id="256">
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Ответственный</v8:content>
+										</v8:item>
+									</Title>
+									<ToolTip>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Ответственный за расширение</v8:content>
+										</v8:item>
+									</ToolTip>
+									<EditMode>EnterOnInput</EditMode>
+									<AutoEditMode>true</AutoEditMode>
+									<Width>45</Width>
+									<ContextMenu name="СписокРасширенийОтветственныйКонтекстноеМеню" id="257" />
+									<ExtendedTooltip name="СписокРасширенийОтветственныйРасширеннаяПодсказка" id="258" />
+								</InputField>
+								<PictureField name="СписокРасширенийЕстьКомментарий" id="259">
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Есть комментарий</v8:content>
+										</v8:item>
+									</Title>
+									<TitleLocation>None</TitleLocation>
+									<ToolTip>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Комментарий</v8:content>
+										</v8:item>
+									</ToolTip>
+									<EditMode>EnterOnInput</EditMode>
+									<AutoEditMode>true</AutoEditMode>
+									<ContextMenu name="СписокРасширенийЕстьКомментарийКонтекстноеМеню" id="260" />
+									<ExtendedTooltip name="СписокРасширенийЕстьКомментарийРасширеннаяПодсказка" id="261" />
+								</PictureField>
+							</ChildItems>
+						</Table>
+						<UsualGroup name="ГруппаЛегендаКомментарий" id="251">
+							<Title>
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Легенда комментарий</v8:content>
+								</v8:item>
+							</Title>
+							<Group>AlwaysHorizontal</Group>
+							<Representation>None</Representation>
+							<ShowTitle>false</ShowTitle>
+							<ExtendedTooltip name="ГруппаЛегендаКомментарийРасширеннаяПодсказка" id="252" />
+							<ChildItems>
+								<UsualGroup name="ГруппаЛегенда" id="197">
+									<Title>
+										<v8:item>
+											<v8:lang>ru</v8:lang>
+											<v8:content>Легенда</v8:content>
+										</v8:item>
+									</Title>
+									<Group>Vertical</Group>
+									<Behavior>Usual</Behavior>
+									<Representation>None</Representation>
+									<ShowTitle>false</ShowTitle>
+									<ExtendedTooltip name="ГруппаЛегендаРасширеннаяПодсказка" id="198" />
+									<ChildItems>
+										<UsualGroup name="ГруппаЛегендаПодключено" id="199">
+											<Title>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>Легенда подключено</v8:content>
+												</v8:item>
+											</Title>
+											<Group>AlwaysHorizontal</Group>
+											<Behavior>Usual</Behavior>
+											<Representation>None</Representation>
+											<ShowTitle>false</ShowTitle>
+											<ExtendedTooltip name="ГруппаЛегендаПодключеноРасширеннаяПодсказка" id="200" />
+											<ChildItems>
+												<PictureDecoration name="КартинкаПодключено" id="201">
+													<Title formatted="false">
+														<v8:item>
+															<v8:lang>ru</v8:lang>
+															<v8:content>Подключено</v8:content>
+														</v8:item>
+													</Title>
+													<FileDragMode>AsFile</FileDragMode>
+													<ContextMenu name="КартинкаПодключеноКонтекстноеМеню" id="202" />
+													<ExtendedTooltip name="КартинкаПодключеноРасширеннаяПодсказка" id="203" />
+												</PictureDecoration>
+												<LabelDecoration name="ЛегендаПодключено" id="181">
+													<Title formatted="false">
+														<v8:item>
+															<v8:lang>ru</v8:lang>
+															<v8:content>Расширение подключено</v8:content>
+														</v8:item>
+													</Title>
+													<ContextMenu name="ЛегендаПодключеноКонтекстноеМеню" id="182" />
+													<ExtendedTooltip name="ЛегендаПодключеноРасширеннаяПодсказка" id="183" />
+												</LabelDecoration>
+											</ChildItems>
+										</UsualGroup>
+										<UsualGroup name="ГруппаЛегендаБудетПодключено" id="204">
+											<Title>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>Легенда будет подключено</v8:content>
+												</v8:item>
+											</Title>
+											<Group>AlwaysHorizontal</Group>
+											<Behavior>Usual</Behavior>
+											<Representation>None</Representation>
+											<ShowTitle>false</ShowTitle>
+											<ExtendedTooltip name="ГруппаЛегендаБудетПодключеноРасширеннаяПодсказка" id="205" />
+											<ChildItems>
+												<PictureDecoration name="КартинкаБудетПодключено" id="206">
+													<Title formatted="false">
+														<v8:item>
+															<v8:lang>ru</v8:lang>
+															<v8:content>Будет подключено</v8:content>
+														</v8:item>
+													</Title>
+													<FileDragMode>AsFile</FileDragMode>
+													<ContextMenu name="КартинкаБудетПодключеноКонтекстноеМеню" id="207" />
+													<ExtendedTooltip name="КартинкаБудетПодключеноРасширеннаяПодсказка" id="208" />
+												</PictureDecoration>
+												<LabelDecoration name="ЛегендаБудетПодключено" id="209">
+													<Title formatted="false">
+														<v8:item>
+															<v8:lang>ru</v8:lang>
+															<v8:content>Будет подключено после перезапуска приложения</v8:content>
+														</v8:item>
+													</Title>
+													<ContextMenu name="ЛегендаБудетПодключеноКонтекстноеМеню" id="210" />
+													<ExtendedTooltip name="ЛегендаБудетПодключеноРасширеннаяПодсказка" id="211" />
+												</LabelDecoration>
+											</ChildItems>
+										</UsualGroup>
+										<UsualGroup name="ГруппаЛегендаОшибкаПодключения" id="212">
+											<Title>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>Легенда ошибка подключения</v8:content>
+												</v8:item>
+											</Title>
+											<Group>AlwaysHorizontal</Group>
+											<Behavior>Usual</Behavior>
+											<Representation>None</Representation>
+											<ShowTitle>false</ShowTitle>
+											<ExtendedTooltip name="ГруппаЛегендаОшибкаПодключенияРасширеннаяПодсказка" id="213" />
+											<ChildItems>
+												<PictureDecoration name="КартинкаОшибкаПодключения" id="214">
+													<Title formatted="false">
+														<v8:item>
+															<v8:lang>ru</v8:lang>
+															<v8:content>Ошибка подключения</v8:content>
+														</v8:item>
+													</Title>
+													<FileDragMode>AsFile</FileDragMode>
+													<ContextMenu name="КартинкаОшибкаПодключенияКонтекстноеМеню" id="215" />
+													<ExtendedTooltip name="КартинкаОшибкаПодключенияРасширеннаяПодсказка" id="216" />
+												</PictureDecoration>
+												<LabelDecoration name="ЛегендаОшибкаПодключения" id="217">
+													<Title formatted="false">
+														<v8:item>
+															<v8:lang>ru</v8:lang>
+															<v8:content>Не удалось подключить при входе в приложение</v8:content>
+														</v8:item>
+													</Title>
+													<ContextMenu name="ЛегендаОшибкаПодключенияКонтекстноеМеню" id="218" />
+													<ExtendedTooltip name="ЛегендаОшибкаПодключенияРасширеннаяПодсказка" id="219" />
+												</LabelDecoration>
+											</ChildItems>
+										</UsualGroup>
+									</ChildItems>
+								</UsualGroup>
+								<LabelDecoration name="ДекорацияОтступ" id="253">
+									<ContextMenu name="ДекорацияОтступКонтекстноеМеню" id="254" />
+									<ExtendedTooltip name="ДекорацияОтступРасширеннаяПодсказка" id="255" />
+								</LabelDecoration>
+								<InputField name="СписокРасширенийКомментарий" id="248">
+									<TitleLocation>Top</TitleLocation>
+									<AutoMaxWidth>false</AutoMaxWidth>
+									<VerticalStretch>false</VerticalStretch>
+									<MultiLine>true</MultiLine>
+									<ContextMenu name="СписокРасширенийКомментарийКонтекстноеМеню" id="249" />
+									<ExtendedTooltip name="СписокРасширенийКомментарийРасширеннаяПодсказка" id="250" />
+								</InputField>
+							</ChildItems>
+						</UsualGroup>
+					</ChildItems>
+				</Page>
+				<Page name="СтраницаДлительнаяОперация" id="103">
+					<Title>
+						<v8:item>
+							<v8:lang>ru</v8:lang>
+							<v8:content>Страница длительная операция</v8:content>
+						</v8:item>
+					</Title>
+					<Group>AlwaysHorizontal</Group>
+					<ScrollOnCompress>false</ScrollOnCompress>
+					<ExtendedTooltip name="СтраницаДлительнаяОперацияРасширеннаяПодсказка" id="104" />
+					<ChildItems>
+						<PictureDecoration name="ДлительнаяОперация" id="105">
+							<FileDragMode>AsFile</FileDragMode>
+							<ContextMenu name="ДлительнаяОперацияКонтекстноеМеню" id="106" />
+							<ExtendedTooltip name="ДлительнаяОперацияРасширеннаяПодсказка" id="107" />
+						</PictureDecoration>
+						<LabelDecoration name="ПожалуйстаПодождите" id="110">
+							<AutoMaxWidth>false</AutoMaxWidth>
+							<Height>3</Height>
+							<Title formatted="false">
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Выполняется подготовка расширений к использованию. Пожалуйста, подождите...</v8:content>
+								</v8:item>
+							</Title>
+							<VerticalAlign>Center</VerticalAlign>
+							<ContextMenu name="ПожалуйстаПодождитеКонтекстноеМеню" id="111" />
+							<ExtendedTooltip name="ПожалуйстаПодождитеРасширеннаяПодсказка" id="112" />
+						</LabelDecoration>
+					</ChildItems>
+				</Page>
+			</ChildItems>
+		</Pages>
+	</ChildItems>
+	<Attributes />
+	<BaseForm version="2.22">
+		<WindowOpeningMode>DontBlock</WindowOpeningMode>
+		<AutoURL>false</AutoURL>
+		<Group>Vertical</Group>
+		<CommandBarLocation>Top</CommandBarLocation>
+		<ShowCommandBar>true</ShowCommandBar>
+		<AutoCommandBar name="ФормаКоманднаяПанель" id="-1">
+			<Autofill>false</Autofill>
+		</AutoCommandBar>
+		<ChildItems>
+			<CommandBar name="КомандыФормы" id="150">
+				<Title>
+					<v8:item>
+						<v8:lang>ru</v8:lang>
+						<v8:content>Команды формы</v8:content>
+					</v8:item>
+				</Title>
+				<CommandSource>Form</CommandSource>
+				<ExtendedTooltip name="КомандыФормыРасширеннаяПодсказка" id="151" />
+				<ChildItems>
+					<Button name="СписокРасширенийДобавить" id="58">
+						<Type>CommandBarButton</Type>
+						<CommandName>0</CommandName>
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Добавить из файла...</v8:content>
+							</v8:item>
+						</Title>
+						<ExtendedTooltip name="СписокРасширенийДобавитьРасширеннаяПодсказка" id="59">
+							<Title formatted="false">
+								<v8:item>
+									<v8:lang>ru</v8:lang>
+									<v8:content>Добавить из файла на компьютере...</v8:content>
+								</v8:item>
+							</Title>
+						</ExtendedTooltip>
+					</Button>
+					<Button name="СписокРасширенийУдалить" id="60">
+						<Type>CommandBarButton</Type>
+						<CommandName>0</CommandName>
+						<LocationInCommandBar>InCommandBarAndInAdditionalSubmenu</LocationInCommandBar>
+						<ExtendedTooltip name="СписокРасширенийУдалитьРасширеннаяПодсказка" id="61" />
+					</Button>
+					<ButtonGroup name="КнопкиСписка" id="56">
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Кнопки списка</v8:content>
+							</v8:item>
+						</Title>
+						<CommandSource>Item.СписокРасширений</CommandSource>
+						<ExtendedTooltip name="КнопкиСпискаРасширеннаяПодсказка" id="57" />
+						<ChildItems>
+							<ButtonGroup name="СписокРасширенийОбновитьИСохранить" id="96">
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Расширений обновить и сохранить</v8:content>
+									</v8:item>
+								</Title>
+								<ExtendedTooltip name="СписокРасширенийОбновитьИСохранитьРасширеннаяПодсказка" id="97" />
+								<ChildItems>
+									<Button name="СписокРасширенийОбновитьИзФайла" id="92">
+										<Type>CommandBarButton</Type>
+										<CommandName>0</CommandName>
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Обновить из файла...</v8:content>
+											</v8:item>
+										</Title>
+										<ExtendedTooltip name="СписокРасширенийОбновитьИзФайлаРасширеннаяПодсказка" id="93" />
+									</Button>
+									<Button name="СписокРасширенийСохранитьКак" id="94">
+										<Type>CommandBarButton</Type>
+										<CommandName>0</CommandName>
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Сохранить как...</v8:content>
+											</v8:item>
+										</Title>
+										<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
+										<ExtendedTooltip name="СписокРасширенийСохранитьКакРасширеннаяПодсказка" id="95" />
+									</Button>
+								</ChildItems>
+							</ButtonGroup>
+							<Button name="СписокРасширенийОбновить" id="68">
+								<Type>CommandBarButton</Type>
+								<Representation>Text</Representation>
+								<CommandName>0</CommandName>
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Обновить</v8:content>
+									</v8:item>
+								</Title>
+								<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
+								<ExtendedTooltip name="СписокРасширенийОбновитьРасширеннаяПодсказка" id="69" />
+							</Button>
+						</ChildItems>
+					</ButtonGroup>
+					<Popup name="ПодменюВключитьРасширения" id="242">
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Включить/выключить расширения</v8:content>
+							</v8:item>
+						</Title>
+						<ToolTip>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Включить/выключить выделенные расширения</v8:content>
+							</v8:item>
+						</ToolTip>
+						<Representation>Picture</Representation>
+						<ExtendedTooltip name="ПодменюВключитьРасширенияРасширеннаяПодсказка" id="243" />
+						<ChildItems>
+							<Button name="ВключитьРасширения" id="246">
+								<Type>CommandBarButton</Type>
+								<CommandName>0</CommandName>
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Включить расширения</v8:content>
+									</v8:item>
+								</Title>
+								<ExtendedTooltip name="ВключитьРасширенияРасширеннаяПодсказка" id="247" />
+							</Button>
+							<Button name="ВыключитьРасширения" id="244">
+								<Type>CommandBarButton</Type>
+								<CommandName>0</CommandName>
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Выключить расширения</v8:content>
+									</v8:item>
+								</Title>
+								<ExtendedTooltip name="ВыключитьРасширенияРасширеннаяПодсказка" id="245" />
+							</Button>
+						</ChildItems>
+					</Popup>
+					<Popup name="ПодменюПередаватьВПодчиненныеУзлыРИБ" id="236">
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Передавать в подчиненные узлы РИБ</v8:content>
+							</v8:item>
+						</Title>
+						<ToolTip>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Включить/выключить передачу в подчиненные узлы РИБ для выделенных расширений</v8:content>
+							</v8:item>
+						</ToolTip>
+						<Representation>Picture</Representation>
+						<ExtendedTooltip name="ПодменюПередаватьВПодчиненныеУзлыРИБРасширеннаяПодсказка" id="237" />
+						<ChildItems>
+							<Button name="ВключитьПередачуВПодчиненныеУзлыРИБ" id="238">
+								<Type>CommandBarButton</Type>
+								<CommandName>0</CommandName>
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Включить передачу в подчиненные узлы РИБ</v8:content>
+									</v8:item>
+								</Title>
+								<ExtendedTooltip name="ВключитьПередачуВПодчиненныеУзлыРИБРасширеннаяПодсказка" id="239" />
+							</Button>
+							<Button name="ВыключитьПередачуВПодчиненныеУзлыРИБ" id="240">
+								<Type>CommandBarButton</Type>
+								<CommandName>0</CommandName>
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Выключить передачу в подчиненные узлы РИБ</v8:content>
+									</v8:item>
+								</Title>
+								<ExtendedTooltip name="ВыключитьПередачуВПодчиненныеУзлыРИБРасширеннаяПодсказка" id="241" />
+							</Button>
+						</ChildItems>
+					</Popup>
+					<Popup name="ПодменюБезопасныйРежим" id="230">
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Безопасный режим</v8:content>
+							</v8:item>
+						</Title>
+						<ToolTip>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Включить/выключить безопасный режим для выделенных расширений</v8:content>
+							</v8:item>
+						</ToolTip>
+						<Representation>Picture</Representation>
+						<ExtendedTooltip name="ПодменюБезопасныйРежимРасширеннаяПодсказка" id="231" />
+						<ChildItems>
+							<Button name="ВключитьБезопасныйРежим" id="232">
+								<Type>CommandBarButton</Type>
+								<CommandName>0</CommandName>
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Включить безопасный режим</v8:content>
+									</v8:item>
+								</Title>
+								<ExtendedTooltip name="ВключитьБезопасныйРежимРасширеннаяПодсказка" id="233" />
+							</Button>
+							<Button name="ВыключитьБезопасныйРежим" id="234">
+								<Type>CommandBarButton</Type>
+								<CommandName>0</CommandName>
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Выключить безопасный режим</v8:content>
+									</v8:item>
+								</Title>
+								<ExtendedTooltip name="ВыключитьБезопасныйРежимРасширеннаяПодсказка" id="235" />
+							</Button>
+						</ChildItems>
+					</Popup>
+					<Button name="УстановитьОтветственного" id="262">
+						<Type>CommandBarButton</Type>
+						<Representation>Picture</Representation>
+						<CommandName>0</CommandName>
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Установить ответственного</v8:content>
+							</v8:item>
+						</Title>
+						<LocationInCommandBar>InCommandBarAndInAdditionalSubmenu</LocationInCommandBar>
+						<ExtendedTooltip name="УстановитьОтветственногоРасширеннаяПодсказка" id="263" />
+					</Button>
+					<Button name="ПроверитьВозможностьПримененияВсехРасширений" id="228">
+						<Type>CommandBarButton</Type>
+						<CommandName>0</CommandName>
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Проверить возможность применения всех расширений</v8:content>
+							</v8:item>
+						</Title>
+						<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
+						<ExtendedTooltip name="ПроверитьВозможностьПримененияВсехРасширенийРасширеннаяПодсказка" id="229" />
+					</Button>
+					<Button name="ФормаУстановленныеПатчи" id="177">
+						<Type>CommandBarButton</Type>
+						<CommandName>0</CommandName>
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Установленные исправления (патчи)</v8:content>
+							</v8:item>
+						</Title>
+						<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
+						<ExtendedTooltip name="ФормаУстановленныеПатчиРасширеннаяПодсказка" id="178" />
+					</Button>
+					<Button name="ЗапуститьОбновлениеПараметровРаботыРасширенийВФоне" id="159">
+						<Type>CommandBarButton</Type>
+						<UserVisible>
+							<xr:Common>false</xr:Common>
+						</UserVisible>
+						<CommandName>0</CommandName>
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Запустить обновление параметров работы расширений в фоне</v8:content>
+							</v8:item>
+						</Title>
+						<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
+						<ExtendedTooltip name="ЗапуститьОбновлениеПараметровРаботыРасширенийВФонеРасширеннаяПодсказка" id="160" />
+					</Button>
+					<Button name="ПоказатьОшибкиФоновогоОбновленияПараметровРаботыРасширений" id="220">
+						<Type>CommandBarButton</Type>
+						<UserVisible>
+							<xr:Common>false</xr:Common>
+						</UserVisible>
+						<CommandName>0</CommandName>
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Показать события фонового обновления параметров работы расширений</v8:content>
+							</v8:item>
+						</Title>
+						<ExtendedTooltip name="ПоказатьОшибкиФоновогоОбновленияПараметровРаботыРасширенийРасширеннаяПодсказка" id="221" />
+					</Button>
+					<Button name="УдалитьУстаревшиеПараметрыРаботыРасширений" id="131">
+						<Type>CommandBarButton</Type>
+						<UserVisible>
+							<xr:Common>false</xr:Common>
+						</UserVisible>
+						<CommandName>0</CommandName>
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Удалить устаревшие параметры работы расширений</v8:content>
+							</v8:item>
+						</Title>
+						<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
+						<ExtendedTooltip name="УдалитьУстаревшиеПараметрыРаботыРасширенийРасширеннаяПодсказка" id="132" />
+					</Button>
+					<SearchStringAddition name="СтрокаПоиск" id="225">
+						<AdditionSource>
+							<Item>СписокРасширений</Item>
+							<Type>SearchStringRepresentation</Type>
+						</AdditionSource>
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Поиск</v8:content>
+							</v8:item>
+						</Title>
+						<ContextMenu name="СтрокаПоискКонтекстноеМеню" id="226" />
+						<ExtendedTooltip name="СтрокаПоискРасширеннаяПодсказка" id="227" />
+					</SearchStringAddition>
+				</ChildItems>
+			</CommandBar>
+			<Pages name="СтраницыОбновление" id="101">
+				<Title>
+					<v8:item>
+						<v8:lang>ru</v8:lang>
+						<v8:content>Страницы обновление</v8:content>
+					</v8:item>
+				</Title>
+				<PagesRepresentation>None</PagesRepresentation>
+				<ExtendedTooltip name="СтраницыОбновлениеРасширеннаяПодсказка" id="102" />
+				<ChildItems>
+					<Page name="СтраницаСписокРасширений" id="108">
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Страница список расширений</v8:content>
+							</v8:item>
+						</Title>
+						<Group>Vertical</Group>
+						<ScrollOnCompress>false</ScrollOnCompress>
+						<ExtendedTooltip name="СтраницаСписокРасширенийРасширеннаяПодсказка" id="109" />
+						<ChildItems>
+							<UsualGroup name="ГруппаПредупреждение" id="78">
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Предупреждение</v8:content>
+									</v8:item>
+								</Title>
+								<Group>HorizontalIfPossible</Group>
+								<VerticalAlign>Center</VerticalAlign>
+								<Behavior>Usual</Behavior>
+								<Representation>None</Representation>
+								<ShowTitle>false</ShowTitle>
+								<ExtendedTooltip name="ГруппаПредупреждениеРасширеннаяПодсказка" id="79" />
+								<ChildItems>
+									<PictureDecoration name="ПредупреждениеКартинка" id="80">
+										<Title formatted="false">
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Предупреждение картинка</v8:content>
+											</v8:item>
+										</Title>
+										<FileDragMode>AsFile</FileDragMode>
+										<ContextMenu name="ПредупреждениеКартинкаКонтекстноеМеню" id="81" />
+										<ExtendedTooltip name="ПредупреждениеКартинкаРасширеннаяПодсказка" id="82" />
+									</PictureDecoration>
+									<LabelDecoration name="ПредупреждениеОписание" id="83">
+										<AutoMaxWidth>false</AutoMaxWidth>
+										<HorizontalStretch>true</HorizontalStretch>
+										<Title formatted="true">
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Чтобы продолжить работу с учетом сделанных изменений, необходимо &lt;link 1&gt;перезапустить&lt;/&gt; приложение.</v8:content>
+											</v8:item>
+										</Title>
+										<ContextMenu name="ПредупреждениеОписаниеКонтекстноеМеню" id="84" />
+										<ExtendedTooltip name="ПредупреждениеОписаниеРасширеннаяПодсказка" id="85" />
+									</LabelDecoration>
+									<LabelDecoration name="ПредупреждениеОписание2" id="222">
+										<Visible>false</Visible>
+										<AutoMaxWidth>false</AutoMaxWidth>
+										<HorizontalStretch>true</HorizontalStretch>
+										<Title formatted="false">
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Чтобы использовать расширения области данных, требуется запустить сеанс с разделителями.
+Изменения расширений для пользователей области данных вступят в силу при их следующем входе в приложение.</v8:content>
+											</v8:item>
+										</Title>
+										<ContextMenu name="ПредупреждениеОписание2КонтекстноеМеню" id="223" />
+										<ExtendedTooltip name="ПредупреждениеОписание2РасширеннаяПодсказка" id="224" />
+									</LabelDecoration>
+								</ChildItems>
+							</UsualGroup>
+							<Table name="СписокРасширений" id="19">
+								<Representation>List</Representation>
+								<CommandBarLocation>None</CommandBarLocation>
+								<RowSelectionMode>Cell</RowSelectionMode>
+								<AutoInsertNewRow>true</AutoInsertNewRow>
+								<FileDragMode>AsFile</FileDragMode>
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Расширения</v8:content>
+									</v8:item>
+								</Title>
+								<RowFilter xsi:nil="true" />
+								<ContextMenu name="СписокРасширенийКонтекстноеМеню" id="20">
+									<Autofill>false</Autofill>
+									<ChildItems>
+										<Button name="СписокРасширенийКонтекстноеМенюДобавить" id="113">
+											<Type>CommandBarButton</Type>
+											<CommandName>0</CommandName>
+											<Title>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>Добавить из файла...</v8:content>
+												</v8:item>
+											</Title>
+											<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюДобавитьРасширеннаяПодсказка" id="114" />
+										</Button>
+										<Button name="СписокРасширенийКонтекстноеМенюУдалить" id="115">
+											<Type>CommandBarButton</Type>
+											<CommandName>0</CommandName>
+											<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюУдалитьРасширеннаяПодсказка" id="116" />
+										</Button>
+										<Button name="СписокРасширенийКонтекстноеМенюОбновитьИзФайла" id="64">
+											<Type>CommandBarButton</Type>
+											<CommandName>0</CommandName>
+											<Title>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>Обновить из файла...</v8:content>
+												</v8:item>
+											</Title>
+											<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюОбновитьИзФайлаРасширеннаяПодсказка" id="65" />
+										</Button>
+										<Button name="СписокРасширенийКонтекстноеМенюОбновить" id="138">
+											<Type>CommandBarButton</Type>
+											<CommandName>0</CommandName>
+											<Title>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>Обновить</v8:content>
+												</v8:item>
+											</Title>
+											<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюОбновитьРасширеннаяПодсказка" id="139" />
+										</Button>
+										<ButtonGroup name="СписокРасширенийКонтекстноеМенюГруппа" id="119">
+											<Title>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>Расширений контекстное меню группа</v8:content>
+												</v8:item>
+											</Title>
+											<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюГруппаРасширеннаяПодсказка" id="120" />
+											<ChildItems>
+												<Button name="СписокРасширенийКонтекстноеМенюВыделитьВсе" id="117">
+													<Type>CommandBarButton</Type>
+													<CommandName>0</CommandName>
+													<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюВыделитьВсеРасширеннаяПодсказка" id="118" />
+												</Button>
+											</ChildItems>
+										</ButtonGroup>
+										<Button name="СписокРасширенийКонтекстноеМенюСохранитьКак" id="66">
+											<Type>CommandBarButton</Type>
+											<CommandName>0</CommandName>
+											<Title>
+												<v8:item>
+													<v8:lang>ru</v8:lang>
+													<v8:content>Сохранить как...</v8:content>
+												</v8:item>
+											</Title>
+											<ExtendedTooltip name="СписокРасширенийКонтекстноеМенюСохранитьКакРасширеннаяПодсказка" id="67" />
+										</Button>
+									</ChildItems>
+								</ContextMenu>
+								<AutoCommandBar name="СписокРасширенийКоманднаяПанель" id="21" />
+								<ExtendedTooltip name="СписокРасширенийРасширеннаяПодсказка" id="22" />
+								<SearchStringAddition name="СписокРасширенийСтрокаПоиска" id="23">
+									<AdditionSource>
+										<Item>СписокРасширений</Item>
+										<Type>SearchStringRepresentation</Type>
+									</AdditionSource>
+									<ContextMenu name="СписокРасширенийСтрокаПоискаКонтекстноеМеню" id="24" />
+									<ExtendedTooltip name="СписокРасширенийСтрокаПоискаРасширеннаяПодсказка" id="25" />
+								</SearchStringAddition>
+								<ViewStatusAddition name="СписокРасширенийСостояниеПросмотра" id="26">
+									<AdditionSource>
+										<Item>СписокРасширений</Item>
+										<Type>ViewStatusRepresentation</Type>
+									</AdditionSource>
+									<ContextMenu name="СписокРасширенийСостояниеПросмотраКонтекстноеМеню" id="27" />
+									<ExtendedTooltip name="СписокРасширенийСостояниеПросмотраРасширеннаяПодсказка" id="28" />
+								</ViewStatusAddition>
+								<SearchControlAddition name="СписокРасширенийУправлениеПоиском" id="29">
+									<AdditionSource>
+										<Item>СписокРасширений</Item>
+										<Type>SearchControl</Type>
+									</AdditionSource>
+									<ContextMenu name="СписокРасширенийУправлениеПоискомКонтекстноеМеню" id="30" />
+									<ExtendedTooltip name="СписокРасширенийУправлениеПоискомРасширеннаяПодсказка" id="31" />
+								</SearchControlAddition>
+								<ChildItems>
+									<CheckBoxField name="СписокРасширенийОбщее" id="168">
+										<ReadOnly>true</ReadOnly>
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Общее</v8:content>
+											</v8:item>
+										</Title>
+										<ToolTip>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Общие расширения доступны во всех областях</v8:content>
+											</v8:item>
+										</ToolTip>
+										<EditMode>EnterOnInput</EditMode>
+										<AutoEditMode>true</AutoEditMode>
+										<ContextMenu name="СписокРасширенийОбщееКонтекстноеМеню" id="169" />
+										<ExtendedTooltip name="СписокРасширенийОбщееРасширеннаяПодсказка" id="170" />
+									</CheckBoxField>
+									<CheckBoxField name="СписокРасширенийПолученоИзГлавногоУзлаРИБ" id="171">
+										<ReadOnly>true</ReadOnly>
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Получено из главного узла РИБ</v8:content>
+											</v8:item>
+										</Title>
+										<TitleLocation>None</TitleLocation>
+										<ToolTip>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Автоматически получено из главного узла РИБ</v8:content>
+											</v8:item>
+										</ToolTip>
+										<EditMode>EnterOnInput</EditMode>
+										<AutoEditMode>true</AutoEditMode>
+										<ContextMenu name="СписокРасширенийПолученоИзГлавногоУзлаРИБКонтекстноеМеню" id="172" />
+										<ExtendedTooltip name="СписокРасширенийПолученоИзГлавногоУзлаРИБРасширеннаяПодсказка" id="173" />
+									</CheckBoxField>
+									<CheckBoxField name="СписокРасширенийПодключать" id="174">
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Подключать</v8:content>
+											</v8:item>
+										</Title>
+										<TitleLocation>None</TitleLocation>
+										<ToolTip>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Подключать расширение при входе в приложение</v8:content>
+											</v8:item>
+										</ToolTip>
+										<EditMode>EnterOnInput</EditMode>
+										<AutoEditMode>true</AutoEditMode>
+										<ContextMenu name="СписокРасширенийПодключатьКонтекстноеМеню" id="175" />
+										<ExtendedTooltip name="СписокРасширенийПодключатьРасширеннаяПодсказка" id="176" />
+									</CheckBoxField>
+									<ColumnGroup name="СписокРасширенийНаименование" id="140">
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Расширений наименование</v8:content>
+											</v8:item>
+										</Title>
+										<Group>InCell</Group>
+										<ExtendedTooltip name="СписокРасширенийНаименованиеРасширеннаяПодсказка" id="141" />
+										<ChildItems>
+											<PictureField name="СписокРасширенийПодключено" id="142">
+												<Title>
+													<v8:item>
+														<v8:lang>ru</v8:lang>
+														<v8:content>Подключено</v8:content>
+													</v8:item>
+												</Title>
+												<TitleLocation>None</TitleLocation>
+												<EditMode>EnterOnInput</EditMode>
+												<AutoEditMode>true</AutoEditMode>
+												<FileDragMode>AsFile</FileDragMode>
+												<ContextMenu name="СписокРасширенийПодключеноКонтекстноеМеню" id="143" />
+												<ExtendedTooltip name="СписокРасширенийПодключеноРасширеннаяПодсказка" id="144" />
+											</PictureField>
+											<InputField name="СписокРасширенийСиноним" id="53">
+												<ReadOnly>true</ReadOnly>
+												<Title>
+													<v8:item>
+														<v8:lang>ru</v8:lang>
+														<v8:content>Наименование</v8:content>
+													</v8:item>
+												</Title>
+												<EditMode>EnterOnInput</EditMode>
+												<AutoEditMode>true</AutoEditMode>
+												<Width>42</Width>
+												<ContextMenu name="СписокРасширенийСинонимКонтекстноеМеню" id="54" />
+												<ExtendedTooltip name="СписокРасширенийСинонимРасширеннаяПодсказка" id="55" />
+											</InputField>
+										</ChildItems>
+									</ColumnGroup>
+									<InputField name="СписокРасширенийВерсия" id="38">
+										<ReadOnly>true</ReadOnly>
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Версия</v8:content>
+											</v8:item>
+										</Title>
+										<EditMode>EnterOnInput</EditMode>
+										<AutoEditMode>true</AutoEditMode>
+										<Width>10</Width>
+										<ContextMenu name="СписокРасширенийВерсияКонтекстноеМеню" id="39" />
+										<ExtendedTooltip name="СписокРасширенийВерсияРасширеннаяПодсказка" id="40" />
+									</InputField>
+									<InputField name="СписокРасширенийНазначение" id="156">
+										<ReadOnly>true</ReadOnly>
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Назначение</v8:content>
+											</v8:item>
+										</Title>
+										<ToolTip>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Определяет порядок применения расширения в порядке: Исправление, Дополнение, Адаптация.</v8:content>
+											</v8:item>
+										</ToolTip>
+										<EditMode>EnterOnInput</EditMode>
+										<AutoEditMode>true</AutoEditMode>
+										<ContextMenu name="СписокРасширенийНазначениеКонтекстноеМеню" id="157" />
+										<ExtendedTooltip name="СписокРасширенийНазначениеРасширеннаяПодсказка" id="158" />
+									</InputField>
+									<CheckBoxField name="СписокРасширенийПередаватьВПодчиненныеУзлыРИБ" id="165">
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Передавать в подчиненные узлы РИБ</v8:content>
+											</v8:item>
+										</Title>
+										<TitleLocation>None</TitleLocation>
+										<ToolTip>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Передавать в подчиненные узлы РИБ</v8:content>
+											</v8:item>
+										</ToolTip>
+										<EditMode>EnterOnInput</EditMode>
+										<AutoEditMode>true</AutoEditMode>
+										<ContextMenu name="СписокРасширенийПередаватьВПодчиненныеУзлыРИБКонтекстноеМеню" id="166" />
+										<ExtendedTooltip name="СписокРасширенийПередаватьВПодчиненныеУзлыРИБРасширеннаяПодсказка" id="167" />
+									</CheckBoxField>
+									<ColumnGroup name="СписокРасширенийГруппаБезопасныйРежим" id="136">
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Расширений группа безопасный режим</v8:content>
+											</v8:item>
+										</Title>
+										<Width>10</Width>
+										<Group>InCell</Group>
+										<ExtendedTooltip name="СписокРасширенийГруппаБезопасныйРежимРасширеннаяПодсказка" id="137" />
+										<ChildItems>
+											<CheckBoxField name="СписокРасширенийБезопасныйРежимФлаг" id="50">
+												<Title>
+													<v8:item>
+														<v8:lang>ru</v8:lang>
+														<v8:content>Безопасный режим</v8:content>
+													</v8:item>
+												</Title>
+												<TitleLocation>None</TitleLocation>
+												<ToolTip>
+													<v8:item>
+														<v8:lang>ru</v8:lang>
+														<v8:content>Безопасный режим</v8:content>
+													</v8:item>
+												</ToolTip>
+												<EditMode>EnterOnInput</EditMode>
+												<AutoEditMode>true</AutoEditMode>
+												<ContextMenu name="СписокРасширенийБезопасныйРежимФлагКонтекстноеМеню" id="51" />
+												<ExtendedTooltip name="СписокРасширенийБезопасныйРежимФлагРасширеннаяПодсказка" id="52" />
+											</CheckBoxField>
+											<InputField name="СписокРасширенийБезопасныйРежим" id="133">
+												<UserVisible>
+													<xr:Common>false</xr:Common>
+												</UserVisible>
+												<ReadOnly>true</ReadOnly>
+												<Title>
+													<v8:item>
+														<v8:lang>ru</v8:lang>
+														<v8:content>Безопасный режим</v8:content>
+													</v8:item>
+												</Title>
+												<TitleLocation>None</TitleLocation>
+												<EditMode>EnterOnInput</EditMode>
+												<AutoEditMode>true</AutoEditMode>
+												<Width>7</Width>
+												<Format>
+													<v8:item>
+														<v8:lang>ru</v8:lang>
+														<v8:content>БЛ=; БИ=</v8:content>
+													</v8:item>
+												</Format>
+												<EditFormat>
+													<v8:item>
+														<v8:lang>ru</v8:lang>
+														<v8:content>БЛ=; БИ=</v8:content>
+													</v8:item>
+												</EditFormat>
+												<ContextMenu name="СписокРасширенийБезопасныйРежимКонтекстноеМеню" id="134" />
+												<ExtendedTooltip name="СписокРасширенийБезопасныйРежимРасширеннаяПодсказка" id="135" />
+											</InputField>
+										</ChildItems>
+									</ColumnGroup>
+									<InputField name="СписокРасширенийСостояниеПодключения" id="194">
+										<UserVisible>
+											<xr:Common>false</xr:Common>
+										</UserVisible>
+										<ReadOnly>true</ReadOnly>
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Состояние подключения</v8:content>
+											</v8:item>
+										</Title>
+										<EditMode>EnterOnInput</EditMode>
+										<AutoEditMode>true</AutoEditMode>
+										<ContextMenu name="СписокРасширенийСостояниеПодключенияКонтекстноеМеню" id="195" />
+										<ExtendedTooltip name="СписокРасширенийСостояниеПодключенияРасширеннаяПодсказка" id="196" />
+									</InputField>
+									<InputField name="СписокРасширенийКонтрольнаяСумма" id="98">
+										<UserVisible>
+											<xr:Common>false</xr:Common>
+										</UserVisible>
+										<ReadOnly>true</ReadOnly>
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Контрольная сумма</v8:content>
+											</v8:item>
+										</Title>
+										<EditMode>EnterOnInput</EditMode>
+										<AutoEditMode>true</AutoEditMode>
+										<ContextMenu name="СписокРасширенийКонтрольнаяСуммаКонтекстноеМеню" id="99" />
+										<ExtendedTooltip name="СписокРасширенийКонтрольнаяСуммаРасширеннаяПодсказка" id="100" />
+									</InputField>
+									<InputField name="СписокРасширенийОтветственный" id="256">
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Ответственный</v8:content>
+											</v8:item>
+										</Title>
+										<ToolTip>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Ответственный за расширение</v8:content>
+											</v8:item>
+										</ToolTip>
+										<EditMode>EnterOnInput</EditMode>
+										<AutoEditMode>true</AutoEditMode>
+										<Width>45</Width>
+										<ContextMenu name="СписокРасширенийОтветственныйКонтекстноеМеню" id="257" />
+										<ExtendedTooltip name="СписокРасширенийОтветственныйРасширеннаяПодсказка" id="258" />
+									</InputField>
+									<PictureField name="СписокРасширенийЕстьКомментарий" id="259">
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Есть комментарий</v8:content>
+											</v8:item>
+										</Title>
+										<TitleLocation>None</TitleLocation>
+										<ToolTip>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Комментарий</v8:content>
+											</v8:item>
+										</ToolTip>
+										<EditMode>EnterOnInput</EditMode>
+										<AutoEditMode>true</AutoEditMode>
+										<ContextMenu name="СписокРасширенийЕстьКомментарийКонтекстноеМеню" id="260" />
+										<ExtendedTooltip name="СписокРасширенийЕстьКомментарийРасширеннаяПодсказка" id="261" />
+									</PictureField>
+								</ChildItems>
+							</Table>
+							<UsualGroup name="ГруппаЛегендаКомментарий" id="251">
+								<Title>
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Легенда комментарий</v8:content>
+									</v8:item>
+								</Title>
+								<Group>AlwaysHorizontal</Group>
+								<Representation>None</Representation>
+								<ShowTitle>false</ShowTitle>
+								<ExtendedTooltip name="ГруппаЛегендаКомментарийРасширеннаяПодсказка" id="252" />
+								<ChildItems>
+									<UsualGroup name="ГруппаЛегенда" id="197">
+										<Title>
+											<v8:item>
+												<v8:lang>ru</v8:lang>
+												<v8:content>Легенда</v8:content>
+											</v8:item>
+										</Title>
+										<Group>Vertical</Group>
+										<Behavior>Usual</Behavior>
+										<Representation>None</Representation>
+										<ShowTitle>false</ShowTitle>
+										<ExtendedTooltip name="ГруппаЛегендаРасширеннаяПодсказка" id="198" />
+										<ChildItems>
+											<UsualGroup name="ГруппаЛегендаПодключено" id="199">
+												<Title>
+													<v8:item>
+														<v8:lang>ru</v8:lang>
+														<v8:content>Легенда подключено</v8:content>
+													</v8:item>
+												</Title>
+												<Group>AlwaysHorizontal</Group>
+												<Behavior>Usual</Behavior>
+												<Representation>None</Representation>
+												<ShowTitle>false</ShowTitle>
+												<ExtendedTooltip name="ГруппаЛегендаПодключеноРасширеннаяПодсказка" id="200" />
+												<ChildItems>
+													<PictureDecoration name="КартинкаПодключено" id="201">
+														<Title formatted="false">
+															<v8:item>
+																<v8:lang>ru</v8:lang>
+																<v8:content>Подключено</v8:content>
+															</v8:item>
+														</Title>
+														<FileDragMode>AsFile</FileDragMode>
+														<ContextMenu name="КартинкаПодключеноКонтекстноеМеню" id="202" />
+														<ExtendedTooltip name="КартинкаПодключеноРасширеннаяПодсказка" id="203" />
+													</PictureDecoration>
+													<LabelDecoration name="ЛегендаПодключено" id="181">
+														<Title formatted="false">
+															<v8:item>
+																<v8:lang>ru</v8:lang>
+																<v8:content>Расширение подключено</v8:content>
+															</v8:item>
+														</Title>
+														<ContextMenu name="ЛегендаПодключеноКонтекстноеМеню" id="182" />
+														<ExtendedTooltip name="ЛегендаПодключеноРасширеннаяПодсказка" id="183" />
+													</LabelDecoration>
+												</ChildItems>
+											</UsualGroup>
+											<UsualGroup name="ГруппаЛегендаБудетПодключено" id="204">
+												<Title>
+													<v8:item>
+														<v8:lang>ru</v8:lang>
+														<v8:content>Легенда будет подключено</v8:content>
+													</v8:item>
+												</Title>
+												<Group>AlwaysHorizontal</Group>
+												<Behavior>Usual</Behavior>
+												<Representation>None</Representation>
+												<ShowTitle>false</ShowTitle>
+												<ExtendedTooltip name="ГруппаЛегендаБудетПодключеноРасширеннаяПодсказка" id="205" />
+												<ChildItems>
+													<PictureDecoration name="КартинкаБудетПодключено" id="206">
+														<Title formatted="false">
+															<v8:item>
+																<v8:lang>ru</v8:lang>
+																<v8:content>Будет подключено</v8:content>
+															</v8:item>
+														</Title>
+														<FileDragMode>AsFile</FileDragMode>
+														<ContextMenu name="КартинкаБудетПодключеноКонтекстноеМеню" id="207" />
+														<ExtendedTooltip name="КартинкаБудетПодключеноРасширеннаяПодсказка" id="208" />
+													</PictureDecoration>
+													<LabelDecoration name="ЛегендаБудетПодключено" id="209">
+														<Title formatted="false">
+															<v8:item>
+																<v8:lang>ru</v8:lang>
+																<v8:content>Будет подключено после перезапуска приложения</v8:content>
+															</v8:item>
+														</Title>
+														<ContextMenu name="ЛегендаБудетПодключеноКонтекстноеМеню" id="210" />
+														<ExtendedTooltip name="ЛегендаБудетПодключеноРасширеннаяПодсказка" id="211" />
+													</LabelDecoration>
+												</ChildItems>
+											</UsualGroup>
+											<UsualGroup name="ГруппаЛегендаОшибкаПодключения" id="212">
+												<Title>
+													<v8:item>
+														<v8:lang>ru</v8:lang>
+														<v8:content>Легенда ошибка подключения</v8:content>
+													</v8:item>
+												</Title>
+												<Group>AlwaysHorizontal</Group>
+												<Behavior>Usual</Behavior>
+												<Representation>None</Representation>
+												<ShowTitle>false</ShowTitle>
+												<ExtendedTooltip name="ГруппаЛегендаОшибкаПодключенияРасширеннаяПодсказка" id="213" />
+												<ChildItems>
+													<PictureDecoration name="КартинкаОшибкаПодключения" id="214">
+														<Title formatted="false">
+															<v8:item>
+																<v8:lang>ru</v8:lang>
+																<v8:content>Ошибка подключения</v8:content>
+															</v8:item>
+														</Title>
+														<FileDragMode>AsFile</FileDragMode>
+														<ContextMenu name="КартинкаОшибкаПодключенияКонтекстноеМеню" id="215" />
+														<ExtendedTooltip name="КартинкаОшибкаПодключенияРасширеннаяПодсказка" id="216" />
+													</PictureDecoration>
+													<LabelDecoration name="ЛегендаОшибкаПодключения" id="217">
+														<Title formatted="false">
+															<v8:item>
+																<v8:lang>ru</v8:lang>
+																<v8:content>Не удалось подключить при входе в приложение</v8:content>
+															</v8:item>
+														</Title>
+														<ContextMenu name="ЛегендаОшибкаПодключенияКонтекстноеМеню" id="218" />
+														<ExtendedTooltip name="ЛегендаОшибкаПодключенияРасширеннаяПодсказка" id="219" />
+													</LabelDecoration>
+												</ChildItems>
+											</UsualGroup>
+										</ChildItems>
+									</UsualGroup>
+									<LabelDecoration name="ДекорацияОтступ" id="253">
+										<ContextMenu name="ДекорацияОтступКонтекстноеМеню" id="254" />
+										<ExtendedTooltip name="ДекорацияОтступРасширеннаяПодсказка" id="255" />
+									</LabelDecoration>
+									<InputField name="СписокРасширенийКомментарий" id="248">
+										<TitleLocation>Top</TitleLocation>
+										<AutoMaxWidth>false</AutoMaxWidth>
+										<VerticalStretch>false</VerticalStretch>
+										<MultiLine>true</MultiLine>
+										<ContextMenu name="СписокРасширенийКомментарийКонтекстноеМеню" id="249" />
+										<ExtendedTooltip name="СписокРасширенийКомментарийРасширеннаяПодсказка" id="250" />
+									</InputField>
+								</ChildItems>
+							</UsualGroup>
+						</ChildItems>
+					</Page>
+					<Page name="СтраницаДлительнаяОперация" id="103">
+						<Title>
+							<v8:item>
+								<v8:lang>ru</v8:lang>
+								<v8:content>Страница длительная операция</v8:content>
+							</v8:item>
+						</Title>
+						<Group>AlwaysHorizontal</Group>
+						<ScrollOnCompress>false</ScrollOnCompress>
+						<ExtendedTooltip name="СтраницаДлительнаяОперацияРасширеннаяПодсказка" id="104" />
+						<ChildItems>
+							<PictureDecoration name="ДлительнаяОперация" id="105">
+								<FileDragMode>AsFile</FileDragMode>
+								<ContextMenu name="ДлительнаяОперацияКонтекстноеМеню" id="106" />
+								<ExtendedTooltip name="ДлительнаяОперацияРасширеннаяПодсказка" id="107" />
+							</PictureDecoration>
+							<LabelDecoration name="ПожалуйстаПодождите" id="110">
+								<AutoMaxWidth>false</AutoMaxWidth>
+								<Height>3</Height>
+								<Title formatted="false">
+									<v8:item>
+										<v8:lang>ru</v8:lang>
+										<v8:content>Выполняется подготовка расширений к использованию. Пожалуйста, подождите...</v8:content>
+									</v8:item>
+								</Title>
+								<VerticalAlign>Center</VerticalAlign>
+								<ContextMenu name="ПожалуйстаПодождитеКонтекстноеМеню" id="111" />
+								<ExtendedTooltip name="ПожалуйстаПодождитеРасширеннаяПодсказка" id="112" />
+							</LabelDecoration>
+						</ChildItems>
+					</Page>
+				</ChildItems>
+			</Pages>
+		</ChildItems>
+		<Attributes />
+	</BaseForm>
+</Form>

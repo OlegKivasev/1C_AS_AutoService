@@ -340,6 +340,7 @@
 			<CommonForm>АС_ПрименениеПодарочныхСертификатов</CommonForm>
 			<CommonForm>АС_СерийныеНомераАКБ</CommonForm>
 			<CommonForm>АС_РедактированиеСерийногоНомераАКБ</CommonForm>
+			<CommonForm>Расширения</CommonForm>
 			<Catalog>АС_Автомобили</Catalog>
 			<Catalog>АС_БрендыТоваров</Catalog>
 			<Catalog>АС_ГруппыСинонимовПоиска</Catalog>
