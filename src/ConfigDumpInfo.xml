@@ -478,6 +478,9 @@
 		<Metadata name="Document.ЕжедневныйОтчет.Form.ФормаСписка" id="4a045c2e-35f5-4489-aa11-cc7d7879cf73" configVersion="56a2fdf6198f23892b995a2ef555b33e02ec0715"/>
 		<Metadata name="Document.ЕжедневныйОтчет.Form.ФормаСписка.Form" id="4a045c2e-35f5-4489-aa11-cc7d7879cf73.0" configVersion="6240c92f81345eb5ce35ed40193e1ee5c5a9f9b5"/>
 		<Metadata name="Document.ЗаказПокупателя" id="e69ab0a1-444f-4281-94ce-65f6c75c502a" configVersion="3be3d1aeb2e584f509b59df09a81814e6692c2d7">
+			<Metadata name="Document.ЗаказПокупателя.Attribute.АС_ТребоватьМеханикаТоваров" id="1f00c487-419e-41d0-bcd0-471d76ed6df7"/>
+			<Metadata name="Document.ЗаказПокупателя.TabularSection.Запасы.Attribute.АС_Исполнитель" id="1d6abf9e-be6b-4d80-a13e-a6a25d555817"/>
+			<Metadata name="Document.ЗаказПокупателя.TabularSection.ОтмененныеЗапасы.Attribute.АС_Исполнитель" id="5fe43aa6-1a7f-476e-8cd5-6339de5bdea9"/>
 			<Metadata name="Document.ЗаказПокупателя.TabularSection.Запасы.Attribute.АС_ИсходнаяЦенаРаботы" id="009e8d79-328b-59f9-b60a-322040f66dab"/>
 			<Metadata name="Document.ЗаказПокупателя.TabularSection.Подарки.Attribute.Номенклатура" id="01b20dfb-eb3f-427a-b967-b72b03fe4b35"/>
 			<Metadata name="Document.ЗаказПокупателя.Attribute.Комментарий" id="0210f35b-99dd-425b-aabc-4bd2f9286f06"/>
