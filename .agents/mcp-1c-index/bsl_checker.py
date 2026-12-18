@@ -2051,6 +2051,81 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
                         f"guard with Элементы.Найти(...)/ПолучитьРеквизиты() check before accessing it"
                     )
 
+    # 6) Unsafe direct Boolean use of variable populated via .Свойство(Key, OutVar).
+    # In 1C, .Свойство() overwrites OutVar with the stored property value even if it is
+    # Неопределено or non-Boolean; using 'Не OutVar' / 'Если OutVar Тогда' / 'И OutVar'
+    # without '= Истина' / '<> Истина' or ТипЗнч(OutVar) = Тип("Булево") throws
+    # 'Преобразование значения к типу Булево не может быть выполнено'.
+    re_prop_out = re.compile(
+        r"\.(?:Свойство|Property)\s*\([^,\n)]+,\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*\)",
+        re.IGNORECASE,
+    )
+    for s in syms:
+        proc_name = s["name"]
+        s_idx = _proc_body_start_idx(cleaned_lines, s["header_line"], s["end_line"])
+        e_idx = min(len(cleaned_lines), s["end_line"])
+        b_lines = cleaned_lines[s_idx:e_idx]
+        b_text = "\n".join(b_lines)
+        if not re_prop_out.search(b_text):
+            continue
+        raw_b_text = "\n".join(raw_lines[s_idx:e_idx])
+        offsets_6: list[int] = []
+        p6 = 0
+        for bl in b_lines:
+            offsets_6.append(p6)
+            p6 += len(bl) + 1
+
+        def _off6_to_line(off: int) -> int:
+            lo, hi = 0, len(offsets_6) - 1
+            while lo <= hi:
+                mid = (lo + hi) // 2
+                if offsets_6[mid] <= off:
+                    lo = mid + 1
+                else:
+                    hi = mid - 1
+            return s_idx + hi + 1
+
+        reported_6: set[tuple[int, str]] = set()
+        for m_po in re_prop_out.finditer(b_text):
+            var_name = m_po.group(1)
+            var_lc = var_name.lower()
+            tail = b_text[m_po.end():]
+            # Limit scope to before the variable is explicitly reassigned
+            m_re = re.search(
+                rf"(?:^|[;\n])\s*{re.escape(var_name)}\s*=(?!=)",
+                tail,
+                re.IGNORECASE,
+            )
+            seg = tail[: m_re.start()] if m_re else tail
+            re_bare_bool = re.compile(
+                rf"(?:"
+                rf"\b(?:Не|Not)\s+({re.escape(var_name)})\b"
+                rf"|\b(?:Если|ИначеЕсли|Пока|If|ElsIf|While)\s+({re.escape(var_name)})\b(?=\s*(?:Тогда|И|Или|Цикл|Then|And|Or|Do)\b)"
+                rf"|\b(?:И|Или|And|Or)\s+({re.escape(var_name)})\b(?=\s*(?:Тогда|И|Или|Цикл|Then|And|Or|Do|\)|;|,|$))"
+                rf"|\?\s*\(\s*({re.escape(var_name)})\b(?=\s*,)"
+                rf")(?!\s*(?:=|<>|<|>|\.|\[|\())",
+                re.IGNORECASE,
+            )
+            re_type_guard = re.compile(
+                rf"\b(?:ТипЗнч|TypeOf)\s*\(\s*{re.escape(var_name)}\s*\)\s*(?:=|<>)\s*(?:Тип|Type)\s*\(",
+                re.IGNORECASE,
+            )
+            for m_bb in re_bare_bool.finditer(seg):
+                between = seg[: m_bb.start()]
+                if re_type_guard.search(between):
+                    continue
+                abs_off = m_po.end() + m_bb.start()
+                lineno = _off6_to_line(abs_off)
+                key = (lineno, var_lc)
+                if key in reported_6:
+                    continue
+                reported_6.add(key)
+                errors.append(
+                    f"ERROR L{lineno} [{proc_name}]: variable '{var_name}' populated by .Свойство() is used directly as Boolean — "
+                    f"causes 'Преобразование значения к типу Булево не может быть выполнено' if value is non-Boolean; "
+                    f"compare with '= Истина' / '<> Истина' or guard with ТипЗнч({var_name}) = Тип(\"Булево\")"
+                )
+
     header = f"# check_bsl: {rel} ({scope}) | {len(errors)} errors, {len(warnings)} warnings ({len(syms)} procs, {calls_checked} calls checked)"
     if not errors and not warnings:
         return header + "\nOK"
