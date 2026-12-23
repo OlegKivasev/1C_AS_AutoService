@@ -2744,6 +2744,12 @@
 													<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
 													<ExtendedTooltip name="АС_СписокЗапасыОчиститьВзаимозаменяемыеРасширеннаяПодсказка" id="1000404"/>
 												</Button>
+												<Button name="АС_СписокЗапасыПечатьЭтикетокИЦенников" id="1001111">
+													<Type>CommandBarButton</Type>
+													<CommandName>Form.Command.АС_ПечатьЭтикетокИЦенников</CommandName>
+													<LocationInCommandBar>InAdditionalSubmenu</LocationInCommandBar>
+													<ExtendedTooltip name="АС_СписокЗапасыПечатьЭтикетокИЦенниковРасширеннаяПодсказка" id="1001112"/>
+												</Button>
 												<Button name="СписокЗапасыОбъединитьВыделенные" id="1697">
 													<Type>CommandBarButton</Type>
 													<CommandName>0</CommandName>
@@ -3744,6 +3750,11 @@
 																<Type>CommandBarButton</Type>
 																<CommandName>0</CommandName>
 																<ExtendedTooltip name="СписокЗапасыКонтекстноеМенюИзменитьВыделенныеРасширеннаяПодсказка" id="1708"/>
+															</Button>
+															<Button name="АС_СписокЗапасыКонтекстноеМенюПечатьЭтикетокИЦенников" id="1001113">
+																<Type>CommandBarButton</Type>
+																<CommandName>Form.Command.АС_ПечатьЭтикетокИЦенников</CommandName>
+																<ExtendedTooltip name="АС_СписокЗапасыКонтекстноеМенюПечатьЭтикетокИЦенниковРасширеннаяПодсказка" id="1001114"/>
 															</Button>
 															<Button name="СписокЗапасыКонтекстноеМенюОбъединитьВыделенные" id="1709">
 																<Type>CommandBarButton</Type>
@@ -8999,6 +9010,23 @@
 		</ConditionalAppearance>
 	</Attributes>
 	<Commands>
+		<Command name="АС_ПечатьЭтикетокИЦенников" id="1001115">
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Печать этикеток и ценников</v8:content>
+				</v8:item>
+			</Title>
+			<ToolTip>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Открыть форму печати этикеток и ценников с выделенными товарами</v8:content>
+				</v8:item>
+			</ToolTip>
+			<Action callType="Before">АС_ПечатьЭтикетокИЦенников</Action>
+			<CurrentRowUse>Use</CurrentRowUse>
+			<AssociatedTableElementId xsi:type="xs:string">СписокЗапасы</AssociatedTableElementId>
+		</Command>
 		<Command name="АС_СделатьВзаимозаменяемыми" id="1000402">
 			<Title>
 				<v8:item>
