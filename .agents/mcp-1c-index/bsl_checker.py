@@ -2126,6 +2126,12 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
                     f"compare with '= Истина' / '<> Истина' or guard with ТипЗнч({var_name}) = Тип(\"Булево\")"
                 )
 
+    # 7) QueryResultSelection field-alias check (Выборка.<Поле> vs SELECT output columns).
+    # Catches runtime error 'Поле объекта не обнаружено (<Поле>)' when a static single-SELECT
+    # query aliases a field (e.g. 'Автомобили.АС_Синонимы КАК Синонимы') and the loop accesses
+    # the unaliased attribute name ('Выборка.АС_Синонимы') or a typo.
+    _check_query_selection_fields(raw_lines, cleaned_lines, syms, errors)
+
     header = f"# check_bsl: {rel} ({scope}) | {len(errors)} errors, {len(warnings)} warnings ({len(syms)} procs, {calls_checked} calls checked)"
     if not errors and not warnings:
         return header + "\nOK"
@@ -2133,3 +2139,297 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
     if len(errors) > 60:
         out_lines.append(f"... +{len(errors) - 60} more errors")
     return "\n".join(out_lines)
+
+
+_SELECTION_STD_PROPS = frozenset({
+    "типзаписи", "recordtype", "уровень", "level", "владелец", "owner",
+})
+_RE_SELECT_PREFIX = re.compile(
+    r"^\s*(?:ВЫБРАТЬ|SELECT)\b(?:\s+(?:РАЗРЕШЕННЫЕ|ALLOWED|РАЗЛИЧНЫЕ|DISTINCT|ПЕРВЫЕ\s+\d+|TOP\s+\d+))*\s*",
+    re.IGNORECASE,
+)
+_RE_COL_ALIAS_END = re.compile(
+    r"\b(?:КАК|AS)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*$",
+    re.IGNORECASE,
+)
+_RE_COL_SIMPLE_REF = re.compile(
+    r"^\s*(?:[А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*\.)*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*$",
+)
+
+
+def _extract_static_select_columns(sql: str) -> set[str] | None:
+    """
+    Extract output column names (lowercased) from a single-SELECT 1C query literal.
+    Returns None if the query is a batch, uses '*', has complex unaliased expressions,
+    or cannot be parsed with 100% certainty.
+    """
+    cleaned = _strip_sql_comments_and_strings(sql).strip()
+    if not cleaned or ";" in cleaned:
+        return None
+    m_sel = _RE_SELECT_PREFIX.match(cleaned)
+    if not m_sel:
+        return None
+
+    # Walk from after SELECT modifiers to top-level FROM / INTO / UNION / GROUP / WHERE / ORDER / TOTALS
+    pos = m_sel.end()
+    n = len(cleaned)
+    depth = 0
+    case_depth = 0
+    cols_raw: list[str] = []
+    cur_start = pos
+
+    stop_kw = frozenset({
+        "из", "from", "поместить", "into", "где", "where",
+        "объединить", "union", "сгруппировать", "group",
+        "упорядочить", "order", "итоги", "totals",
+    })
+
+    i = pos
+    found_from = False
+    while i < n:
+        ch = cleaned[i]
+        if ch == "(":
+            depth += 1
+            i += 1
+            continue
+        if ch == ")":
+            depth = max(0, depth - 1)
+            i += 1
+            continue
+        if ch == "," and depth == 0 and case_depth == 0:
+            cols_raw.append(cleaned[cur_start:i])
+            cur_start = i + 1
+            i += 1
+            continue
+        if depth == 0 and (ch.isalpha() or ch == "_"):
+            j = i + 1
+            while j < n and (cleaned[j].isalnum() or cleaned[j] == "_"):
+                j += 1
+            word = cleaned[i:j].lower()
+            prev_ch = cleaned[i - 1] if i > 0 else " "
+            if prev_ch != ".":
+                if word in ("выбор", "case"):
+                    case_depth += 1
+                elif word in ("конец", "end") and case_depth > 0:
+                    case_depth -= 1
+                elif case_depth == 0 and word in stop_kw:
+                    cols_raw.append(cleaned[cur_start:i])
+                    found_from = True
+                    break
+            i = j
+            continue
+        i += 1
+
+    if not found_from:
+        cols_raw.append(cleaned[cur_start:])
+
+    if not cols_raw:
+        return None
+
+    columns: set[str] = set()
+    for expr in cols_raw:
+        e = expr.strip()
+        if not e:
+            return None
+        if "*" in e:
+            return None
+        m_al = _RE_COL_ALIAS_END.search(e)
+        if m_al:
+            columns.add(m_al.group(1).lower())
+            continue
+        m_ref = _RE_COL_SIMPLE_REF.match(e)
+        if m_ref:
+            columns.add(m_ref.group(1).lower())
+            continue
+        # Unaliased complex expression — skip this query to avoid false positives
+        return None
+
+    return columns if columns else None
+
+
+def _check_query_selection_fields(
+    raw_lines: list[str],
+    cleaned_lines: list[str],
+    syms: list[dict[str, Any]],
+    errors: list[str],
+) -> None:
+    """Validate Выборка.<Поле> accesses against output columns of static single-SELECT queries."""
+    re_q_ctor = re.compile(
+        r"^\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=\s*(?:Новый|New)\s+(?:Запрос|Query)\s*\(\s*\"\s*\"\s*\)\s*;?\s*$",
+        re.IGNORECASE,
+    )
+    re_q_text_assign = re.compile(
+        r"^\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\.(?:Текст|Text)\s*=\s*\"\s*\"\s*;?\s*$",
+        re.IGNORECASE,
+    )
+    re_q_text_mut = re.compile(
+        r"(?<![А-Яа-яЁёA-Za-z0-9_.])([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\.(?:Текст|Text)\s*=(?!=)",
+        re.IGNORECASE,
+    )
+    re_sel_direct = re.compile(
+        r"^\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=\s*"
+        r"([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\.(?:Выполнить|Execute)\s*\(\s*\)\.(?:Выбрать|Select)\s*\([^)]*\)\s*;?\s*$",
+        re.IGNORECASE,
+    )
+    re_res_assign = re.compile(
+        r"^\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=\s*"
+        r"([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\.(?:Выполнить|Execute)\s*\(\s*\)\s*;?\s*$",
+        re.IGNORECASE,
+    )
+    re_sel_from_res = re.compile(
+        r"^\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=\s*"
+        r"([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\.(?:Выбрать|Select)\s*\([^)]*\)\s*;?\s*$",
+        re.IGNORECASE,
+    )
+    re_any_assign = re.compile(
+        r"^\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=(?!=)",
+    )
+    re_prop_read = re.compile(
+        r"(?<![А-Яа-яЁёA-Za-z0-9_.])([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\.([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)(?![А-Яа-яЁёA-Za-z0-9_])(?!\s*\()",
+    )
+
+    for s in syms:
+        proc_name = s["name"]
+        s_idx = _proc_body_start_idx(cleaned_lines, s["header_line"], s["end_line"])
+        e_idx = min(len(cleaned_lines), s["end_line"])
+        if s_idx >= e_idx:
+            continue
+
+        # Map start_line -> string literal content for literals inside this proc
+        proc_raw = raw_lines[s_idx:e_idx]
+        lit_by_line: dict[int, list[str]] = {}
+        for rel_ln, lit_val in _extract_bsl_string_literals(proc_raw):
+            abs_ln = s_idx + rel_ln
+            lit_by_line.setdefault(abs_ln, []).append(lit_val)
+
+        # Collapse multiline statements (lines where an unclosed string literal spans multiple lines)
+        # by indexing statements using cleaned_lines joined on ';'/'\n' boundaries.
+        # In cleaned_lines, multiline string contents are spaces and closing '"' is on the final line.
+        # Build statement blocks: list of (start_lineno, end_lineno, collapsed_cleaned_stmt)
+        stmts: list[tuple[int, int, str]] = []
+        buf_parts: list[str] = []
+        buf_start = 0
+        for idx_l in range(s_idx, e_idx):
+            lineno = idx_l + 1
+            cl = cleaned_lines[idx_l]
+            stripped = cl.strip()
+            if not stripped:
+                continue
+            if not buf_parts:
+                buf_start = lineno
+            buf_parts.append(stripped)
+            # Statement finishes on ';' or on a control-flow line ending without open parens/trailing '+'
+            joined = " ".join(buf_parts)
+            if stripped.endswith(";") or (
+                joined.count("(") <= joined.count(")")
+                and not stripped.endswith("+")
+                and not stripped.endswith("=")
+                and not stripped.endswith("(")
+                and not stripped.endswith(",")
+                and (joined.count('"') % 2 == 0)
+            ):
+                stmts.append((buf_start, lineno, joined))
+                buf_parts = []
+        if buf_parts:
+            stmts.append((buf_start, e_idx, " ".join(buf_parts)))
+
+        # Track state sequentially across statements in the procedure
+        query_cols: dict[str, set[str] | None] = {}
+        result_cols: dict[str, set[str] | None] = {}
+        sel_cols: dict[str, tuple[str, set[str]]] = {}  # sel_lc -> (query_orig_name, cols_set)
+
+        for st_start, st_end, st_text in stmts:
+            # 1) Query constructor with single static string literal
+            m_qc = re_q_ctor.match(st_text)
+            if m_qc:
+                q_var = m_qc.group(1).lower()
+                lits: list[str] = []
+                for ln in range(st_start, st_end + 1):
+                    lits.extend(lit_by_line.get(ln, ()))
+                if len(lits) == 1:
+                    query_cols[q_var] = _extract_static_select_columns(lits[0])
+                else:
+                    query_cols[q_var] = None
+                continue
+
+            # 2) Query.Текст = "..." (single static literal)
+            m_qt = re_q_text_assign.match(st_text)
+            if m_qt:
+                q_var = m_qt.group(1).lower()
+                lits = []
+                for ln in range(st_start, st_end + 1):
+                    lits.extend(lit_by_line.get(ln, ()))
+                if len(lits) == 1:
+                    query_cols[q_var] = _extract_static_select_columns(lits[0])
+                else:
+                    query_cols[q_var] = None
+                continue
+
+            # 3) Any other mutation of Query.Текст invalidates static column knowledge
+            m_qmut = re_q_text_mut.search(st_text)
+            if m_qmut:
+                query_cols[m_qmut.group(1).lower()] = None
+                continue
+
+            # 4) Выборка = Запрос.Выполнить().Выбрать(...)
+            m_sd = re_sel_direct.match(st_text)
+            if m_sd:
+                sel_var = m_sd.group(1).lower()
+                q_orig = m_sd.group(2)
+                cols = query_cols.get(q_orig.lower())
+                if cols:
+                    sel_cols[sel_var] = (q_orig, cols)
+                else:
+                    sel_cols.pop(sel_var, None)
+                continue
+
+            # 5) РезультатЗапроса = Запрос.Выполнить()
+            m_ra = re_res_assign.match(st_text)
+            if m_ra:
+                res_var = m_ra.group(1).lower()
+                q_orig = m_ra.group(2)
+                cols = query_cols.get(q_orig.lower())
+                result_cols[res_var] = cols
+                sel_cols.pop(res_var, None)
+                continue
+
+            # 6) Выборка = РезультатЗапроса.Выбрать(...)
+            m_sr = re_sel_from_res.match(st_text)
+            if m_sr:
+                sel_var = m_sr.group(1).lower()
+                res_orig = m_sr.group(2)
+                cols = result_cols.get(res_orig.lower())
+                if cols:
+                    sel_cols[sel_var] = (res_orig, cols)
+                else:
+                    sel_cols.pop(sel_var, None)
+                continue
+
+            # 7) Check property accesses on tracked selection variables BEFORE invalidating LHS
+            if sel_cols:
+                for ln in range(st_start, st_end + 1):
+                    cl_line = cleaned_lines[ln - 1]
+                    for m_pr in re_prop_read.finditer(cl_line):
+                        v_orig = m_pr.group(1)
+                        f_orig = m_pr.group(2)
+                        v_lc = v_orig.lower()
+                        if v_lc not in sel_cols:
+                            continue
+                        f_lc = f_orig.lower()
+                        if f_lc in _SELECTION_STD_PROPS:
+                            continue
+                        q_src, allowed_cols = sel_cols[v_lc]
+                        if f_lc not in allowed_cols:
+                            sample_cols = ", ".join(sorted(allowed_cols)[:10])
+                            errors.append(
+                                f"ERROR L{ln} [{proc_name}]: Query selection '{v_orig}.{f_orig}' "
+                                f"not found in SELECT columns of '{q_src}' (available: {sample_cols})"
+                            )
+
+            # 8) Reassignment of any tracked variable invalidates its binding
+            m_as = re_any_assign.match(st_text)
+            if m_as:
+                lhs_lc = m_as.group(1).lower()
+                query_cols.pop(lhs_lc, None)
+                result_cols.pop(lhs_lc, None)
+                sel_cols.pop(lhs_lc, None)
