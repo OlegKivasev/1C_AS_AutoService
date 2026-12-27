@@ -2131,6 +2131,7 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
     # query aliases a field (e.g. 'Автомобили.АС_Синонимы КАК Синонимы') and the loop accesses
     # the unaliased attribute name ('Выборка.АС_Синонимы') or a typo.
     _check_query_selection_fields(raw_lines, cleaned_lines, syms, errors)
+    _check_object_uuid_calls(cleaned_lines, syms, errors)
 
     header = f"# check_bsl: {rel} ({scope}) | {len(errors)} errors, {len(warnings)} warnings ({len(syms)} procs, {calls_checked} calls checked)"
     if not errors and not warnings:
@@ -2245,6 +2246,64 @@ def _extract_static_select_columns(sql: str) -> set[str] | None:
         return None
 
     return columns if columns else None
+
+
+def _check_object_uuid_calls(
+    cleaned_lines: list[str],
+    syms: list[dict[str, Any]],
+    errors: list[str],
+) -> None:
+    """Catch <Obj>.УникальныйИдентификатор() on ДокументОбъект/СправочникОбъект variables.
+
+    In 1C:Enterprise, УникальныйИдентификатор()/UUID() exists on Ref types (ДокументСсылка,
+    СправочникСсылка, etc.), NOT on Object types (ДокументОбъект, СправочникОбъект).
+    Calling it directly on an Object raises runtime error:
+      Метод объекта не обнаружен (УникальныйИдентификатор)
+    """
+    re_obj_assign = re.compile(
+        r"^\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=\s*.*?"
+        r"\.(?:СоздатьДокумент|CreateDocument|СоздатьЭлемент|CreateItem|"
+        r"СоздатьГруппу|CreateFolder|ПолучитьОбъект|GetObject)\s*\(\s*\)\s*;?\s*$",
+        re.IGNORECASE,
+    )
+    re_any_assign = re.compile(
+        r"^\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=(?!=)",
+    )
+    re_uuid_call = re.compile(
+        r"(?<![А-Яа-яЁёA-Za-z0-9_.])([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)"
+        r"\.(?:УникальныйИдентификатор|UUID)\s*\(",
+        re.IGNORECASE,
+    )
+
+    for s in syms:
+        proc_name = s["name"]
+        s_idx = _proc_body_start_idx(cleaned_lines, s["header_line"], s["end_line"])
+        e_idx = min(len(cleaned_lines), s["end_line"])
+        if s_idx >= e_idx:
+            continue
+
+        obj_vars: set[str] = set()
+        for idx_l in range(s_idx, e_idx):
+            lineno = idx_l + 1
+            cl = cleaned_lines[idx_l]
+            if not cl.strip():
+                continue
+
+            for m in re_uuid_call.finditer(cl):
+                vname = m.group(1)
+                if vname.lower() in obj_vars:
+                    errors.append(
+                        f"ERROR L{lineno} [{proc_name}]: '{vname}.УникальныйИдентификатор()' called on "
+                        f"1C Object variable (use '{vname}.Ссылка.УникальныйИдентификатор()' instead)"
+                    )
+
+            m_obj = re_obj_assign.match(cl)
+            if m_obj:
+                obj_vars.add(m_obj.group(1).lower())
+            else:
+                m_any = re_any_assign.match(cl)
+                if m_any:
+                    obj_vars.discard(m_any.group(1).lower())
 
 
 def _check_query_selection_fields(
