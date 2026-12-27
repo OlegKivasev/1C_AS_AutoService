@@ -35,6 +35,11 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
+                "object_type": {
+                    "type": "string",
+                    "description": "Optional filter by metadata type (e.g. 'Documents', 'CommonModules', 'Catalogs').",
+                    "default": "",
+                },
                 "include_assets": {"type": "boolean", "description": "Include full lists of CommonPictures and StyleItems.", "default": False},
             },
         },
@@ -105,7 +110,7 @@ TOOLS: list[dict[str, Any]] = [
                 "form": {"type": "string", "description": "Form path, partial name (e.g. 'ФормаРМК' or 'ФормаЗаказНаряда'), or dot ref."},
                 "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
                 "filter_text": {"type": "string", "description": "Optional filter for events/commands/attributes/items (e.g. 'АС_').", "default": ""},
-                "include_items": {"type": "boolean", "description": "Include UI ChildItems list (name, type, DataPath, CommandName).", "default": False},
+                "include_items": {"type": "boolean", "description": "Include UI ChildItems list (name, type, parent path, DataPath, CommandName).", "default": False},
                 "include_base_events": {"type": "boolean", "description": "Include inherited form and element event bindings from BaseForm (marked with source='base').", "default": False},
             },
             "required": ["form"],
@@ -326,7 +331,10 @@ def _format_procedure_plain(data: dict[str, Any]) -> str:
 def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
     if name == "get_project_map":
         return _format_project_map_compact(
-            idx.get_project_map(scope=args.get("scope", "ext")),
+            idx.get_project_map(
+                scope=args.get("scope", "ext"),
+                object_type=args.get("object_type", ""),
+            ),
             include_assets=bool(args.get("include_assets", False)),
         )
 

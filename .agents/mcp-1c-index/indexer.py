@@ -268,11 +268,17 @@ def summarize_form_xml(
     item_events: list[dict[str, str]] = []
     items_matched: list[dict[str, str]] = []
 
-    def walk_element(el: ET.Element, events_only: bool = False, source: str = "") -> None:
+    def walk_element(
+        el: ET.Element,
+        events_only: bool = False,
+        source: str = "",
+        parent_path: tuple[str, ...] = (),
+    ) -> None:
         tag = _local_tag(el.tag)
         if tag in ("ExtendedTooltip", "SearchStringAddition", "ViewStatusAddition", "SearchControlAddition"):
             return
         name = el.attrib.get("name", "")
+        child_path = parent_path + (name,) if name else parent_path
         data_path = ""
         cmd_name = ""
         title = ""
@@ -293,9 +299,9 @@ def summarize_form_xml(
                     el_events.append((ev_name, call_type, handler))
             elif ct == "ChildItems":
                 for sub in ch:
-                    walk_element(sub, events_only=events_only, source=source)
+                    walk_element(sub, events_only=events_only, source=source, parent_path=child_path)
             elif ct in ("AutoCommandBar", "ContextMenu"):
-                walk_element(ch, events_only=events_only, source=source)
+                walk_element(ch, events_only=events_only, source=source, parent_path=child_path)
 
         for ev_name, call_type, handler in el_events:
             rec = {
@@ -317,6 +323,8 @@ def summarize_form_xml(
             hay = f"{name} {tag} {data_path} {cmd_name} {title}".lower()
             if not flt or flt in hay:
                 item_rec: dict[str, str] = {"name": name, "type": tag}
+                if parent_path:
+                    item_rec["path"] = " > ".join(parent_path)
                 if data_path:
                     item_rec["data_path"] = data_path
                 if cmd_name:
@@ -1680,7 +1688,7 @@ class OneCIndex:
             "hits": hits,
         }
 
-    def get_project_map(self, scope: str = "ext") -> dict[str, Any]:
+    def get_project_map(self, scope: str = "ext", object_type: str = "") -> dict[str, Any]:
         """Return a compact structural map of all metadata objects & modules in the scope."""
         if scope == "ext":
             self.ensure_ext_fresh()
@@ -1696,9 +1704,12 @@ class OneCIndex:
             (scope,),
         ).fetchall()
 
+        ot_filter = object_type.strip().lower()
         grouped: dict[str, list[dict[str, Any]]] = {}
         for r in rows:
             ot = r["object_type"]
+            if ot_filter and ot_filter not in ot.lower():
+                continue
             grouped.setdefault(ot, []).append(
                 {
                     "name": r["object_name"],

@@ -2269,9 +2269,9 @@ def _check_object_uuid_calls(
     re_any_assign = re.compile(
         r"^\s*([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=(?!=)",
     )
-    re_uuid_call = re.compile(
+    re_ref_only_call = re.compile(
         r"(?<![А-Яа-яЁёA-Za-z0-9_.])([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)"
-        r"\.(?:УникальныйИдентификатор|UUID)\s*\(",
+        r"\.(УникальныйИдентификатор|UUID|Пустая|IsEmpty)\s*\(",
         re.IGNORECASE,
     )
 
@@ -2289,12 +2289,13 @@ def _check_object_uuid_calls(
             if not cl.strip():
                 continue
 
-            for m in re_uuid_call.finditer(cl):
+            for m in re_ref_only_call.finditer(cl):
                 vname = m.group(1)
+                mname = m.group(2)
                 if vname.lower() in obj_vars:
                     errors.append(
-                        f"ERROR L{lineno} [{proc_name}]: '{vname}.УникальныйИдентификатор()' called on "
-                        f"1C Object variable (use '{vname}.Ссылка.УникальныйИдентификатор()' instead)"
+                        f"ERROR L{lineno} [{proc_name}]: '{vname}.{mname}()' called on "
+                        f"1C Object variable (use '{vname}.Ссылка.{mname}()' instead)"
                     )
 
             m_obj = re_obj_assign.match(cl)
