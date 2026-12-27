@@ -928,6 +928,8 @@
 			<Metadata name="Document.ЧекККМ.TabularSection.Запасы.Attribute.АС_ПроцентСкидкиПослеОкругленияРМК" id="ecde6024-c42c-40e7-b562-023f10e8f3f0"/>
 			<Metadata name="Document.ЧекККМ.TabularSection.Запасы.Attribute.АС_СуммаПослеОкругленияРМК" id="f3a35c98-47f1-455d-b6ac-e4f9e5fc124f"/>
 		</Metadata>
+		<Metadata name="Document.ЧекККМ.Form.ФормаДокумента" id="ff187cce-c048-40ed-9624-682725e69f36" configVersion="0000000000000000000000000000000000000000"/>
+		<Metadata name="Document.ЧекККМ.Form.ФормаДокумента.Form" id="ff187cce-c048-40ed-9624-682725e69f36.0" configVersion="0000000000000000000000000000000000000000"/>
 		<Metadata name="Enum.ВариантыЗавершенияЗаказа" id="11259427-2eed-452c-a329-4c5f2237ffe8" configVersion="4bfdb9af399169b2f4d346d40005524b62eca6f2">
 			<Metadata name="Enum.ВариантыЗавершенияЗаказа.EnumValue.Успешно" id="21502a91-5fbf-43fb-827d-d9064cd933d4"/>
 			<Metadata name="Enum.ВариантыЗавершенияЗаказа.EnumValue.Отменен" id="855f4f04-df0e-45de-bea1-5a18867d5c2f"/>
