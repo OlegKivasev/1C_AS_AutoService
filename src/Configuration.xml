@@ -270,6 +270,7 @@
 			<CommonModule>ОбщегоНазначенияРМКУНФ</CommonModule>
 			<CommonModule>ПодключаемыеКомандыПереопределяемый</CommonModule>
 			<CommonModule>ПодключаемыеКоманды</CommonModule>
+			<CommonModule>ЗарплатаИПерсоналСлужебный</CommonModule>
 			<CommonModule>АС_АгрегаторСервер</CommonModule>
 			<CommonModule>АС_НоменклатураАгрегатора</CommonModule>
 			<CommonModule>АС_ЗаказыПоставщикамАгрегатора</CommonModule>

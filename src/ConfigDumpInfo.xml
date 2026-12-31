@@ -305,7 +305,7 @@
 		<Metadata name="CommonModule.АС_ЦенообразованиеСервер" id="f20cf4b7-52e4-4ab5-a38e-c49c4ecbe5e4" configVersion="d86b6d4cc2222ac3708e26f3bafdf6393d1d7fe7"/>
 		<Metadata name="CommonModule.АС_ЦенообразованиеСервер.Module" id="f20cf4b7-52e4-4ab5-a38e-c49c4ecbe5e4.0" configVersion="4b0759d74595c284d9be523d361893b0d6dcd921"/>
 		<Metadata name="CommonModule.АС_ПерсоналСервер" id="e1675a82-1e6c-4d73-8cef-a831a00e3099" configVersion="e1b0d11ee51bea4ee45bc913745e3ff83d668ed2"/>
-		<Metadata name="CommonModule.АС_ПерсоналСервер.Module" id="e1675a82-1e6c-4d73-8cef-a831a00e3099.0" configVersion="c01b830cd2cc5a6f9e00434e28e1d5c74ef9f686"/>
+		<Metadata name="CommonModule.АС_ПерсоналСервер.Module" id="e1675a82-1e6c-4d73-8cef-a831a00e3099.0" configVersion="53bf48329b04e1ffa746d2d38ea20fd630fcd549"/>
 		<Metadata name="CommonModule.БыстрыеФормыУНФВызовСервера" id="d9b3de43-ba5e-4d0a-a987-6a01719da705" configVersion="235f61aa4ebab39fd093150edc19ccc18ca50011"/>
 		<Metadata name="CommonModule.БыстрыеФормыУНФВызовСервера.Module" id="d9b3de43-ba5e-4d0a-a987-6a01719da705.0" configVersion="2bbe089263f49f8ee25d3a33842c56f7403e96ad"/>
 		<Metadata name="CommonModule.БыстрыеФормыУНФКлиент" id="ea025818-81d2-4629-849f-df43f1473c94" configVersion="2e725238dea0fafd38fc4c949fb67276e88cb2e0"/>
@@ -320,6 +320,8 @@
 		<Metadata name="CommonModule.ПодключаемыеКоманды.Module" id="1aea923c-d26e-487b-a179-ccc7129fe6aa.0" configVersion="01cba539c39b93a8b5b65407c897e55f472693c6"/>
 		<Metadata name="CommonModule.ПодключаемыеКомандыПереопределяемый" id="772db59c-e149-4fdd-8782-a8d7c7ea67a8" configVersion="ca0b727cd59afd469dd0efc6395daf42ca4be275"/>
 		<Metadata name="CommonModule.ПодключаемыеКомандыПереопределяемый.Module" id="772db59c-e149-4fdd-8782-a8d7c7ea67a8.0" configVersion="0e01c8ae697dac6a881b480c379c90046abe81fe"/>
+		<Metadata name="CommonModule.ЗарплатаИПерсоналСлужебный" id="a78a3921-df63-403d-b472-68b23fd9f194" configVersion="3f2152e0daddb1d19e6f75edaba708212b6d9fc9"/>
+		<Metadata name="CommonModule.ЗарплатаИПерсоналСлужебный.Module" id="a78a3921-df63-403d-b472-68b23fd9f194.0" configVersion="5e3a46a90d855836d89037f5f00d8855033a3aa9"/>
 		<Metadata name="CommonModule.СкидкиНаценкиКлиентСервер" id="39b43c73-42a9-4ad5-b946-054ac230a2b4" configVersion="be389a4c1437e3bd396707f47ac6daf7eb278100"/>
 		<Metadata name="CommonModule.СкидкиНаценкиКлиентСервер.Module" id="39b43c73-42a9-4ad5-b946-054ac230a2b4.0" configVersion="fb4eeb2cd72c47cb8a1eb24d1cd48ff64f5d1027"/>
 		<Metadata name="CommonModule.СкидкиНаценкиСервер" id="26b35241-fb6c-4d1a-86bb-1aabd6a4f964" configVersion="4de303cb5db46dbf3d160afc10f10cbeab0b48bb"/>
@@ -427,7 +429,7 @@
 		<Metadata name="CommonPicture.ТоварУслугаСписок" id="5478beb2-fb89-46ff-950d-273ee428b9e1" configVersion="356178371fb74f3b933e1899634073dc729ca068"/>
 		<Metadata name="CommonPicture.УстановитьСвязь" id="7068a67c-1907-43ca-9644-11145cfdddab" configVersion="b73a3c2562ad21632387fad9b87b8f760d8f0453"/>
 		<Metadata name="CommonPicture.ЭмблемаСервиса1СЭДО" id="2810f94f-0c29-41ae-8dc6-623f1c451ae2" configVersion="fb656e1e74fc525a1a0e0c4aa7f6f7c082468923"/>
-		<Metadata name="Configuration.АС_Автосервис" id="3fa482b0-9812-4d5e-86f0-bf90240dfa01" configVersion="e402f74347160684c24bc408d200b4f2041a156b"/>
+		<Metadata name="Configuration.АС_Автосервис" id="3fa482b0-9812-4d5e-86f0-bf90240dfa01" configVersion="b442ad5769649117770b3a974e947f6c008c0acc"/>
 		<Metadata name="Configuration.АС_Автосервис.ManagedApplicationModule" id="a0e863ee-1d45-4464-82da-7957703b2382.6" configVersion="f93757f5a0e97a639526cef283ed4e5347aa783e"/>
 		<Metadata name="Constant.АС_ИндексOEMИнициализирован" id="970ddc4b-fea6-4d5e-9795-8929be797e92" configVersion="a0a926996318bdbfd7e8781a2f5091aca16e9779"/>
 		<Metadata name="Constant.АС_ИндексДопусковМаслаИнициализирован" id="bb92e714-4194-4cc6-a6c8-867da21f58d3" configVersion="0000000000000000000000000000000000000000"/>
