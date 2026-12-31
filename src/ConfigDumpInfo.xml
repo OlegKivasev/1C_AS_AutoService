@@ -305,7 +305,7 @@
 		<Metadata name="CommonModule.АС_ЦенообразованиеСервер" id="f20cf4b7-52e4-4ab5-a38e-c49c4ecbe5e4" configVersion="d86b6d4cc2222ac3708e26f3bafdf6393d1d7fe7"/>
 		<Metadata name="CommonModule.АС_ЦенообразованиеСервер.Module" id="f20cf4b7-52e4-4ab5-a38e-c49c4ecbe5e4.0" configVersion="4b0759d74595c284d9be523d361893b0d6dcd921"/>
 		<Metadata name="CommonModule.АС_ПерсоналСервер" id="e1675a82-1e6c-4d73-8cef-a831a00e3099" configVersion="e1b0d11ee51bea4ee45bc913745e3ff83d668ed2"/>
-		<Metadata name="CommonModule.АС_ПерсоналСервер.Module" id="e1675a82-1e6c-4d73-8cef-a831a00e3099.0" configVersion="53bf48329b04e1ffa746d2d38ea20fd630fcd549"/>
+		<Metadata name="CommonModule.АС_ПерсоналСервер.Module" id="e1675a82-1e6c-4d73-8cef-a831a00e3099.0" configVersion="cd2e1dcb5cadc8f01186ecb7bd04676a0f0ac9d2"/>
 		<Metadata name="CommonModule.БыстрыеФормыУНФВызовСервера" id="d9b3de43-ba5e-4d0a-a987-6a01719da705" configVersion="235f61aa4ebab39fd093150edc19ccc18ca50011"/>
 		<Metadata name="CommonModule.БыстрыеФормыУНФВызовСервера.Module" id="d9b3de43-ba5e-4d0a-a987-6a01719da705.0" configVersion="2bbe089263f49f8ee25d3a33842c56f7403e96ad"/>
 		<Metadata name="CommonModule.БыстрыеФормыУНФКлиент" id="ea025818-81d2-4629-849f-df43f1473c94" configVersion="2e725238dea0fafd38fc4c949fb67276e88cb2e0"/>
