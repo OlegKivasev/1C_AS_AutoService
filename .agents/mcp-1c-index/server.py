@@ -24,7 +24,7 @@ _PLATFORM_API = PlatformApiIndex(Path(__file__).parent / "platform_api.db")
 
 SERVER_INFO = {
     "name": "mcp-1c-index",
-    "version": "1.3.0",
+    "version": "1.4.0",
 }
 
 TOOLS: list[dict[str, Any]] = [
@@ -74,31 +74,63 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "get_procedure",
-        "description": "Read the exact numbered code of a single BSL procedure/function without loading the entire module.",
+        "description": "Read the exact numbered code of one or multiple BSL procedures/functions from a module without loading the entire module. Pass 'name' for a single procedure or 'names' for batch reading in one call.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "file": {"type": "string", "description": "Relative path, partial name, or dot ref of the BSL module."},
-                "name": {"type": "string", "description": "Procedure/function name (or overridden base method name)."},
+                "name": {"type": "string", "description": "Single procedure/function name (or overridden base method name)."},
+                "names": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Batch list of procedure/function names to read from the same module in one call.",
+                },
                 "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
                 "context_lines": {"type": "integer", "default": 0},
+                "max_total_lines": {
+                    "type": "integer",
+                    "description": "Line budget for batch mode ('names'), default 800.",
+                    "default": 800,
+                },
             },
-            "required": ["file", "name"],
+            "required": ["file"],
+        },
+    },
+    {
+        "name": "extract_json_keys",
+        "description": "Extract JSON/Structure/Map field keys constructed inside one or more BSL procedures (Новый Структура, Вставить/Insert, Map[key]=...) with nested variable links. Ideal for verifying 1C <-> TypeScript/JS API contracts without reading full serialization code.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "file": {"type": "string", "description": "Relative path, partial name, or dot ref of the BSL module."},
+                "name": {"type": "string", "description": "Optional single procedure/function name. Omit both 'name' and 'names' to inspect all procedures in the module that construct structures/maps.", "default": ""},
+                "names": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional list of procedure/function names to inspect in one call.",
+                },
+                "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
+            },
+            "required": ["file"],
         },
     },
     {
         "name": "search_code",
-        "description": "Search BSL code and return matching lines annotated with their enclosing procedure name. Uses SQLite FTS5 trigram index when built; for scope='base' without FTS5 (or patterns without >=3-char literals), pass file_filter to avoid slow full scans.",
+        "description": "Search BSL code and return matching lines annotated with their enclosing procedure name. Pass either 'pattern' (literal or regex with is_regex=true) or 'queries' (array of literal OR terms). Uses SQLite FTS5 trigram index when built.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "pattern": {"type": "string", "description": "Text or regex pattern to search for."},
+                "pattern": {"type": "string", "description": "Text or regex pattern to search for (optional when 'queries' is provided).", "default": ""},
+                "queries": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional list of literal substrings to match with OR in one call (accelerated via FTS5).",
+                },
                 "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
                 "file_filter": {"type": "string", "description": "Optional path substring (e.g. 'Documents/ЗаказПокупателя' or 'CommonModules/'). Required for scope='base' when FTS5 cannot be used.", "default": ""},
                 "is_regex": {"type": "boolean", "default": False},
                 "limit": {"type": "integer", "default": 40},
             },
-            "required": ["pattern"],
         },
     },
     {
@@ -257,6 +289,8 @@ def _format_search_code_compact(data: dict[str, Any]) -> str:
     for h in hits:
         proc = f" [{h['procedure']}]" if h.get("procedure") else ""
         lines.append(f"{h['rel_path']}:{h['line']}{proc} {h['snippet']}")
+    if data.get("hint"):
+        lines.append(f"# hint: {data['hint']}")
     return "\n".join(lines)
 
 
@@ -328,6 +362,60 @@ def _format_procedure_plain(data: dict[str, Any]) -> str:
     return f"{header1}\n{header2}\n{data['code']}"
 
 
+def _format_procedures_batch_plain(data: dict[str, Any]) -> str:
+    if "error" in data:
+        return json.dumps(data, ensure_ascii=False)
+    blocks: list[str] = [
+        f"# Batch get_procedure: {data['rel_path']} ({data['scope']}) | {len(data['procedures'])} procs, {data['total_lines']} lines"
+    ]
+    for p in data.get("procedures", []):
+        meta_parts: list[str] = []
+        if p.get("directives"):
+            meta_parts.append(p["directives"])
+        if p.get("ext_annotation"):
+            tgt = f'("{p["ext_target"]}")' if p.get("ext_target") else ""
+            meta_parts.append(f"{p['ext_annotation']}{tgt}")
+        kind = "Func" if p.get("kind") == "Function" else "Proc"
+        exp = " Export" if p.get("is_export") else ""
+        meta_parts.append(f"{kind} {p['name']}{exp}")
+        blocks.append(f"## L{p['start_line']}-{p['end_line']} {' '.join(meta_parts)}\n{p['code']}")
+    if data.get("missing"):
+        miss_parts = [
+            f"{m['name']}" + (f" (similar: {', '.join(m['similar'][:4])})" if m.get("similar") else "")
+            for m in data["missing"]
+        ]
+        blocks.append("# Missing: " + "; ".join(miss_parts))
+    if data.get("skipped_budget"):
+        sk_parts = [f"{s['name']} (L{s['start_line']}-{s['end_line']}, {s['lines']}L)" for s in data["skipped_budget"]]
+        blocks.append("# Skipped (max_total_lines budget): " + ", ".join(sk_parts))
+    return "\n\n".join(blocks)
+
+
+def _format_json_keys_compact(data: dict[str, Any]) -> str:
+    if "error" in data:
+        return json.dumps(data, ensure_ascii=False)
+    lines: list[str] = [
+        f"# extract_json_keys: {data['rel_path']} ({data['scope']}) | {len(data.get('procedures', []))} procedures"
+    ]
+    for proc in data.get("procedures", []):
+        lines.append(f"## {proc['name']} (L{proc['start_line']}-{proc['end_line']})")
+        structs = proc.get("structures", [])
+        if not structs:
+            lines.append("- <no Structure/Map keys>")
+            continue
+        for st in structs:
+            refs = st.get("refs") or {}
+            key_tokens = [f"{k}->{refs[k]}" if k in refs else k for k in st["keys"]]
+            lines.append(f"- {st['var']} ({st['kind']}, L{st['line']}): " + ", ".join(key_tokens))
+    if data.get("missing"):
+        miss_parts = [
+            f"{m['name']}" + (f" (similar: {', '.join(m['similar'][:4])})" if m.get("similar") else "")
+            for m in data["missing"]
+        ]
+        lines.append("# Missing: " + "; ".join(miss_parts))
+    return "\n".join(lines)
+
+
 def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
     if name == "get_project_map":
         return _format_project_map_compact(
@@ -360,6 +448,29 @@ def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
         )
 
     if name == "get_procedure":
+        names_arg = args.get("names")
+        if isinstance(names_arg, list) and len(names_arg) > 0:
+            if len(names_arg) == 1 and not args.get("name"):
+                return _format_procedure_plain(
+                    idx.get_procedure_code(
+                        file_query=args["file"],
+                        proc_name=str(names_arg[0]),
+                        scope=args.get("scope", "ext"),
+                        context_lines=int(args.get("context_lines", 0)),
+                    )
+                )
+            combined_names = ([args["name"]] if args.get("name") else []) + list(names_arg)
+            return _format_procedures_batch_plain(
+                idx.get_procedures_code(
+                    file_query=args["file"],
+                    proc_names=combined_names,
+                    scope=args.get("scope", "ext"),
+                    context_lines=int(args.get("context_lines", 0)),
+                    max_total_lines=int(args.get("max_total_lines", 800)),
+                )
+            )
+        if not args.get("name"):
+            return {"error": "Pass either 'name' or 'names' to get_procedure."}
         return _format_procedure_plain(
             idx.get_procedure_code(
                 file_query=args["file"],
@@ -369,14 +480,25 @@ def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
             )
         )
 
+    if name == "extract_json_keys":
+        return _format_json_keys_compact(
+            idx.extract_json_keys(
+                file_query=args["file"],
+                proc_name=args.get("name", ""),
+                proc_names=args.get("names"),
+                scope=args.get("scope", "ext"),
+            )
+        )
+
     if name == "search_code":
         return _format_search_code_compact(
             idx.search_code(
-                pattern=args["pattern"],
+                pattern=args.get("pattern", ""),
                 scope=args.get("scope", "ext"),
                 file_filter=args.get("file_filter", ""),
                 is_regex=bool(args.get("is_regex", False)),
                 limit=int(args.get("limit", 40)),
+                queries=args.get("queries"),
             )
         )
 

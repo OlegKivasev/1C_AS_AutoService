@@ -824,6 +824,256 @@ def _build_trigram_clause(literals: list[str], max_trigrams: int = 24) -> str | 
     return " AND ".join('"' + t.replace('"', '""') + '"' for t in tris)
 
 
+_BSL_REGEX_META_RE = re.compile(
+    r"(?:(?<!\\)\||(?<!\\)\.\*|(?<!\\)\.\+|\\[sdwSDW]|(?<!\\)\[\^?[^\]\r\n]+\]|(?<!\\)\([^)\r\n]*\|[^)\r\n]*\))"
+)
+
+_BSL_NEW_STRUCT_RE = re.compile(
+    r"^\s*(?P<var>[A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё0-9_]*)\s*=\s*"
+    r"(?:Новый|New)\s+(?:Структура|Structure)\s*(?:\(\s*(?P<args>.*))?",
+    re.IGNORECASE,
+)
+
+_BSL_NEW_MAP_RE = re.compile(
+    r"^\s*(?P<var>[A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё0-9_]*)\s*=\s*"
+    r"(?:Новый|New)\s+(?:Соответствие|Map)\b",
+    re.IGNORECASE,
+)
+
+_BSL_NEW_ARRAY_RE = re.compile(
+    r"^\s*(?P<var>[A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё0-9_]*)\s*=\s*"
+    r"(?:Новый|New)\s+(?:Массив|Array)\b",
+    re.IGNORECASE,
+)
+
+_BSL_INSERT_RE = re.compile(
+    r"\b(?P<var>[A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё0-9_]*(?:\.[A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё0-9_]*)*)"
+    r"\.(?:Вставить|Insert)\s*\(\s*\"(?P<key>(?:[^\"]|\"\")*)\"(?:\s*,\s*(?P<val>[^;)]+))?",
+    re.IGNORECASE,
+)
+
+_BSL_INDEX_SET_RE = re.compile(
+    r"^\s*(?P<var>[A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё0-9_]*)\s*\[\s*\"(?P<key>(?:[^\"]|\"\")*)\"\s*\]\s*=\s*(?P<val>[^;]+)",
+    re.IGNORECASE,
+)
+
+_BSL_ARRAY_ADD_RE = re.compile(
+    r"\b(?P<arr>[A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё0-9_]*)\.(?:Добавить|Add)\s*\(\s*(?P<item>[A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё0-9_]*)\s*\)",
+    re.IGNORECASE,
+)
+
+_BSL_IDENT_RE = re.compile(r"^[A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё0-9_]*$")
+
+
+def _strip_bsl_comment(line: str) -> str:
+    """Strip trailing // comment outside BSL string literals."""
+    in_str = False
+    i = 0
+    n = len(line)
+    while i < n:
+        ch = line[i]
+        if ch == '"':
+            if in_str and i + 1 < n and line[i + 1] == '"':
+                i += 2
+                continue
+            in_str = not in_str
+        elif not in_str and ch == "/" and i + 1 < n and line[i + 1] == "/":
+            return line[:i]
+        i += 1
+    return line
+
+
+def _extract_first_bsl_string(expr: str) -> tuple[str | None, str]:
+    """Parse the leading BSL string literal from an argument list; return (literal, rest)."""
+    s = expr.lstrip()
+    if not s.startswith('"'):
+        return None, s
+    out: list[str] = []
+    i = 1
+    n = len(s)
+    while i < n:
+        ch = s[i]
+        if ch == '"':
+            if i + 1 < n and s[i + 1] == '"':
+                out.append('"')
+                i += 2
+                continue
+            return "".join(out), s[i + 1 :]
+        out.append(ch)
+        i += 1
+    return None, s
+
+
+def _split_top_level_args(args_str: str) -> list[str]:
+    """Split comma-separated BSL arguments respecting quotes and nested parens."""
+    parts: list[str] = []
+    cur: list[str] = []
+    depth = 0
+    in_str = False
+    i = 0
+    n = len(args_str)
+    while i < n:
+        ch = args_str[i]
+        if ch == '"':
+            cur.append(ch)
+            if in_str and i + 1 < n and args_str[i + 1] == '"':
+                cur.append('"')
+                i += 2
+                continue
+            in_str = not in_str
+        elif not in_str:
+            if ch == "(":
+                depth += 1
+                cur.append(ch)
+            elif ch == ")":
+                if depth == 0:
+                    break
+                depth -= 1
+                cur.append(ch)
+            elif ch == "," and depth == 0:
+                parts.append("".join(cur).strip())
+                cur = []
+            else:
+                cur.append(ch)
+        else:
+            cur.append(ch)
+        i += 1
+    tail = "".join(cur).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+def extract_bsl_json_keys(code_lines: list[str], start_line: int = 1) -> dict[str, Any]:
+    """
+    Extract JSON/Structure/Map keys inserted in a BSL procedure body.
+    Tracks:
+      - Var = Новый Структура("k1, k2", v1, v2)
+      - Var = Новый Соответствие
+      - Var.Вставить("key", val) / Var.Insert("key", val)
+      - Var["key"] = val
+      - ArrayVar.Добавить(ItemVar) links so nested array item structures are visible.
+    """
+    containers: dict[str, dict[str, Any]] = {}
+    container_order: list[str] = []
+    array_items: dict[str, list[str]] = {}
+    declared_arrays: set[str] = set()
+
+    def _ensure_container(var_name: str, kind: str, lineno: int) -> dict[str, Any]:
+        key_l = var_name.lower()
+        if key_l not in containers:
+            containers[key_l] = {
+                "var": var_name,
+                "kind": kind,
+                "line": lineno,
+                "keys": [],
+                "key_set": set(),
+                "refs": {},
+            }
+            container_order.append(key_l)
+        return containers[key_l]
+
+    def _add_key(entry: dict[str, Any], raw_key: str, val_expr: str = "") -> None:
+        k = raw_key.replace('""', '"').strip()
+        if not k:
+            return
+        if k not in entry["key_set"]:
+            entry["key_set"].add(k)
+            entry["keys"].append(k)
+        v = val_expr.strip().rstrip(";").strip()
+        if v and _BSL_IDENT_RE.match(v):
+            entry["refs"][k] = v
+
+    for offset, raw_line in enumerate(code_lines):
+        lineno = start_line + offset
+        code = _strip_bsl_comment(raw_line).strip()
+        if not code:
+            continue
+
+        m_arr = _BSL_NEW_ARRAY_RE.match(code)
+        if m_arr:
+            declared_arrays.add(m_arr.group("var").lower())
+            continue
+
+        m_add = _BSL_ARRAY_ADD_RE.search(code)
+        if m_add:
+            arr_l = m_add.group("arr").lower()
+            item_var = m_add.group("item")
+            lst = array_items.setdefault(arr_l, [])
+            if item_var not in lst:
+                lst.append(item_var)
+
+        m_struct = _BSL_NEW_STRUCT_RE.match(code)
+        if m_struct:
+            var_name = m_struct.group("var")
+            entry = _ensure_container(var_name, "Structure", lineno)
+            args_part = m_struct.group("args") or ""
+            if args_part:
+                lit, rest = _extract_first_bsl_string(args_part)
+                if lit:
+                    val_args: list[str] = []
+                    rest_s = rest.lstrip()
+                    if rest_s.startswith(","):
+                        val_args = _split_top_level_args(rest_s[1:])
+                    for idx_k, piece in enumerate(lit.split(",")):
+                        k_name = piece.strip()
+                        if k_name:
+                            v_expr = val_args[idx_k] if idx_k < len(val_args) else ""
+                            _add_key(entry, k_name, v_expr)
+            continue
+
+        m_map = _BSL_NEW_MAP_RE.match(code)
+        if m_map:
+            _ensure_container(m_map.group("var"), "Map", lineno)
+            continue
+
+        for m_ins in _BSL_INSERT_RE.finditer(code):
+            var_name = m_ins.group("var")
+            entry = _ensure_container(var_name, "Structure/Map", lineno)
+            _add_key(entry, m_ins.group("key"), m_ins.group("val") or "")
+
+        m_idx = _BSL_INDEX_SET_RE.match(code)
+        if m_idx:
+            var_name = m_idx.group("var")
+            entry = _ensure_container(var_name, "Map", lineno)
+            _add_key(entry, m_idx.group("key"), m_idx.group("val") or "")
+
+    # Build clean output resolving refs only to known containers or arrays of known containers
+    known_vars = set(containers.keys())
+    structures_out: list[dict[str, Any]] = []
+    for key_l in container_order:
+        c = containers[key_l]
+        if not c["keys"]:
+            continue
+        clean_refs: dict[str, str] = {}
+        for k, ref_var in c["refs"].items():
+            ref_l = ref_var.lower()
+            if ref_l in known_vars:
+                clean_refs[k] = ref_var
+            elif ref_l in array_items:
+                item_targets = [iv for iv in array_items[ref_l] if iv.lower() in known_vars]
+                if item_targets:
+                    clean_refs[k] = f"[{', '.join(item_targets)}]"
+                else:
+                    clean_refs[k] = f"[{ref_var}]"
+            elif ref_l in declared_arrays:
+                clean_refs[k] = "[]"
+        structures_out.append(
+            {
+                "var": c["var"],
+                "kind": c["kind"],
+                "line": c["line"],
+                "keys": c["keys"],
+                "refs": clean_refs,
+            }
+        )
+    return {"structures": structures_out}
+
+
+def _pattern_has_regex_meta(pattern: str) -> bool:
+    return bool(pattern and _BSL_REGEX_META_RE.search(pattern))
+
+
 def build_fts_match_query(pattern: str, is_regex: bool = False) -> str | None:
     """
     Build a safe FTS5 trigram MATCH query for candidate file pre-filtering,
@@ -1520,28 +1770,200 @@ class OneCIndex:
             "code": numbered,
         }
 
+    def get_procedures_code(
+        self,
+        file_query: str,
+        proc_names: list[str],
+        scope: str = "ext",
+        context_lines: int = 0,
+        max_total_lines: int = 800,
+    ) -> dict[str, Any]:
+        """Read multiple procedures from one BSL module in a single file read and parse."""
+        if scope == "ext":
+            self.ensure_ext_fresh()
+        path = self.resolve_file(file_query, scope=scope, ext_filter=".bsl")
+        if path is None:
+            return {"error": f"BSL file not found for {file_query!r} in scope {scope!r}"}
+
+        cleaned = [n.strip() for n in proc_names if isinstance(n, str) and n.strip()]
+        if not cleaned:
+            return {"error": "At least one procedure name is required."}
+
+        root = self.root_for_scope(scope)
+        rel = path.relative_to(root).as_posix()
+        text = read_text_smart(path)
+        lines = text.splitlines()
+        syms = parse_bsl_symbols(text)
+
+        by_name: dict[str, dict[str, Any]] = {}
+        by_target: dict[str, dict[str, Any]] = {}
+        for s in syms:
+            by_name.setdefault(s["name"].lower(), s)
+            if s.get("ext_target"):
+                by_target.setdefault(s["ext_target"].lower(), s)
+
+        budget = max(50, int(max_total_lines))
+        used_lines = 0
+        found: list[dict[str, Any]] = []
+        missing: list[dict[str, Any]] = []
+        skipped_budget: list[dict[str, Any]] = []
+        seen_names: set[str] = set()
+
+        for raw_name in cleaned:
+            target = raw_name.lower()
+            if target in seen_names:
+                continue
+            seen_names.add(target)
+
+            s = by_name.get(target) or by_target.get(target)
+            if s is None:
+                hints = [sym["name"] for sym in syms if target in sym["name"].lower()][:8]
+                missing.append({"name": raw_name, "similar": hints})
+                continue
+
+            sl = max(1, s["start_line"] - context_lines)
+            el = min(len(lines), s["end_line"] + context_lines)
+            proc_len = el - sl + 1
+
+            # Always include at least the first requested procedure even if it exceeds budget
+            if found and used_lines + proc_len > budget:
+                skipped_budget.append({"name": s["name"], "start_line": sl, "end_line": el, "lines": proc_len})
+                continue
+
+            used_lines += proc_len
+            numbered = "\n".join(f"{i}: {lines[i - 1]}" for i in range(sl, el + 1))
+            found.append(
+                {
+                    "name": s["name"],
+                    "kind": s["kind"],
+                    "directives": s["directives"],
+                    "ext_annotation": s["ext_annotation"],
+                    "ext_target": s["ext_target"],
+                    "is_export": bool(s["is_export"]),
+                    "start_line": sl,
+                    "end_line": el,
+                    "code": numbered,
+                }
+            )
+
+        return {
+            "scope": scope,
+            "rel_path": rel,
+            "procedures": found,
+            "missing": missing,
+            "skipped_budget": skipped_budget,
+            "total_lines": used_lines,
+        }
+
+    def extract_json_keys(
+        self,
+        file_query: str,
+        proc_name: str = "",
+        proc_names: list[str] | None = None,
+        scope: str = "ext",
+    ) -> dict[str, Any]:
+        """Extract JSON/Structure/Map keys constructed inside one or more BSL procedures."""
+        if scope == "ext":
+            self.ensure_ext_fresh()
+        path = self.resolve_file(file_query, scope=scope, ext_filter=".bsl")
+        if path is None:
+            return {"error": f"BSL file not found for {file_query!r} in scope {scope!r}"}
+
+        root = self.root_for_scope(scope)
+        rel = path.relative_to(root).as_posix()
+        text = read_text_smart(path)
+        lines = text.splitlines()
+        syms = parse_bsl_symbols(text)
+
+        requested: list[str] = []
+        if proc_name and proc_name.strip():
+            requested.append(proc_name.strip())
+        if proc_names:
+            for item in proc_names:
+                if isinstance(item, str) and item.strip():
+                    requested.append(item.strip())
+
+        by_name = {s["name"].lower(): s for s in syms}
+        by_target = {s["ext_target"].lower(): s for s in syms if s.get("ext_target")}
+
+        target_syms: list[dict[str, Any]] = []
+        missing: list[dict[str, Any]] = []
+        if requested:
+            seen: set[str] = set()
+            for req in requested:
+                rl = req.lower()
+                if rl in seen:
+                    continue
+                seen.add(rl)
+                sym = by_name.get(rl) or by_target.get(rl)
+                if sym is None:
+                    hints = [s["name"] for s in syms if rl in s["name"].lower()][:8]
+                    missing.append({"name": req, "similar": hints})
+                else:
+                    target_syms.append(sym)
+        else:
+            # If no procedure name specified, scan all procedures in the module and keep those with structures
+            target_syms = syms
+
+        procedures_out: list[dict[str, Any]] = []
+        for sym in target_syms:
+            sl = sym["start_line"]
+            el = sym["end_line"]
+            extracted = extract_bsl_json_keys(lines[sl - 1 : el], start_line=sl)
+            structs = extracted["structures"]
+            if not requested and not structs:
+                continue
+            procedures_out.append(
+                {
+                    "name": sym["name"],
+                    "start_line": sl,
+                    "end_line": el,
+                    "structures": structs,
+                }
+            )
+
+        return {
+            "scope": scope,
+            "rel_path": rel,
+            "procedures": procedures_out,
+            "missing": missing,
+        }
+
     def search_code(
         self,
-        pattern: str,
+        pattern: str = "",
         scope: str = "ext",
         file_filter: str = "",
         is_regex: bool = False,
         limit: int = 40,
+        queries: list[str] | None = None,
     ) -> dict[str, Any]:
         """
         Search BSL code and attribute each hit to its enclosing procedure name.
-        Uses SQLite FTS5 trigram pre-filtering when available, and guards against
-        unbounded full-disk scans of 'base' when FTS5 cannot be used.
+        Supports either a single `pattern` (literal or regex) or `queries` (array of
+        literal OR terms accelerated via SQLite FTS5 trigram index).
         """
         if scope == "ext":
             self.ensure_ext_fresh()
         root = self.root_for_scope(scope)
         limit = max(1, int(limit))
 
+        cleaned_queries = [q for q in (queries or []) if isinstance(q, str) and q]
+        if cleaned_queries:
+            effective_pattern = "|".join(re.escape(q) for q in cleaned_queries)
+            effective_is_regex = True
+            display_pattern = " | ".join(cleaned_queries)
+        else:
+            if not pattern:
+                return {"error": "Either 'pattern' or non-empty 'queries' must be provided."}
+            effective_pattern = pattern
+            effective_is_regex = is_regex
+            display_pattern = pattern
+
         try:
-            rx = re.compile(pattern if is_regex else re.escape(pattern), re.IGNORECASE)
+            rx = re.compile(effective_pattern if effective_is_regex else re.escape(effective_pattern), re.IGNORECASE)
         except re.error as exc:
-            return {"error": f"Invalid regex pattern {pattern!r}: {exc}"}
+            return {"error": f"Invalid regex pattern {display_pattern!r}: {exc}"}
 
         conn = self._get_conn()
         flt = file_filter.strip()
@@ -1557,7 +1979,7 @@ class OneCIndex:
                 }
 
         # Determine whether FTS5 can safely pre-filter candidate files
-        fts_query = build_fts_match_query(pattern, is_regex=is_regex) if self._fts_available else None
+        fts_query = build_fts_match_query(effective_pattern, is_regex=effective_is_regex) if self._fts_available else None
         unindexed_sql = "SELECT COUNT(*) FROM files WHERE scope=? AND ext='.bsl' AND fts_indexed=0"
         unindexed_params: list[Any] = [scope]
         if flt_like:
@@ -1611,7 +2033,7 @@ class OneCIndex:
                         }
                     return {
                         "error": (
-                            f"Pattern {pattern!r} cannot use the FTS5 index (requires a literal substring of at least 3 chars). "
+                            f"Pattern {display_pattern!r} cannot use the FTS5 index (requires a literal substring of at least 3 chars). "
                             f"Pass file_filter (e.g. 'Documents/ЗаказПокупателя') to narrow scope='base' instead of scanning {len(file_rows)} files."
                         )
                     }
@@ -1629,7 +2051,7 @@ class OneCIndex:
                         )
                     }
 
-        pat_lower = "" if is_regex else pattern.lower()
+        pat_lower = "" if effective_is_regex else effective_pattern.lower()
         hits: list[dict[str, Any]] = []
         files_scanned = 0
         for frow in file_rows:
@@ -1641,7 +2063,7 @@ class OneCIndex:
                 continue
             files_scanned += 1
             text = read_text_smart(full)
-            if not is_regex:
+            if not effective_is_regex:
                 if pat_lower not in text.lower():
                     continue
             elif not rx.search(text):
@@ -1654,7 +2076,7 @@ class OneCIndex:
             ).fetchall()
 
             for lineno, line in enumerate(text.splitlines(), start=1):
-                matched = (pat_lower in line.lower()) if not is_regex else bool(rx.search(line))
+                matched = (pat_lower in line.lower()) if not effective_is_regex else bool(rx.search(line))
                 if matched:
                     enclosing = ""
                     for p in procs:
@@ -1672,21 +2094,27 @@ class OneCIndex:
                     if len(hits) >= limit:
                         return {
                             "scope": scope,
-                            "pattern": pattern,
+                            "pattern": display_pattern,
                             "search_mode": "fts5" if used_fts else "scan",
                             "files_scanned": files_scanned,
                             "truncated": True,
                             "hits": hits,
                         }
 
-        return {
+        result: dict[str, Any] = {
             "scope": scope,
-            "pattern": pattern,
+            "pattern": display_pattern,
             "search_mode": "fts5" if used_fts else "scan",
             "files_scanned": files_scanned,
             "truncated": False,
             "hits": hits,
         }
+        if not hits and not effective_is_regex and _pattern_has_regex_meta(effective_pattern):
+            result["hint"] = (
+                "Pattern contains regex metacharacters (e.g. '|', '.*') while is_regex=false. "
+                "Retry with is_regex=true or pass queries=[...] for literal OR search."
+            )
+        return result
 
     def get_project_map(self, scope: str = "ext", object_type: str = "") -> dict[str, Any]:
         """Return a compact structural map of all metadata objects & modules in the scope."""
