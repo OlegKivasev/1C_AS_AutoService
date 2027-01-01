@@ -1453,6 +1453,44 @@ def _proc_body_start_idx(cleaned_lines: list[str], header_line: int, end_line: i
     return header_line
 
 
+RE_NEW_STRUCT_LITERAL = re.compile(
+    r"(?:новый|new)\s+(?:структура|structure)\s*\(\s*\"([^\"]+)\"",
+    re.IGNORECASE,
+)
+RE_VALID_1C_STRUCT_KEY = re.compile(r"^[А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*$")
+
+
+def _check_1c_struct_keys(raw_lines: list[str], errors: list[str]) -> None:
+    """Validate literal key names in Новый Структура(\"k1, k2\") — keys must be valid 1C identifiers."""
+    for lineno, raw in enumerate(raw_lines, start=1):
+        # Strip // comment outside quotes
+        in_str = False
+        code_end = len(raw)
+        i = 0
+        while i < len(raw):
+            ch = raw[i]
+            if ch == '"':
+                if in_str and i + 1 < len(raw) and raw[i + 1] == '"':
+                    i += 2
+                    continue
+                in_str = not in_str
+            elif not in_str and ch == "/" and i + 1 < len(raw) and raw[i + 1] == "/":
+                code_end = i
+                break
+            i += 1
+        code = raw[:code_end]
+        for m in RE_NEW_STRUCT_LITERAL.finditer(code):
+            for piece in m.group(1).split(","):
+                key = piece.strip()
+                if not key:
+                    continue
+                if not RE_VALID_1C_STRUCT_KEY.match(key):
+                    errors.append(
+                        f"ERROR L{lineno}: Invalid 1C Structure key '{key}' in Новый Структура(...) "
+                        "(must start with a letter/underscore and contain only letters, digits, underscores — no hyphens/UUIDs)"
+                    )
+
+
 def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
     """Run static BSL checks on a single module and return a compact report."""
     if scope == "ext":
@@ -1469,6 +1507,7 @@ def check_bsl_file(idx: OneCIndex, file_query: str, scope: str = "ext") -> str:
 
     cleaned_lines, errors = _strip_comments_and_strings(raw_lines)
     errors.extend(_check_block_balance(cleaned_lines))
+    _check_1c_struct_keys(raw_lines, errors)
     warnings: list[str] = []
     _check_1c_queries(raw_lines, errors, warnings, idx=idx)
 
