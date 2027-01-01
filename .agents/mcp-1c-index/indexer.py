@@ -1726,6 +1726,10 @@ class OneCIndex:
         proc_name: str,
         scope: str = "ext",
         context_lines: int = 0,
+        around_line: int = 0,
+        radius: int = 40,
+        start_offset: int = 0,
+        max_lines: int = 0,
     ) -> dict[str, Any]:
         if scope == "ext":
             self.ensure_ext_fresh()
@@ -1753,10 +1757,30 @@ class OneCIndex:
             }
 
         s = matched[0]
-        sl = max(1, s["start_line"] - context_lines)
-        el = min(len(lines), s["end_line"] + context_lines)
+        full_sl = max(1, s["start_line"] - context_lines)
+        full_el = min(len(lines), s["end_line"] + context_lines)
+        sl = full_sl
+        el = full_el
+
+        around = int(around_line or 0)
+        rad = max(1, int(radius or 40))
+        off = max(0, int(start_offset or 0))
+        lim = max(0, int(max_lines or 0))
+
+        if around > 0:
+            sl = max(full_sl, around - rad)
+            el = min(full_el, around + rad)
+            if sl > el:
+                sl, el = full_sl, full_el
+        else:
+            if off > 0:
+                sl = min(full_el, full_sl + off)
+            if lim > 0:
+                el = min(full_el, sl + lim - 1)
+
         numbered = "\n".join(f"{i}: {lines[i - 1]}" for i in range(sl, el + 1))
-        return {
+        is_sliced = sl > full_sl or el < full_el
+        result: dict[str, Any] = {
             "scope": scope,
             "rel_path": rel,
             "name": s["name"],
@@ -1767,8 +1791,14 @@ class OneCIndex:
             "is_export": bool(s["is_export"]),
             "start_line": sl,
             "end_line": el,
+            "proc_start_line": full_sl,
+            "proc_end_line": full_el,
+            "sliced": is_sliced,
             "code": numbered,
         }
+        if el < full_el:
+            result["next_offset"] = (el - full_sl) + 1
+        return result
 
     def get_procedures_code(
         self,

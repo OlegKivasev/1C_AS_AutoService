@@ -24,7 +24,7 @@ _PLATFORM_API = PlatformApiIndex(Path(__file__).parent / "platform_api.db")
 
 SERVER_INFO = {
     "name": "mcp-1c-index",
-    "version": "1.4.0",
+    "version": "1.5.0",
 }
 
 TOOLS: list[dict[str, Any]] = [
@@ -74,7 +74,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "get_procedure",
-        "description": "Read the exact numbered code of one or multiple BSL procedures/functions from a module without loading the entire module. Pass 'name' for a single procedure or 'names' for batch reading in one call.",
+        "description": "Read the exact numbered code of one or multiple BSL procedures/functions from a module without loading the entire module. Pass 'name' for a single procedure (with optional around_line/radius or start_offset/max_lines slicing for huge procedures) or 'names' for batch reading in one call.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -87,6 +87,26 @@ TOOLS: list[dict[str, Any]] = [
                 },
                 "scope": {"type": "string", "enum": ["ext", "base"], "default": "ext"},
                 "context_lines": {"type": "integer", "default": 0},
+                "around_line": {
+                    "type": "integer",
+                    "description": "Optional 1-based file line number (e.g. from search_code) to return only a focused window around that line within the procedure.",
+                    "default": 0,
+                },
+                "radius": {
+                    "type": "integer",
+                    "description": "Number of lines before and after around_line (default 40).",
+                    "default": 40,
+                },
+                "start_offset": {
+                    "type": "integer",
+                    "description": "Optional 0-based line offset from procedure start for chunked reading of long procedures.",
+                    "default": 0,
+                },
+                "max_lines": {
+                    "type": "integer",
+                    "description": "Optional max lines to return for a single long procedure (0 = full procedure).",
+                    "default": 0,
+                },
                 "max_total_lines": {
                     "type": "integer",
                     "description": "Line budget for batch mode ('names'), default 800.",
@@ -358,8 +378,13 @@ def _format_procedure_plain(data: dict[str, Any]) -> str:
     exp = " Export" if data.get("is_export") else ""
     meta_parts.append(f"{kind} {data['name']}{exp}")
     header1 = f"# {data['rel_path']}:{data['start_line']}-{data['end_line']} ({data['scope']})"
+    if data.get("sliced"):
+        header1 += f" [slice of L{data['proc_start_line']}-{data['proc_end_line']}]"
     header2 = "# " + " ".join(meta_parts)
-    return f"{header1}\n{header2}\n{data['code']}"
+    out = f"{header1}\n{header2}\n{data['code']}"
+    if data.get("next_offset") is not None:
+        out += f"\n# ... more lines until L{data['proc_end_line']} (pass start_offset={data['next_offset']} for next chunk)"
+    return out
 
 
 def _format_procedures_batch_plain(data: dict[str, Any]) -> str:
@@ -457,6 +482,10 @@ def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
                         proc_name=str(names_arg[0]),
                         scope=args.get("scope", "ext"),
                         context_lines=int(args.get("context_lines", 0)),
+                        around_line=int(args.get("around_line", 0)),
+                        radius=int(args.get("radius", 40)),
+                        start_offset=int(args.get("start_offset", 0)),
+                        max_lines=int(args.get("max_lines", 0)),
                     )
                 )
             combined_names = ([args["name"]] if args.get("name") else []) + list(names_arg)
@@ -477,6 +506,10 @@ def handle_tool_call(idx: OneCIndex, name: str, args: dict[str, Any]) -> Any:
                 proc_name=args["name"],
                 scope=args.get("scope", "ext"),
                 context_lines=int(args.get("context_lines", 0)),
+                around_line=int(args.get("around_line", 0)),
+                radius=int(args.get("radius", 40)),
+                start_offset=int(args.get("start_offset", 0)),
+                max_lines=int(args.get("max_lines", 0)),
             )
         )
 
