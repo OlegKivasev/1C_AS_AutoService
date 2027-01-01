@@ -509,12 +509,34 @@ def _check_block_balance(cleaned_lines: list[str]) -> list[str]:
 
     paren_depth = 0
     bracket_depth = 0
-    re_reserved_assign = re.compile(
-        r"^(?:знач|val|если|if|тогда|then|иначе|else|цикл|do|для|for|пока|while|"
-        r"возврат|return|перем|var|экспорт|export|процедура|procedure|функция|function|"
-        r"попытка|try|исключение|except|новый|new|истина|true|ложь|false|неопределено|undefined)\s*=",
+    bsl_reserved_var_kw = frozenset({
+        "знач", "val", "если", "if", "тогда", "then", "иначе", "else",
+        "иначеесли", "elsif", "конецесли", "endif", "цикл", "do", "конеццикла", "enddo",
+        "для", "for", "каждого", "each", "из", "in", "по", "to", "пока", "while",
+        "возврат", "return", "перем", "var", "экспорт", "export",
+        "процедура", "procedure", "функция", "function",
+        "конецпроцедуры", "endprocedure", "конецфункции", "endfunction",
+        "попытка", "try", "исключение", "except", "конецпопытки", "endtry",
+        "новый", "new", "истина", "true", "ложь", "false", "неопределено", "undefined",
+        "прервать", "break", "продолжить", "continue", "вызватьисключение", "raise",
+    })
+    re_ident_assign = re.compile(r"^([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=")
+    re_var_decl = re.compile(r"^(?:перем|var)\s+([^;]+)", re.IGNORECASE)
+    re_for_each = re.compile(
+        r"^(?:для|for)\s+(?:каждого|each)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s+(?:из|in)\b",
         re.IGNORECASE,
     )
+    re_for_counter = re.compile(
+        r"^(?:для|for)\s+([А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*)\s*=",
+        re.IGNORECASE,
+    )
+    re_proc_params = re.compile(
+        r"^(?:(?:асинх|async)\s+)?(?:процедура|функция|procedure|function)\s+"
+        r"[А-Яа-яЁёA-Za-z_][А-Яа-яЁёA-Za-z0-9_]*\s*\(([^)]*)\)",
+        re.IGNORECASE,
+    )
+    re_val_prefix = re.compile(r"^(?:знач|val)\s+", re.IGNORECASE)
+    re_export_suffix = re.compile(r"\s+(?:экспорт|export)$", re.IGNORECASE)
 
     for lineno, line in enumerate(cleaned_lines, start=1):
         s = line.strip()
@@ -541,12 +563,36 @@ def _check_block_balance(cleaned_lines: list[str]) -> list[str]:
         if s.startswith("&"):
             continue
 
-        m_res = re_reserved_assign.match(s)
-        if m_res:
-            kw_used = m_res.group(0).rstrip("= \t")
+        m_res = re_ident_assign.match(s)
+        if m_res and m_res.group(1).lower() in bsl_reserved_var_kw:
             errors.append(
-                f"ERROR L{lineno}: Reserved BSL keyword '{kw_used}' cannot be used as a variable name in assignment"
+                f"ERROR L{lineno}: Reserved BSL keyword '{m_res.group(1)}' cannot be used as a variable name in assignment"
             )
+        else:
+            m_var = re_var_decl.match(s)
+            if m_var:
+                for raw_v in m_var.group(1).split(","):
+                    v_name = re_export_suffix.sub("", raw_v.strip()).strip()
+                    if v_name and v_name.lower() in bsl_reserved_var_kw:
+                        errors.append(
+                            f"ERROR L{lineno}: Reserved BSL keyword '{v_name}' cannot be declared with Перем/Var"
+                        )
+            else:
+                m_fe = re_for_each.match(s) or re_for_counter.match(s)
+                if m_fe and m_fe.group(1).lower() in bsl_reserved_var_kw:
+                    errors.append(
+                        f"ERROR L{lineno}: Reserved BSL keyword '{m_fe.group(1)}' cannot be used as a loop variable"
+                    )
+                else:
+                    m_pp = re_proc_params.match(s)
+                    if m_pp and m_pp.group(1).strip():
+                        for raw_p in m_pp.group(1).split(","):
+                            p_head = raw_p.split("=", 1)[0].strip()
+                            p_name = re_val_prefix.sub("", p_head).strip()
+                            if p_name and p_name.lower() in bsl_reserved_var_kw:
+                                errors.append(
+                                    f"ERROR L{lineno}: Reserved BSL keyword '{p_name}' cannot be used as a parameter name"
+                                )
 
         for ch in s:
             if ch == "(":
