@@ -509,6 +509,12 @@ def _check_block_balance(cleaned_lines: list[str]) -> list[str]:
 
     paren_depth = 0
     bracket_depth = 0
+    re_reserved_assign = re.compile(
+        r"^(?:знач|val|если|if|тогда|then|иначе|else|цикл|do|для|for|пока|while|"
+        r"возврат|return|перем|var|экспорт|export|процедура|procedure|функция|function|"
+        r"попытка|try|исключение|except|новый|new|истина|true|ложь|false|неопределено|undefined)\s*=",
+        re.IGNORECASE,
+    )
 
     for lineno, line in enumerate(cleaned_lines, start=1):
         s = line.strip()
@@ -534,6 +540,13 @@ def _check_block_balance(cleaned_lines: list[str]) -> list[str]:
 
         if s.startswith("&"):
             continue
+
+        m_res = re_reserved_assign.match(s)
+        if m_res:
+            kw_used = m_res.group(0).rstrip("= \t")
+            errors.append(
+                f"ERROR L{lineno}: Reserved BSL keyword '{kw_used}' cannot be used as a variable name in assignment"
+            )
 
         for ch in s:
             if ch == "(":
