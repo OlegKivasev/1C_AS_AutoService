@@ -288,8 +288,6 @@
 		<Metadata name="CommonModule.АС_ПереносВыручкиРМКСервер.Module" id="99dbdffa-31de-4dff-8926-771f450be5f6.0" configVersion="58b9c24772f1d9af9883b18061b226e9f331daa2"/>
 		<Metadata name="CommonModule.АС_ПечатьЭтикетокКлиент" id="f4155407-f4cc-40ed-9af8-814dd502ed88" configVersion="39cc277fef7af4c2edc298193ebd4b86b40d1022"/>
 		<Metadata name="CommonModule.АС_ПечатьЭтикетокКлиент.Module" id="f4155407-f4cc-40ed-9af8-814dd502ed88.0" configVersion="51685c0d0b9e86da45642eb98b50dbe7197f9f3e"/>
-		<Metadata name="CommonModule.АС_ПлатежиЗаказовКлиент" id="8eb262f9-a73e-4d31-8442-b3719a2ff13a" configVersion="c360a496e6b076b2f504ebe44811f91a55da82da"/>
-		<Metadata name="CommonModule.АС_ПлатежиЗаказовКлиент.Module" id="8eb262f9-a73e-4d31-8442-b3719a2ff13a.0" configVersion="d515bc642d77dbb66b7121f1197e84fca940f444"/>
 		<Metadata name="CommonModule.АС_ПоступлениеЗаказовПоставщикамСервер" id="0a44695f-e2f0-4d26-a967-f9b60d4a63a8" configVersion="7179b13f3a0090342323d85d15b572612ec996fb"/>
 		<Metadata name="CommonModule.АС_ПоступлениеЗаказовПоставщикамСервер.Module" id="0a44695f-e2f0-4d26-a967-f9b60d4a63a8.0" configVersion="321534714971887f182f88b643fb42dceac379c0"/>
 		<Metadata name="CommonModule.АС_ПродажиНоменклатурыСервер" id="9118f2ad-3188-438b-aa4a-5ed3577a5e3c" configVersion="bf8aa88cb34d8d5c6f20600a955a44d4f162badd"/>
@@ -316,10 +314,6 @@
 		<Metadata name="CommonModule.ОбщегоНазначенияРМККлиент.Module" id="b3a5dc7a-f342-4198-aa50-940068002e75.0" configVersion="12fbbe17253df14deaa55967b0d6cc02c70a6f94"/>
 		<Metadata name="CommonModule.ОбщегоНазначенияРМКУНФ" id="ae2c1c6b-2c72-41af-93b5-b5c0c5ca698a" configVersion="99c30ad4091eba80c74e29b8cadcc5678e8e8799"/>
 		<Metadata name="CommonModule.ОбщегоНазначенияРМКУНФ.Module" id="ae2c1c6b-2c72-41af-93b5-b5c0c5ca698a.0" configVersion="a79988221c8fc4f4c02a0d830fd6d5c5c31ca799"/>
-		<Metadata name="CommonModule.ПодключаемыеКоманды" id="1aea923c-d26e-487b-a179-ccc7129fe6aa" configVersion="9265cd636dd722e614c47309c899390e150909f1"/>
-		<Metadata name="CommonModule.ПодключаемыеКоманды.Module" id="1aea923c-d26e-487b-a179-ccc7129fe6aa.0" configVersion="01cba539c39b93a8b5b65407c897e55f472693c6"/>
-		<Metadata name="CommonModule.ПодключаемыеКомандыПереопределяемый" id="772db59c-e149-4fdd-8782-a8d7c7ea67a8" configVersion="ca0b727cd59afd469dd0efc6395daf42ca4be275"/>
-		<Metadata name="CommonModule.ПодключаемыеКомандыПереопределяемый.Module" id="772db59c-e149-4fdd-8782-a8d7c7ea67a8.0" configVersion="0e01c8ae697dac6a881b480c379c90046abe81fe"/>
 		<Metadata name="CommonModule.ЗарплатаИПерсоналСлужебный" id="a78a3921-df63-403d-b472-68b23fd9f194" configVersion="3f2152e0daddb1d19e6f75edaba708212b6d9fc9"/>
 		<Metadata name="CommonModule.ЗарплатаИПерсоналСлужебный.Module" id="a78a3921-df63-403d-b472-68b23fd9f194.0" configVersion="5e3a46a90d855836d89037f5f00d8855033a3aa9"/>
 		<Metadata name="CommonModule.СкидкиНаценкиКлиентСервер" id="39b43c73-42a9-4ad5-b946-054ac230a2b4" configVersion="be389a4c1437e3bd396707f47ac6daf7eb278100"/>

@@ -258,7 +258,6 @@
 			<CommonModule>АС_СинонимыПоискаСервер</CommonModule>
 			<CommonModule>АС_СинонимыПоискаПовтИсп</CommonModule>
 			<CommonModule>АС_ИндикацияОстатковСервер</CommonModule>
-			<CommonModule>АС_ПлатежиЗаказовКлиент</CommonModule>
 			<CommonModule>АС_БезопасноеОбновлениеКлиент</CommonModule>
 			<CommonModule>АС_ПечатьЭтикетокКлиент</CommonModule>
 			<CommonModule>АС_ПоступлениеЗаказовПоставщикамСервер</CommonModule>
@@ -268,8 +267,6 @@
 			<CommonModule>АС_СписаниеЗапасовСервер</CommonModule>
 			<CommonModule>ОбщегоНазначенияРМККлиент</CommonModule>
 			<CommonModule>ОбщегоНазначенияРМКУНФ</CommonModule>
-			<CommonModule>ПодключаемыеКомандыПереопределяемый</CommonModule>
-			<CommonModule>ПодключаемыеКоманды</CommonModule>
 			<CommonModule>ЗарплатаИПерсоналСлужебный</CommonModule>
 			<CommonModule>АС_АгрегаторСервер</CommonModule>
 			<CommonModule>АС_НоменклатураАгрегатора</CommonModule>
