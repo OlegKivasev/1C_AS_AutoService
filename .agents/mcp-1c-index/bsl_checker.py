@@ -779,11 +779,10 @@ _MD_INFOREG_VIRTUAL = frozenset({
     "срезпоследних", "slicelast", "срезпервых", "slicefirst",
 })
 
-# Cache: (folder, obj_name_lc) -> (mtimes_sig, obj_fields_set, {ts_name_lc: ts_fields_set})
-# Cache for parsed metadata fields: (folder, obj_name_lower) -> (mtime_sig, obj_fields, ts_fields, obj_unlimited, ts_unlimited)
+# Cache for parsed metadata fields: (folder, obj_name_lower) -> (mtime_sig, obj_fields, ts_fields, obj_unlimited, ts_unlimited, obj_for_item_only)
 _MD_FIELDS_CACHE: dict[
     tuple[str, str],
-    tuple[tuple[float, float], set[str], dict[str, set[str]], set[str], dict[str, set[str]]],
+    tuple[tuple[float, float], set[str], dict[str, set[str]], set[str], dict[str, set[str]], set[str]],
 ] = {}
 
 
@@ -818,6 +817,7 @@ def _parse_md_fields_from_xml(
     obj_unlimited: set[str] | None = None,
     ts_unlimited: dict[str, set[str]] | None = None,
     kind: str = "",
+    obj_for_item_only: set[str] | None = None,
 ) -> None:
     try:
         tree = ET.parse(xml_path)
@@ -864,14 +864,25 @@ def _parse_md_fields_from_xml(
             for p in item:
                 if _local_xml_tag(p.tag) == "Properties":
                     fname = ""
+                    use_scope = ""
                     for prop in p:
-                        if _local_xml_tag(prop.tag) == "Name" and prop.text:
+                        pt = _local_xml_tag(prop.tag)
+                        if pt == "Name" and prop.text:
                             fname = prop.text.strip().lower()
-                            break
+                        elif pt == "Use" and prop.text:
+                            use_scope = prop.text.strip()
                     if fname:
                         obj_fields.add(fname)
                         if obj_unlimited is not None and _is_unlimited_string_props(p):
                             obj_unlimited.add(fname)
+                        if (
+                            obj_for_item_only is not None
+                            and kind == "catalog"
+                            and itag == "Attribute"
+                            and "этогруппа" in obj_fields
+                            and use_scope == "ForItem"
+                        ):
+                            obj_for_item_only.add(fname)
                     break
         elif itag == "TabularSection":
             ts_name = ""
@@ -908,12 +919,12 @@ def _parse_md_fields_from_xml(
 
 def _get_query_table_schema(
     idx: OneCIndex | None, prefix: str, obj_name: str, sub_name: str | None
-) -> tuple[set[str] | None, set[str]]:
+) -> tuple[set[str] | None, set[str], set[str]]:
     if idx is None:
-        return None, set()
+        return None, set(), set()
     mapped = _MD_QUERY_PREFIX_MAP.get(prefix.lower())
     if not mapped:
-        return None, set()
+        return None, set(), set()
     folder, kind = mapped
     cache_key = (folder, obj_name.lower())
 
@@ -922,33 +933,38 @@ def _get_query_table_schema(
     base_mt = base_path.stat().st_mtime if base_path.is_file() else -1.0
     ext_mt = ext_path.stat().st_mtime if ext_path.is_file() else -1.0
     if base_mt < 0 and ext_mt < 0:
-        return None, set()
+        return None, set(), set()
 
     sig = (base_mt, ext_mt)
     cached = _MD_FIELDS_CACHE.get(cache_key)
     if cached is not None and cached[0] == sig:
-        _, obj_fields, ts_fields, obj_unlimited, ts_unlimited = cached
+        _, obj_fields, ts_fields, obj_unlimited, ts_unlimited, obj_for_item_only = cached
     else:
         obj_fields = set(_MD_STD_FIELDS[kind])
         ts_fields: dict[str, set[str]] = {}
         obj_unlimited: set[str] = set()
         ts_unlimited: dict[str, set[str]] = {}
+        obj_for_item_only: set[str] = set()
         if base_mt >= 0:
-            _parse_md_fields_from_xml(base_path, obj_fields, ts_fields, obj_unlimited, ts_unlimited, kind)
+            _parse_md_fields_from_xml(
+                base_path, obj_fields, ts_fields, obj_unlimited, ts_unlimited, kind, obj_for_item_only
+            )
         if ext_mt >= 0:
-            _parse_md_fields_from_xml(ext_path, obj_fields, ts_fields, obj_unlimited, ts_unlimited, kind)
-        _MD_FIELDS_CACHE[cache_key] = (sig, obj_fields, ts_fields, obj_unlimited, ts_unlimited)
+            _parse_md_fields_from_xml(
+                ext_path, obj_fields, ts_fields, obj_unlimited, ts_unlimited, kind, obj_for_item_only
+            )
+        _MD_FIELDS_CACHE[cache_key] = (sig, obj_fields, ts_fields, obj_unlimited, ts_unlimited, obj_for_item_only)
 
     if sub_name:
         sub_lc = sub_name.lower()
         if kind == "inforeg" and sub_lc in _MD_INFOREG_VIRTUAL:
-            return obj_fields, obj_unlimited
-        return ts_fields.get(sub_lc), ts_unlimited.get(sub_lc, set())
-    return obj_fields, obj_unlimited
+            return obj_fields, obj_unlimited, set()
+        return ts_fields.get(sub_lc), ts_unlimited.get(sub_lc, set()), set()
+    return obj_fields, obj_unlimited, obj_for_item_only
 
 
 def _get_query_table_fields(idx: OneCIndex | None, prefix: str, obj_name: str, sub_name: str | None) -> set[str] | None:
-    fields, _ = _get_query_table_schema(idx, prefix, obj_name, sub_name)
+    fields, _, _ = _get_query_table_schema(idx, prefix, obj_name, sub_name)
     return fields
 
 
@@ -1058,14 +1074,14 @@ def _check_query_scope_metadata(
         flags=re.IGNORECASE,
     )
 
-    # Parse sources: alias_lc -> (orig_alias, table_display, fields_set | None, unlimited_fields_set)
-    sources: dict[str, tuple[str, str, set[str] | None, set[str]]] = {}
+    # Parse sources: alias_lc -> (orig_alias, table_display, fields_set | None, unlimited_fields_set, for_item_only_set)
+    sources: dict[str, tuple[str, str, set[str] | None, set[str], set[str]]] = {}
     for m_src in RE_QUERY_TABLE_SOURCE.finditer(from_clean):
         sub_alias = m_src.group(1)
         table_path = m_src.group(2)
         explicit_alias = m_src.group(3)
         if sub_alias:
-            sources[sub_alias.lower()] = (sub_alias, "(subquery)", None, set())
+            sources[sub_alias.lower()] = (sub_alias, "(subquery)", None, set(), set())
             continue
         if not table_path:
             continue
@@ -1077,10 +1093,11 @@ def _check_query_scope_metadata(
             continue
         fields: set[str] | None = None
         unlimited_fields: set[str] = set()
+        for_item_only: set[str] = set()
         if len(parts) >= 2 and parts[0].lower() in _MD_QUERY_PREFIX_MAP:
             sub = parts[2] if len(parts) >= 3 else None
-            fields, unlimited_fields = _get_query_table_schema(idx, parts[0], parts[1], sub)
-        sources[alias.lower()] = (alias, table_path, fields, unlimited_fields)
+            fields, unlimited_fields, for_item_only = _get_query_table_schema(idx, parts[0], parts[1], sub)
+        sources[alias.lower()] = (alias, table_path, fields, unlimited_fields, for_item_only)
 
     if not sources:
         return
@@ -1088,12 +1105,33 @@ def _check_query_scope_metadata(
     # Map ambiguous aliases: alias_lc -> colliding other table display name
     ambiguous_aliases: dict[str, str] = {}
     for alias_lc in sources:
-        for other_lc, (_, other_tbl, other_fields, _) in sources.items():
+        for other_lc, (_, other_tbl, other_fields, _, _) in sources.items():
             if other_lc == alias_lc or not other_fields:
                 continue
             if alias_lc in other_fields:
                 ambiguous_aliases[alias_lc] = other_tbl
                 break
+
+    select_section = scope_sql[: m_from.start()]
+    after_from = scope_sql[m_from.start():]
+    # Detect aliases that explicitly select ЭтоГруппа/IsFolder AND do not exclude groups in WHERE
+    aliases_selecting_groups: set[str] = set()
+    for alias_lc, (orig_alias, _, _, _, for_item_only) in sources.items():
+        if not for_item_only:
+            continue
+        esc = re.escape(orig_alias)
+        if re.search(rf"\b{esc}\.(?:ЭтоГруппа|IsFolder)\b", select_section, re.IGNORECASE):
+            excludes_groups = bool(
+                re.search(
+                    rf"(?:\b(?:НЕ|NOT)\s+{esc}\.(?:ЭтоГруппа|IsFolder)\b"
+                    rf"|\b{esc}\.(?:ЭтоГруппа|IsFolder)\s*=\s*(?:ЛОЖЬ|FALSE)\b"
+                    rf"|\b{esc}\.(?:Ссылка|Ref)\s*(?:=|\b(?:В|IN)\b))",
+                    after_from,
+                    re.IGNORECASE,
+                )
+            )
+            if not excludes_groups:
+                aliases_selecting_groups.add(alias_lc)
 
     # Strip ИЗ/FROM table declarations themselves when checking field references (keep ПО/ON!)
     # Check qualified field usages across the entire SELECT scope, skipping `Таблица.Имя` right after ИЗ/СОЕДИНЕНИЕ/ЗНАЧЕНИЕ(
@@ -1118,13 +1156,24 @@ def _check_query_scope_metadata(
                 f"(rename alias '{alias}')"
             )
 
-        _, tbl_display, valid_fields, unlimited_fields = sources[alias_lc]
+        _, tbl_display, valid_fields, unlimited_fields, for_item_only = sources[alias_lc]
         field_lc = field.lower()
         if valid_fields is not None and field_lc not in valid_fields:
             errors.append(
                 f"ERROR L{ln}: 1C Query field '{alias}.{field}' does not exist in {tbl_display}"
             )
             continue
+
+        # Check selecting ForItem-only catalog attributes when folders (ЭтоГруппа) are included without ЕСТЬNULL/ISNULL
+        # (returns 1C Null on folder rows, which crashes ЗаписатьJSON with "Значение содержит данные недопустимых типов")
+        if alias_lc in aliases_selecting_groups and field_lc in for_item_only and m_f.start() < m_from.start():
+            before_ctx = scope_sql[max(0, m_f.start() - 24) : m_f.start()]
+            if not re.search(r"\b(?:ЕСТЬNULL|ISNULL)\s*\(\s*$", before_ctx, re.IGNORECASE):
+                errors.append(
+                    f"ERROR L{ln}: 1C Query selects ForItem-only attribute '{alias}.{field}' of hierarchical "
+                    f"{tbl_display} while folder rows are included (ЭтоГруппа) without ЕСТЬNULL() — "
+                    f"folder rows return 1C NULL and break ЗаписатьJSON; wrap in ЕСТЬNULL({alias}.{field}, ...)"
+                )
 
         # Check forbidden direct comparisons of unlimited-length string fields (xs:string Length=0)
         if field_lc in unlimited_fields:
